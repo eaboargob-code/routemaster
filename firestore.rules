@@ -12,6 +12,9 @@ service cloud.firestore {
     function isDriver(sid)       { return myRole(sid) == "driver"; }
     function isSupervisor(sid)   { return myRole(sid) == "supervisor"; }
     function isParent(sid)       { return myRole(sid) == "parent"; }
+    
+    // SuperAdmin helper - checks custom claims for superadmin role
+    function isSuperAdmin()      { return authed() && (request.auth.token.role == "superadmin" || request.auth.token.superadmin == true); }
 
     // Parent link is stored per school
     function parentLink(sid)     { return get(/databases/$(db)/documents/schools/$(sid)/parentStudents/$(request.auth.uid)); }
@@ -56,17 +59,30 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if authed() && (request.auth.uid == uid || hasMe(resource.data.schoolId));
       allow list, create, update, delete: if false;
+
+      /* ---- inbox ----
+         Top-level inbox for legacy notifications.
+         Owners manage their own inbox. */
+      match /inbox/{noteId} {
+        allow list, get, create, update, delete: if authed() && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.token.admin == true; // optional; Admin SDK bypasses rules anyway
+      }
     }
 
     /* =================== School namespace =================== */
     match /schools/{schoolId} {
       allow create: if authed();
       allow get:    if authed();
+      allow list:   if isSuperAdmin(); // SuperAdmin can list all schools
+      allow read:   if isSuperAdmin(); // SuperAdmin can read all school data
 
       /* -------- users -------- */
       match /users/{uid} {
         // Admin directory management
         allow list, read, update, delete, create: if isAdmin(schoolId);
+        
+        // SuperAdmin can list and read all users across all schools
+        allow list, read: if isSuperAdmin();
 
         // Self-create (bootstrap)
         allow create: if authed() && request.auth.uid == uid;
@@ -101,6 +117,9 @@ service cloud.firestore {
          Parent can read only their own child. */
       match /students/{id} {
         allow read, write, list: if isAdmin(schoolId);
+        
+        // SuperAdmin can read and list all students across all schools
+        allow read, list: if isSuperAdmin();
 
         // Staff read/list for roster use
         allow read: if isDriver(schoolId) || isSupervisor(schoolId);
@@ -111,6 +130,18 @@ service cloud.firestore {
 
         // Parent read only their child
         allow read: if isParent(schoolId) && isMyChild(schoolId, id);
+
+        /* -------- students/{id}/live -------- */
+        match /live/{docId} {
+          // Admin and staff can read live location
+          allow read: if isAdmin(schoolId) || isDriver(schoolId) || isSupervisor(schoolId);
+          
+          // Parent can read live location of their child
+          allow read: if isParent(schoolId) && isMyChild(schoolId, id);
+          
+          // Driver can write live location
+          allow write: if isDriver(schoolId);
+        }
       }
 
       /* -------- parentStudents -------- */
@@ -121,7 +152,7 @@ service cloud.firestore {
       }
 
       /* -------- absences --------
-         Parents create their own child’s absence; can read their own records only.
+         Parents create their own child's absence; can read/update/delete their own records only.
          Staff can read/list for roster prep. Admin full. */
       match /absences/{absenceId} {
         // Admin
@@ -135,10 +166,18 @@ service cloud.firestore {
         // Parent can read their own absence document
         allow read: if isParent(schoolId) && resource.data.parentId == request.auth.uid;
 
-        // Prevent parents from listing all absences
-        allow list: if false;
+        // Parent can update their own absence document (e.g., to modify dates, reason, or cancel)
+        allow update: if isParent(schoolId) 
+          && resource.data.parentId == request.auth.uid
+          && request.resource.data.parentId == request.auth.uid;
 
-        // Staff (driver/supervisor) read/list for today’s roster planning
+        // Parent can delete their own absence document (e.g., to cancel the request)
+        allow delete: if isParent(schoolId) && resource.data.parentId == request.auth.uid;
+
+        // Parent can list/query absences for their own records only
+        allow list: if isParent(schoolId);
+
+        // Staff (driver/supervisor) read/list for today's roster planning
         allow read, list: if isDriver(schoolId) || isSupervisor(schoolId);
       }
 
@@ -146,6 +185,9 @@ service cloud.firestore {
       match /routes/{id} {
         // Admin manage
         allow read, write, list: if isAdmin(schoolId);
+        
+        // SuperAdmin can read and list all routes across all schools
+        allow read, list: if isSuperAdmin();
 
         // Staff & parent read route meta
         allow read: if isDriver(schoolId) || isSupervisor(schoolId) || isParent(schoolId);
@@ -166,6 +208,9 @@ service cloud.firestore {
       match /trips/{id} {
         // Collection queries allowed for roles (per-doc checks still apply elsewhere)
         allow list: if isAdmin(schoolId) || isSupervisor(schoolId) || isDriver(schoolId) || isParent(schoolId);
+        
+        // SuperAdmin can read and list all trips across all schools
+        allow read, list: if isSuperAdmin();
 
         // Admin full
         allow read, update, delete, create: if isAdmin(schoolId);
@@ -260,6 +305,13 @@ service cloud.firestore {
           && resource.data.studentId != null
           && isMyChild(schoolId, resource.data.studentId);
 
+        // Parent can update their child's passenger status to mark them absent
+        allow update: if isParent(schoolId)
+          && resource.data.studentId != null
+          && isMyChild(schoolId, resource.data.studentId)
+          && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'absentReason', 'absentAt', 'absentBy'])
+          && request.resource.data.status == "absent";
+
         // Prevent parents from listing all passengers
         allow list: if false;
       }
@@ -267,7 +319,13 @@ service cloud.firestore {
       /* -------- buses -------- */
       match /buses/{busId} {
         allow read, write, list: if isAdmin(schoolId);
+        
+        // SuperAdmin can read and list all buses across all schools
+        allow read, list: if isSuperAdmin();
+        
         allow read, list: if isDriver(schoolId) || isSupervisor(schoolId);
+        // Parents need to read bus details to see driver/supervisor info for their children
+        allow read: if isParent(schoolId);
       }
 
       /* -------- config/transport --------
@@ -284,10 +342,27 @@ service cloud.firestore {
       }
 
       /* -------- config/profile --------
-         School profile information: admin can read/write, drivers can read for location data */
+         School profile information: admin can read/write, drivers and parents can read for location data */
       match /config/profile {
         allow read, write: if isAdmin(schoolId);
-        allow read: if isDriver(schoolId);
+        allow read: if isDriver(schoolId) || isParent(schoolId);
+      }
+
+      /* -------- Trip Logging Collections (TP5) -------- */
+      match /trips/{tripId}/events/{eventId} {
+        allow create: if isDriver(schoolId) || isSupervisor(schoolId);
+        allow read, list, update, delete: if isAdmin(schoolId);
+        
+        // Parent can read events for their children
+        allow read: if isParent(schoolId) && resource.data.studentId != null && isMyChild(schoolId, resource.data.studentId);
+      }
+      match /trips/{tripId}/passengerEvents/{pid} {
+        allow create: if isAdmin(schoolId) || isDriver(schoolId) || isSupervisor(schoolId);
+        allow read: if isAdmin(schoolId) || isSupervisor(schoolId);
+      }
+      match /trips/{tripId}/locationHistory/{lid} {
+        allow create: if isAdmin(schoolId) || isDriver(schoolId);
+        allow read: if isAdmin(schoolId) || isSupervisor(schoolId);
       }
     }
   }

@@ -5,10 +5,9 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { Button } from "@/components/ui/button";
 import { Bus, LogOut, ShieldAlert } from "lucide-react";
-import { DebugBanner } from "@/app/admin/components/DebugBanner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 function Header() {
@@ -30,7 +29,7 @@ function Header() {
                 <div className="ml-auto flex-1 sm:flex-initial" />
                 <Button onClick={handleLogout} variant="outline" size="sm">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Logout
+                    Sign Out
                 </Button>
             </div>
         </header>
@@ -103,11 +102,9 @@ export function DriverGuard({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <Header />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 mb-16">
         {children}
       </main>
-      {user && <DebugBanner user={user} profile={profile} loading={loading} />}
     </div>
   );
 }

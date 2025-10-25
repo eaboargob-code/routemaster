@@ -23,25 +23,15 @@ import {
   arrayUnion,
   arrayRemove,
 } from "firebase/firestore";
-import { scol, sdoc } from "@/lib/schoolPath";
+import { schoolCollection, schoolDocument, getStartOfToday, getEndOfToday, dateToTimestamp, chunk } from "@/shared/utils";
+import { queryCache, studentCache, tripCache, schoolCache } from "./queryCache";
 
 /* ---------------------- Time helpers ---------------------- */
 export const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return Timestamp.fromDate(d);
+  return getStartOfToday();
 };
 export const endOfToday = () => {
-  const d = new Date();
-  d.setHours(23, 59, 59, 999);
-  return Timestamp.fromDate(d);
-};
-
-/* ---------------------- Small utilities ---------------------- */
-const chunk = <T,>(arr: T[], size: number) => {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
+  return getEndOfToday();
 };
 
 /* ============================================================
@@ -56,13 +46,35 @@ export async function getUsersByIds(
   const byId: Record<string, any> = {};
   if (!uids || uids.length === 0) return byId;
 
-  // Use per-document GETs so it passes rules (supervisors/drivers have allow get, not list)
-  await Promise.all(
-    [...new Set(uids)].map(async (uid) => {
-      const snap = await getDoc(sdoc(schoolId, "users", uid));
-      if (snap.exists()) byId[uid] = snap.data();
-    })
-  );
+  const uniqueUids = [...new Set(uids)];
+  
+  // Check cache first for each user
+  const uncachedUids: string[] = [];
+  for (const uid of uniqueUids) {
+    const cacheKey = `user-${schoolId}-${uid}`;
+    const cached = studentCache.get<DocumentData>(cacheKey);
+    if (cached) {
+      byId[uid] = cached;
+    } else {
+      uncachedUids.push(uid);
+    }
+  }
+
+  // Fetch uncached users
+  if (uncachedUids.length > 0) {
+    await Promise.all(
+      uncachedUids.map(async (uid) => {
+        const snap = await getDoc(schoolDocument(schoolId, "users", uid));
+        if (snap.exists()) {
+          const userData = snap.data();
+          byId[uid] = userData;
+          // Cache the user data
+          const cacheKey = `user-${schoolId}-${uid}`;
+          studentCache.set(cacheKey, userData);
+        }
+      })
+    );
+  }
 
   return byId;
 }
@@ -74,14 +86,14 @@ export async function listUsersForSchool(
 ) {
   const constraints: QueryConstraint[] = [];
   if (role) constraints.push(where("role", "==", role));
-  const qUsers = query(scol(schoolId, "users"), ...constraints);
+  const qUsers = query(schoolCollection(schoolId, "users"), ...constraints);
   const s = await getDocs(qUsers);
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 /** Update a user's phone number */
 export async function updateUserPhone(schoolId: string, userId: string, phoneNumber: string | null) {
-    const userRef = sdoc(schoolId, "users", userId);
+    const userRef = schoolDocument(schoolId, "users", userId);
     return await updateDoc(userRef, { phoneNumber });
 }
 
@@ -91,7 +103,7 @@ export async function updateUserPhone(schoolId: string, userId: string, phoneNum
 
 /** Atomically links a parent to a student. */
 export async function linkParentToStudent(schoolId: string, parentId: string, studentId: string) {
-    const parentLinkRef = sdoc(schoolId, "parentStudents", parentId);
+    const parentLinkRef = schoolDocument(schoolId, "parentStudents", parentId);
     // Use set with merge to create if not exists, or update if it does.
     return await updateDoc(parentLinkRef, {
         studentIds: arrayUnion(studentId)
@@ -101,8 +113,8 @@ export async function linkParentToStudent(schoolId: string, parentId: string, st
 /** Atomically unlinks a parent from a student, optionally clearing the primary parent field. */
 export async function unlinkParentFromStudent(schoolId: string, parentId: string, studentId: string, wasPrimary: boolean) {
     const batch = writeBatch(db);
-    const parentLinkRef = sdoc(schoolId, "parentStudents", parentId);
-    const studentRef = sdoc(schoolId, "students", studentId);
+    const parentLinkRef = schoolDocument(schoolId, "parentStudents", parentId);
+    const studentRef = schoolDocument(schoolId, "students", studentId);
 
     // 1. Remove studentId from parent's list
     batch.update(parentLinkRef, {
@@ -117,9 +129,43 @@ export async function unlinkParentFromStudent(schoolId: string, parentId: string
     return await batch.commit();
 }
 
+/** Get all parents linked to a specific student with their contact information. */
+export async function getLinkedParentsByStudent(schoolId: string, studentId: string) {
+    try {
+        // Query all parentStudents documents where studentIds array contains the studentId
+        const parentLinksQuery = query(
+            schoolCollection(schoolId, "parentStudents"),
+            where("studentIds", "array-contains", studentId)
+        );
+        
+        const parentLinksSnap = await getDocs(parentLinksQuery);
+        const parentIds = parentLinksSnap.docs.map(doc => doc.id);
+        
+        if (parentIds.length === 0) {
+            return [];
+        }
+        
+        // Get parent user details
+        const parents = await getUsersByIds(schoolId, parentIds);
+        
+        // Return parent data with phone numbers
+        return parentIds.map(parentId => ({
+            id: parentId,
+            name: parents[parentId]?.name || 'Unknown Parent',
+            phoneNumber: parents[parentId]?.phoneNumber || null,
+            email: parents[parentId]?.email || null,
+            ...parents[parentId]
+        })).filter(parent => parent.phoneNumber); // Only return parents with phone numbers
+        
+    } catch (error) {
+        console.error('Error getting linked parents:', error);
+        return [];
+    }
+}
+
 /** Sets or unsets the primary parent for a student. */
 export async function setPrimaryParent(schoolId: string, studentId: string, parentId: string | null) {
-    const studentRef = sdoc(schoolId, "students", studentId);
+    const studentRef = schoolDocument(schoolId, "students", studentId);
     return await updateDoc(studentRef, { primaryParentId: parentId });
 }
 
@@ -129,23 +175,23 @@ export async function setPrimaryParent(schoolId: string, studentId: string, pare
    ============================================================ */
 
 export async function listBusesForSchool(schoolId: string) {
-  const s = await getDocs(scol(schoolId, "buses"));
+  const s = await getDocs(schoolCollection(schoolId, "buses"));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function listRoutesForSchool(schoolId: string) {
-  const s = await getDocs(scol(schoolId, "routes"));
+  const s = await getDocs(schoolCollection(schoolId, "routes"));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function listStudentsForSchool(schoolId: string) {
-  const s = await getDocs(scol(schoolId, "students"));
+  const s = await getDocs(schoolCollection(schoolId, "students"));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function getRouteById(schoolId: string, routeId?: string | null) {
   if (!routeId) return null;
-  const snap = await getDoc(sdoc(schoolId, "routes", routeId));
+  const snap = await getDoc(schoolDocument(schoolId, "routes", routeId));
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
@@ -196,7 +242,7 @@ export async function getAssignedBusForDriver(
   driverUid: string
 ) {
   const qBus = query(
-    scol(schoolId, "buses"),
+    schoolCollection(schoolId, "buses"),
     where("driverId", "==", driverUid),
     limit(1)
   );
@@ -209,7 +255,7 @@ export async function getActiveOrTodayTripsForDriver(
   driverUid: string
 ) {
   const qTrips = query(
-    scol(schoolId, "trips"),
+    schoolCollection(schoolId, "trips"),
     where("driverId", "==", driverUid),
     where("startedAt", ">=", startOfToday()),
     orderBy("startedAt", "desc")
@@ -226,7 +272,7 @@ export async function getSupervisorTrips(
   schoolId: string,
   supervisorUid: string
 ) {
-  const base = scol(schoolId, "trips");
+  const base = schoolCollection(schoolId, "trips");
 
   const qMine = query(
     base,
@@ -268,7 +314,7 @@ export async function listTodaysTripsForSchool(
   filters: { status?: "active" | "ended" | "all" } = {}
 ) {
   const qTrips = query(
-    scol(schoolId, "trips"),
+    schoolCollection(schoolId, "trips"),
     where("startedAt", ">=", startOfToday()),
     orderBy("startedAt", "desc")
   );
@@ -281,21 +327,37 @@ export async function listTodaysTripsForSchool(
 }
 
 export async function getTripDetails(tripId: string, schoolId: string) {
-  const tripSnap = await getDoc(sdoc(schoolId, "trips", tripId));
-  if (!tripSnap.exists()) return null;
+  const cacheKey = `trip-details-${schoolId}-${tripId}`;
+  
+  // Check cache first
+  const cached = tripCache.get<any>(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  const tripSnap = await getDoc(schoolDocument(schoolId, "trips", tripId));
+  if (!tripSnap.exists()) {
+    tripCache.set(cacheKey, null);
+    return null;
+  }
 
   const trip = { id: tripSnap.id, ...tripSnap.data() } as any;
 
-  const busSnap = await getDoc(sdoc(schoolId, "buses", trip.busId));
+  const busSnap = await getDoc(schoolDocument(schoolId, "buses", trip.busId));
   const routeSnap = trip.routeId
-    ? await getDoc(sdoc(schoolId, "routes", trip.routeId))
+    ? await getDoc(schoolDocument(schoolId, "routes", trip.routeId))
     : null;
 
-  return {
+  const result = {
     trip,
     bus: busSnap.exists() ? busSnap.data() : null,
     route: routeSnap && routeSnap.exists() ? routeSnap.data() : null,
   };
+
+  // Cache the result with shorter TTL for trip details (5 minutes)
+  tripCache.set(cacheKey, result, 5 * 60 * 1000);
+  
+  return result;
 }
 
 export async function getSchoolUsersByIds(
@@ -309,7 +371,7 @@ export async function getSchoolUsersByIds(
 
   await Promise.all(
     unique.map(async (uid) => {
-      const snap = await getDoc(sdoc(schoolId, "users", uid));
+      const snap = await getDoc(schoolDocument(schoolId, "users", uid));
       if (snap.exists()) byId[uid] = snap.data();
     })
   );
@@ -318,7 +380,7 @@ export async function getSchoolUsersByIds(
 }
 
 export async function listAllTripsForSchool(schoolId: string) {
-    const q = query(scol(schoolId, "trips"));
+    const q = query(schoolCollection(schoolId, "trips"));
     const snapshot = await getDocs(q);
     return snapshot.docs;
 }
@@ -339,9 +401,22 @@ export interface SchoolProfile {
 }
 
 export async function getSchoolProfile(schoolId: string): Promise<SchoolProfile | null> {
+  const cacheKey = `school-profile-${schoolId}`;
+  
+  // Check cache first
+  const cached = schoolCache.get<SchoolProfile>(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const ref = doc(db, `schools/${schoolId}/config/profile`);
   const snap = await getDoc(ref);
-  return snap.exists() ? (snap.data() as SchoolProfile) : null;
+  const profile = snap.exists() ? (snap.data() as SchoolProfile) : null;
+  
+  // Cache the result (including null)
+  schoolCache.set(cacheKey, profile);
+  
+  return profile;
 }
 
 export async function updateSchoolProfile(schoolId: string, data: Partial<SchoolProfile>) {

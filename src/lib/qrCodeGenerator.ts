@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { StudentQRData } from '@/components/QRScanner';
+import type { StudentQRData } from '@/components/QRScanner';
 
 // Generate secure signature for QR code
 const generateSignature = (studentId: string, schoolId: string, secretKey: string): string => {

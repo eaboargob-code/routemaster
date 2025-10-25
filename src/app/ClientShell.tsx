@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
+import { canAccessSuperAdmin } from "@/lib/roles";
 import Link from "next/link";
 
 type Props = {
-  section?: "admin" | "driver" | "supervisor" | "parent";
+  section?: "admin" | "driver" | "supervisor" | "parent" | "superadmin";
   children: React.ReactNode;
 };
 
@@ -28,7 +29,8 @@ export default function ClientShell({ section, children }: Props) {
     (section === "admin" && role === "admin") ||
     (section === "driver" && role === "driver") ||
     (section === "supervisor" && role === "supervisor") ||
-    (section === "parent" && role === "parent");
+    (section === "parent" && role === "parent") ||
+    (section === "superadmin" && canAccessSuperAdmin(profile));
 
   // 1) Always render a visible loading state
   if (loading) {

@@ -54,7 +54,7 @@ export interface EnhancedPassengerListProps {
   tripActive: boolean;
 }
 
-const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = ({
+const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = React.memo(({
   students,
   passengerStatuses,
   onStatusUpdate,
@@ -233,6 +233,6 @@ const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = ({
       </CardContent>
     </Card>
   );
-};
+});
 
 export default EnhancedPassengerList;

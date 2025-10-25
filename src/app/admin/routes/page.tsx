@@ -13,7 +13,7 @@ import {
   writeBatch,
   type DocumentData,
 } from "firebase/firestore";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { useToast } from "@/hooks/use-toast";
 import { listRoutesForSchool } from "@/lib/firestoreQueries";
 import { scol, sdoc } from "@/lib/schoolPath";

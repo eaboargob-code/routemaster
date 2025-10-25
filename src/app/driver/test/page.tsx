@@ -1,6 +1,6 @@
 'use client';
 
-import { useProfile } from '@/lib/useProfile';
+import { useProfile } from '@/lib/useProfileSimple';
 
 export default function TestPage() {
   const { user, profile, loading, error } = useProfile();

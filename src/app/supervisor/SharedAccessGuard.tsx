@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useProfile, fetchProfile } from "@/lib/useProfile";
+import { useProfile, fetchProfile } from "@/lib/useProfileSimple";
 import { Button } from "@/components/ui/button";
 import { LogOut, ShieldAlert, Eye, Bus } from "lucide-react";
 import { DebugBanner } from "@/app/admin/components/DebugBanner";
@@ -81,7 +81,7 @@ export function SharedAccessGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (user && !profile && !error) {
         const loadProfile = async () => {
-            const fetchedProfile = await fetchProfile(user.uid);
+            const fetchedProfile = await fetchProfile(user);
             if (fetchedProfile) {
                 setProfile(fetchedProfile);
             } else {

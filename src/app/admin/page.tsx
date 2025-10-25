@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

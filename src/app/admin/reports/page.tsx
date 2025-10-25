@@ -12,7 +12,7 @@ import {
   orderBy,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { format, subDays } from "date-fns";
 import Link from "next/link";
 import type { DateRange } from "react-day-picker";
@@ -38,6 +38,7 @@ interface Trip extends DocumentData {
   busId: string;
   routeId: string | null;
   supervisorId?: string | null;
+  direction?: "toSchool" | "fromSchool";
   status: "active" | "ended";
   startedAt: Timestamp;
   endedAt?: Timestamp;

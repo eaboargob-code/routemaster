@@ -23,14 +23,14 @@
       "port": 9099
     },
     "firestore": {
-      "port": 8080
+      "port": 8081
     },
     "storage": {
       "port": 9199
     },
     "ui": {
-      "enabled": true,
-      "port": 4000
+      "enabled": false,
+      "port": 4010
     },
     "apphosting": {
       "port": 5002,
@@ -47,17 +47,17 @@
       "port": 5000
     },
     "pubsub": {
-      "port": 8085
+      "port": 8086
     },
     "eventarc": {
-      "port": 9299
+      "port": 9311
     },
     "dataconnect": {
       "port": 9399,
       "dataDir": "dataconnect/.dataconnect/pgliteData"
     },
     "tasks": {
-      "port": 9499
+      "port": 9511
     },
     "singleProjectMode": true
   }

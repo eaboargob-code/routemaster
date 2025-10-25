@@ -7,11 +7,11 @@ import { useEffect, useState, type ReactNode, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { Button } from "@/components/ui/button";
 import { LogOut, ShieldAlert, HeartHandshake, Bell } from "lucide-react";
 import { DebugBanner } from "@/app/admin/components/DebugBanner";
-import { onForegroundNotification, logBell, registerFcmToken } from "@/lib/notifications";
+import { onForegroundNotification, logBell, registerParentFcmToken } from "@/lib/notifications";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,41 +49,38 @@ function useInbox() {
   useEffect(() => {
     if (!user?.uid) return;
 
-    let unsub: (() => void) | null = null;
-    let cancelled = false;
+    console.log("[Inbox] Setting up school-scoped inbox listener", {
+      userId: user.uid,
+      profileSchoolId: profile?.schoolId,
+      profileRole: profile?.role,
+    });
 
-    const attach = (pathKind: "school" | "top") => {
-      const base =
-        pathKind === "school" && profile?.schoolId
-          ? scol(profile.schoolId, `users/${user.uid}/inbox`)
-          : collection(db, "users", user.uid, "inbox");
+    // Only read from school-scoped path. If no schoolId, show empty.
+    if (!profile?.schoolId) {
+      console.warn("[Inbox] No schoolId on profile; skipping inbox attach.");
+      setItems([]);
+      setUnreadCount(0);
+      return;
+    }
 
-      const qy = query(base, orderBy("createdAt", "desc"), limit(25));
-      return onSnapshot(
-        qy,
-        (snap) => {
-          if (cancelled) return;
-          const rows: Notification[] = [];
-          snap.forEach((d) => rows.push({ id: d.id, ...(d.data() as any) }));
-          setItems(rows);
-          setUnreadCount(rows.filter((r) => !r.read).length);
-        },
-        (err) => {
-          console.error("[Inbox] listener error:", err);
-          // Only fallback once: if school path failed, try top-level
-          if (pathKind === "school") {
-            unsub?.();
-            unsub = attach("top");
-          }
-        }
-      );
-    };
+    const baseSchool = scol(profile.schoolId, `users/${user.uid}/inbox`);
+    const qSchool = query(baseSchool, orderBy("createdAt", "desc"), limit(25));
+    console.log(`[Inbox] Attaching school-scoped listener: schools/${profile.schoolId}/users/${user.uid}/inbox`);
 
-    // prefer school path, then fallback
-    unsub = attach("school");
+    const unsub = onSnapshot(
+      qSchool,
+      (snap) => {
+        const rows: Notification[] = [];
+        snap.forEach((d) => rows.push({ id: d.id, ...(d.data() as any) }));
+        setItems(rows);
+        setUnreadCount(rows.filter((r) => !r.read).length);
+      },
+      (err) => {
+        console.error(`[Inbox] School listener error:`, err);
+      }
+    );
 
     return () => {
-      cancelled = true;
       unsub?.();
     };
   }, [user?.uid, profile?.schoolId]);
@@ -220,7 +217,26 @@ export function ParentGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (user?.uid && profile?.schoolId) {
       (async () => {
-        await registerFcmToken(user.uid, profile.schoolId);
+        try {
+          await registerParentFcmToken(user.uid, profile.schoolId);
+          console.log("[ParentGuard] FCM token registered successfully");
+        } catch (error) {
+          console.error("[ParentGuard] FCM token registration failed:", error);
+          
+          // If registration fails due to push service error, try again after a delay
+          const errorMessage = error?.toString() || '';
+          if (errorMessage.includes('push service error') || errorMessage.includes('Registration failed')) {
+            console.log("[ParentGuard] Scheduling FCM token re-registration in 5 seconds...");
+            setTimeout(async () => {
+              try {
+                await registerParentFcmToken(user.uid, profile.schoolId);
+                console.log("[ParentGuard] FCM token re-registration successful");
+              } catch (retryError) {
+                console.error("[ParentGuard] FCM token re-registration failed:", retryError);
+              }
+            }, 5000);
+          }
+        }
       })();
     }
   }, [user?.uid, profile?.schoolId]);
@@ -232,26 +248,137 @@ export function ParentGuard({ children }: { children: ReactNode }) {
   }, [user, profileLoading, router]);
 
   useEffect(() => {
-    if (!user?.uid) return;
+    if (!user?.uid || !profile?.schoolId) return;
 
-    const unsubscribe = onForegroundNotification((notification) => {
-        toast({
-            title: notification.title,
-            description: notification.body,
-        });
-        logBell(user.uid, {
-            title: notification.title || "New Notification",
-            body: notification.body || "",
-            data: notification.data,
-        });
+    console.log("[ParentGuard] Setting up FCM foreground notification handler", {
+      userId: user.uid,
+      schoolId: profile.schoolId
     });
+
+    let lastNotificationTime = Date.now();
+    let healthCheckInterval: NodeJS.Timeout;
+
+    const unsubscribe = onForegroundNotification(async (notification) => {
+        console.log("[ParentGuard] Received FCM notification:", notification);
+        lastNotificationTime = Date.now();
+        
+        // Determine notification type and styling based on unified data structure
+        const notificationKind = notification.data?.kind || notification.data?.type || 'general';
+        
+        // Enhanced notification handling for all types
+        let toastConfig = {
+            title: notification.title || "Notification",
+            description: notification.body || "",
+            duration: 5000,
+        };
+        
+        let browserNotificationConfig = {
+            body: notification.body || "",
+            icon: '/icon-192.png',
+            badge: '/badge.png',
+            requireInteraction: false,
+            vibrate: [200, 100, 200]
+        };
+        
+        // Customize based on notification type
+        switch (notificationKind) {
+          case 'tripEnded':
+            toastConfig.duration = 8000;
+            toastConfig.className = "border-green-500 bg-green-50 text-green-900";
+            browserNotificationConfig.tag = 'trip-ended';
+            browserNotificationConfig.requireInteraction = true;
+            break;
+            
+          case 'tripStarted':
+            toastConfig.duration = 6000;
+            toastConfig.className = "border-blue-500 bg-blue-50 text-blue-900";
+            browserNotificationConfig.tag = 'trip-started';
+            break;
+            
+          case 'studentBoarded':
+            toastConfig.duration = 6000;
+            toastConfig.className = "border-green-500 bg-green-50 text-green-900";
+            browserNotificationConfig.tag = 'student-boarded';
+            break;
+            
+          case 'studentDropped':
+            toastConfig.duration = 6000;
+            toastConfig.className = "border-orange-500 bg-orange-50 text-orange-900";
+            browserNotificationConfig.tag = 'student-dropped';
+            break;
+            
+          case 'approaching':
+            toastConfig.duration = 7000;
+            toastConfig.className = "border-yellow-500 bg-yellow-50 text-yellow-900";
+            browserNotificationConfig.tag = 'bus-approaching';
+            browserNotificationConfig.requireInteraction = true;
+            break;
+            
+          case 'arrived':
+            toastConfig.duration = 7000;
+            toastConfig.className = "border-purple-500 bg-purple-50 text-purple-900";
+            browserNotificationConfig.tag = 'bus-arrived';
+            browserNotificationConfig.requireInteraction = true;
+            break;
+            
+          default:
+            toastConfig.className = "border-gray-500 bg-gray-50 text-gray-900";
+            browserNotificationConfig.tag = 'general';
+        }
+        
+        // Show enhanced toast notification
+        toast(toastConfig);
+        
+        // Show browser notification if permission is granted
+        if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(notification.title || "Notification", browserNotificationConfig);
+          } catch (e) {
+            console.warn("[ParentGuard] Failed to show browser notification:", e);
+          }
+        }
+        
+        // Log to bell/inbox
+        try {
+          await logBell(profile.schoolId, user.uid, {
+              title: notification.title || "New Notification",
+              body: notification.body || "",
+              data: notification.data,
+          });
+          console.log("[ParentGuard] Successfully logged notification to bell");
+        } catch (error) {
+          console.error("[ParentGuard] Failed to log notification to bell:", error);
+        }
+    });
+
+    // Set up periodic health check for FCM connection
+    healthCheckInterval = setInterval(async () => {
+      const timeSinceLastNotification = Date.now() - lastNotificationTime;
+      
+      // If no notifications received for more than 2 minutes, check FCM health
+      if (timeSinceLastNotification > 120000) {
+        console.log("[ParentGuard] FCM health check: No notifications received recently, checking connection...");
+        
+        try {
+          // Try to re-register FCM token to ensure connection is healthy
+          await registerParentFcmToken(user.uid, profile.schoolId);
+          console.log("[ParentGuard] FCM health check: Token re-registration successful");
+          lastNotificationTime = Date.now(); // Reset timer after successful registration
+        } catch (error) {
+          console.warn("[ParentGuard] FCM health check: Token re-registration failed:", error);
+        }
+      }
+    }, 60000); // Check every minute
 
     return () => {
       if (typeof unsubscribe === 'function') {
         unsubscribe();
       }
+      if (healthCheckInterval) {
+        clearInterval(healthCheckInterval);
+      }
     }
-  }, [user, toast]);
+  }, [user?.uid, profile?.schoolId, toast]);
 
   if (profileLoading) {
     return <LoadingScreen />;
@@ -288,7 +415,8 @@ export function ParentGuard({ children }: { children: ReactNode }) {
         unreadCount={unreadCount} 
         onMarkAsRead={handleMarkAsRead}
       />
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 mb-16">
+      
+      <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
         {childrenWithProps}
       </main>
       {user && <DebugBanner user={user} profile={profile} loading={profileLoading} />}

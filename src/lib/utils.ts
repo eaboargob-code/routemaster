@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { relativeFrom } from "./datetime";
+import { formatRelativeTime, timestampToDate } from "@/shared/utils";
 import type { Timestamp } from "firebase/firestore";
 
 export function cn(...inputs: ClassValue[]) {
@@ -8,5 +8,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatRelative(ts?: Timestamp | null) {
-  return relativeFrom(ts);
+  const date = timestampToDate(ts);
+  return date ? formatRelativeTime(date) : '';
 }

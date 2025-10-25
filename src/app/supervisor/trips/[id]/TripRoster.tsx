@@ -14,7 +14,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { scol, sdoc } from "@/lib/schoolPath";
-import { boardStudent, dropStudent, markAbsent } from "@/lib/roster";
+import { boardStudent, dropStudent, markAbsent, boardStudentDirectional, dropStudentDirectional, massDropAllBoarded } from "@/lib/roster";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -32,6 +32,8 @@ type Props = {
   tripId: string;
   schoolId: string;
   canEdit?: boolean; // for driver: true only when allowDriverAsSupervisor === true
+  direction?: "toSchool" | "fromSchool"; // for direction-based status transitions
+  markedBy?: string; // user identifier for absence tracking
 };
 
 /**
@@ -63,7 +65,7 @@ async function recalcTripCounts(schoolId: string, tripId: string) {
 }
 
 
-export function Roster({ tripId, schoolId, canEdit = false }: Props) {
+export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy }: Props) {
   const { toast } = useToast();
 
   const [rows, setRows] = useState<PassengerRow[]>([]);
@@ -117,7 +119,11 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
     async (studentId: string) => {
       try {
         setBusy(studentId);
-        await boardStudent(schoolId, tripId, studentId);
+        if (direction) {
+          await boardStudentDirectional(schoolId, tripId, studentId, direction);
+        } else {
+          await boardStudent(schoolId, tripId, studentId);
+        }
         await recalcTripCounts(schoolId, tripId);
         toast({
           title: "Boarded",
@@ -129,20 +135,24 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
         toast({
           variant: "destructive",
           title: "Update Failed",
-          description: "Missing or insufficient permissions.",
+          description: e.message || "Missing or insufficient permissions.",
         });
       } finally {
         setBusy(null);
       }
     },
-    [schoolId, tripId, toast]
+    [schoolId, tripId, direction, toast]
   );
 
   const doDrop = useCallback(
     async (studentId: string) => {
       try {
         setBusy(studentId);
-        await dropStudent(schoolId, tripId, studentId);
+        if (direction) {
+          await dropStudentDirectional(schoolId, tripId, studentId, direction);
+        } else {
+          await dropStudent(schoolId, tripId, studentId);
+        }
         await recalcTripCounts(schoolId, tripId);
         toast({
           title: "Dropped",
@@ -154,6 +164,27 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
         toast({
           variant: "destructive",
           title: "Update Failed",
+          description: e.message || "Missing or insufficient permissions.",
+        });
+      } finally {
+        setBusy(null);
+      }
+    },
+    [schoolId, tripId, direction, toast]
+  );
+
+  const doAbsent = useCallback(
+    async (studentId: string) => {
+      try {
+        setBusy(studentId);
+        await markAbsent(schoolId, tripId, studentId, markedBy);
+        await recalcTripCounts(schoolId, tripId);
+        toast({ title: "Absent", description: "Student marked as absent." });
+      } catch (e: any) {
+        console.error(e);
+        toast({
+          variant: "destructive",
+          title: "Update Failed",
           description: "Missing or insufficient permissions.",
         });
       } finally {
@@ -163,19 +194,23 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
     [schoolId, tripId, toast]
   );
 
-  const doAbsent = useCallback(
-    async (studentId: string) => {
+  const doMassDropAll = useCallback(
+    async () => {
       try {
-        setBusy(studentId);
-        await markAbsent(schoolId, tripId, studentId);
+        setBusy("mass-drop");
+        const result = await massDropAllBoarded(schoolId, tripId);
         await recalcTripCounts(schoolId, tripId);
-        toast({ title: "Absent", description: "Student marked as absent." });
+        toast({
+          title: "Arrived at School",
+          description: `${result.droppedCount} students marked as dropped.`,
+          className: "bg-blue-600 text-white border-0",
+        });
       } catch (e: any) {
         console.error(e);
         toast({
           variant: "destructive",
           title: "Update Failed",
-          description: "Missing or insufficient permissions.",
+          description: e.message || "Missing or insufficient permissions.",
         });
       } finally {
         setBusy(null);
@@ -207,12 +242,28 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="text-sm">
-        <span className="mr-3">Total: {rows.length}</span>
-        <span className="mr-3">Pending: {counts.pending}</span>
-        <span className="mr-3">Boarded: {counts.boarded}</span>
-        <span className="mr-3">Absent: {counts.absent}</span>
-        <span>Dropped: {counts.dropped}</span>
+      <div className="flex items-center justify-between">
+        <div className="text-sm">
+          <span className="mr-3">Total: {rows.length}</span>
+          <span className="mr-3">Pending: {counts.pending}</span>
+          <span className="mr-3">Boarded: {counts.boarded}</span>
+          <span className="mr-3">Absent: {counts.absent}</span>
+          <span>Dropped: {counts.dropped}</span>
+        </div>
+        
+        {/* Mass drop button for toSchool trips */}
+        {direction === "toSchool" && canEdit && counts.boarded > 0 && (
+          <Button
+            size="sm"
+            variant="default"
+            disabled={busy === "mass-drop"}
+            onClick={doMassDropAll}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <ArrowDownCircle className="h-4 w-4 mr-2" />
+            Arrived at School → Drop All ({counts.boarded})
+          </Button>
+        )}
       </div>
 
       <div className="divide-y rounded-md border">
@@ -240,33 +291,70 @@ export function Roster({ tripId, schoolId, canEdit = false }: Props) {
 
             {canEdit ? (
               <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy === r.id}
-                  onClick={() => doBoard(r.id)}
-                >
-                  <Bus className="h-4 w-4 mr-1" />
-                  Board
-                </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={busy === r.id}
-                  onClick={() => doAbsent(r.id)}
-                >
-                  <UserX className="h-4 w-4 mr-1" />
-                  Absent
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy === r.id}
-                  onClick={() => doDrop(r.id)}
-                >
-                  <ArrowDownCircle className="h-4 w-4 mr-1" />
-                  Drop
-                </Button>
+                {/* Board button - show for pending students */}
+                {r.status === "pending" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy === r.id}
+                    onClick={() => doBoard(r.id)}
+                  >
+                    <Bus className="h-4 w-4 mr-1" />
+                    Board
+                  </Button>
+                )}
+                
+                {/* Absent button - show for pending students */}
+                {r.status === "pending" && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy === r.id}
+                    onClick={() => doAbsent(r.id)}
+                  >
+                    <UserX className="h-4 w-4 mr-1" />
+                    Absent
+                  </Button>
+                )}
+                
+                {/* Mark as Absent button - show for boarded students */}
+                {r.status === "boarded" && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy === r.id}
+                    onClick={() => doAbsent(r.id)}
+                  >
+                    <UserX className="h-4 w-4 mr-1" />
+                    Mark as Absent
+                  </Button>
+                )}
+                
+                {/* Drop button - direction-aware */}
+                {direction === "fromSchool" && r.status === "boarded" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy === r.id}
+                    onClick={() => doDrop(r.id)}
+                  >
+                    <ArrowDownCircle className="h-4 w-4 mr-1" />
+                    Drop
+                  </Button>
+                )}
+                
+                {/* For toSchool trips, individual drop is not shown (use mass drop) */}
+                {!direction && r.status === "boarded" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy === r.id}
+                    onClick={() => doDrop(r.id)}
+                  >
+                    <ArrowDownCircle className="h-4 w-4 mr-1" />
+                    Drop
+                  </Button>
+                )}
               </div>
             ) : (
               <div className="text-xs text-muted-foreground">

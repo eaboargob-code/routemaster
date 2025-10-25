@@ -28,6 +28,7 @@ import {
   getRouteStatistics,
   getNextStop
 } from '@/lib/routeOptimization';
+import { useMemoryManager, MemoryMonitor } from '@/lib/memoryManagement';
 
 // Helper function to validate location coordinates
 function isValidLocation(location: { lat: number; lng: number } | null): location is { lat: number; lng: number } {
@@ -116,34 +117,38 @@ function GoogleMap({
   const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService>();
   const [directionsRenderer, setDirectionsRenderer] = useState<google.maps.DirectionsRenderer>();
   const markersRef = useRef<(google.maps.marker.AdvancedMarkerElement | google.maps.Marker)[]>([]);
+  
+  // Memory management
+  const { mapManager, timerManager, logMemory } = useMemoryManager();
 
   // Create custom marker with student photo
   const createStudentPhotoMarker = (photoUrl: string | undefined, status: string, index: number, currentStopIndex: number): string => {
     // Determine border color and styling based on status and position
-    let borderColor = '#3b82f6'; // Default blue
+    let borderColor = '#f97316'; // Default orange for pending
     let backgroundColor = '#ffffff'; // Default white background
     let statusIndicator = '';
     
-    if (status === 'boarded') {
+    // Check if this is the next stop first (takes priority)
+    if (index === currentStopIndex + 1) {
+      borderColor = '#eab308'; // Yellow for next stop
+      backgroundColor = '#fef3c7'; // Light yellow background
+      statusIndicator = '◉'; // Target symbol
+    } else if (status === 'boarded') {
       borderColor = '#22c55e'; // Green
       backgroundColor = '#dcfce7'; // Light green background
       statusIndicator = '✓'; // Checkmark
+    } else if (status === 'dropped') {
+      borderColor = '#6b7280'; // Gray
+      backgroundColor = '#f3f4f6'; // Light gray background
+      statusIndicator = '↓'; // Down arrow
     } else if (status === 'absent') {
       borderColor = '#ef4444'; // Red
       backgroundColor = '#fee2e2'; // Light red background
       statusIndicator = '✗'; // X mark
-    } else if (status === 'dropped') {
-      borderColor = '#06b6d4'; // Cyan
-      backgroundColor = '#cffafe'; // Light cyan background
-      statusIndicator = '↓'; // Down arrow
-    } else if (index === currentStopIndex) {
-      borderColor = '#f59e0b'; // Orange for current stop
-      backgroundColor = '#fef3c7'; // Light orange background
+    } else if (status === 'pending') {
+      borderColor = '#f97316'; // Orange for pending
+      backgroundColor = '#fed7aa'; // Light orange background
       statusIndicator = '→'; // Right arrow
-    } else if (index === currentStopIndex + 1) {
-      borderColor = '#8b5cf6'; // Purple for next stop
-      backgroundColor = '#f3e8ff'; // Light purple background
-      statusIndicator = '◉'; // Target symbol
     }
 
     // Create SVG marker with enhanced styling
@@ -343,21 +348,41 @@ function GoogleMap({
       setDirectionsService(service);
       setDirectionsRenderer(renderer);
       
-      
+      mapManager.setMap(newMap);
+      logMemory('Map Initialized');
     }
-  }, [schoolLocation]);
+    
+    // Cleanup function
+    return () => {
+      clearMarkers();
+      if (directionsRenderer) {
+        directionsRenderer.setMap(null);
+      }
+      mapManager.cleanup();
+      logMemory('Map Component Cleanup');
+    };
+  }, [schoolLocation, mapManager, logMemory, clearMarkers, directionsRenderer]);
 
-  // Clear existing markers
+  // Clear existing markers with memory management
   const clearMarkers = useCallback(() => {
-    markersRef.current.forEach(marker => marker.setMap(null));
+    markersRef.current.forEach(marker => {
+      if ('setMap' in marker) {
+        marker.setMap(null);
+      } else if ('map' in marker) {
+        marker.map = null;
+      }
+    });
     markersRef.current = [];
-  }, []);
+    mapManager.clearMarkers();
+    logMemory('Markers Cleared');
+  }, [mapManager, logMemory]);
 
   // Add markers to map
   useEffect(() => {
     if (!map) return;
 
     clearMarkers();
+    logMemory('Map Markers Update Started');
 
     // School marker - only create if valid location
     if (isValidLocation(schoolLocation)) {
@@ -555,7 +580,8 @@ function GoogleMap({
       }, 100);
     }
 
-  }, [map, students, optimizedStops, driverLocation, currentDriverLocation, passengerStatuses, currentStopIndex, schoolLocation, onNavigateToStop, clearMarkers]);
+    logMemory('Map Markers Update Completed');
+  }, [map, students, optimizedStops, driverLocation, currentDriverLocation, passengerStatuses, currentStopIndex, schoolLocation, onNavigateToStop, clearMarkers, logMemory]);
 
   // Draw route when trip is started
   useEffect(() => {

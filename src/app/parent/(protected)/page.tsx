@@ -12,7 +12,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useProfile } from "@/lib/useProfile";
+import { useRouter } from "next/navigation";
+import { useProfile } from "@/lib/useProfileSimple";
 import {
   query,
   where,
@@ -58,6 +59,7 @@ import {
   X,
   User,
   AlertTriangle,
+  UserX,
 } from "lucide-react";
 import { Notification } from "./layout";
 import { Button } from "@/components/ui/button";
@@ -65,6 +67,9 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { updateDoc } from "firebase/firestore";
 import { parseLocationLink, formatCoordinates, type LocationCoordinates } from "@/lib/locationParser";
+import { PickupLocationPicker } from "@/components/PickupLocationPicker";
+import { AbsenceRequestDialog } from "@/components/AbsenceRequestDialog";
+import { AbsenceService } from "@/services/admin/AbsenceService";
 
 /* ---------------- types ---------------- */
 
@@ -105,6 +110,8 @@ type ChildState = {
   passenger: TripPassenger | null;
   lastLocationAt: Timestamp | null;
   loading: boolean;
+  absence: any | null;
+  absenceLoading: boolean;
 };
 
 /* --------------- helpers --------------- */
@@ -120,57 +127,9 @@ const startOfToday = () => {
 function PickupLocationManager({ student }: { student: Student }) {
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
-  const [locationLink, setLocationLink] = useState("");
-  const [pickupLat, setPickupLat] = useState(student.pickupLat?.toString() || "");
-  const [pickupLng, setPickupLng] = useState(student.pickupLng?.toString() || "");
-  const [locationParseResult, setLocationParseResult] = useState<{ success: boolean; coordinates?: LocationCoordinates; error?: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleLocationLinkChange = (value: string) => {
-    setLocationLink(value);
-    
-    if (!value.trim()) {
-      setLocationParseResult(null);
-      return;
-    }
-
-    const result = parseLocationLink(value);
-    setLocationParseResult(result);
-
-    if (result.success && result.coordinates) {
-      setPickupLat(result.coordinates.latitude.toString());
-      setPickupLng(result.coordinates.longitude.toString());
-      
-      toast({
-        title: "Location Parsed Successfully!",
-        description: `Coordinates: ${formatCoordinates(result.coordinates)}`,
-        className: 'bg-accent text-accent-foreground border-0',
-      });
-    }
-  };
-
-  const handleSave = async () => {
-    if (!pickupLat || !pickupLng) {
-      toast({
-        variant: "destructive",
-        title: "Invalid Location",
-        description: "Please provide both latitude and longitude.",
-      });
-      return;
-    }
-
-    const lat = parseFloat(pickupLat);
-    const lng = parseFloat(pickupLng);
-
-    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      toast({
-        variant: "destructive",
-        title: "Invalid Coordinates",
-        description: "Please provide valid latitude (-90 to 90) and longitude (-180 to 180).",
-      });
-      return;
-    }
-
+  const handleSave = async (lat: number, lng: number) => {
     setIsSaving(true);
     try {
       const studentRef = sdoc(student.schoolId, "students", student.id);
@@ -179,25 +138,18 @@ function PickupLocationManager({ student }: { student: Student }) {
         pickupLng: lng,
       });
 
-      // Update local state
-      student.pickupLat = lat;
-      student.pickupLng = lng;
-
       toast({
-        title: "Pickup Location Updated!",
-        description: "Your child's pickup location has been saved successfully.",
-        className: 'bg-accent text-accent-foreground border-0',
+        title: "Pickup Location Saved",
+        description: `Location updated for ${student.name}`,
+        className: 'bg-green-50 text-green-900 border-green-200',
       });
 
       setIsEditing(false);
-      setLocationLink("");
-      setLocationParseResult(null);
-    } catch (error) {
-      console.error("Error updating pickup location:", error);
+    } catch (error: any) {
       toast({
+        title: "Error Saving Location",
+        description: error.message || "Failed to save pickup location",
         variant: "destructive",
-        title: "Update Failed",
-        description: "Failed to update pickup location. Please try again.",
       });
     } finally {
       setIsSaving(false);
@@ -206,10 +158,6 @@ function PickupLocationManager({ student }: { student: Student }) {
 
   const handleCancel = () => {
     setIsEditing(false);
-    setLocationLink("");
-    setPickupLat(student.pickupLat?.toString() || "");
-    setPickupLng(student.pickupLng?.toString() || "");
-    setLocationParseResult(null);
   };
 
   const hasLocation = student.pickupLat != null && student.pickupLng != null;
@@ -226,9 +174,9 @@ function PickupLocationManager({ student }: { student: Student }) {
             variant="outline"
             size="sm"
             onClick={() => setIsEditing(true)}
-            className="h-7 gap-1"
+            className="h-9 px-4 gap-2 min-w-[80px] touch-manipulation"
           >
-            <Edit className="h-3 w-3" />
+            <Edit className="h-4 w-4" />
             {hasLocation ? "Edit" : "Set"}
           </Button>
         )}
@@ -260,102 +208,13 @@ function PickupLocationManager({ student }: { student: Student }) {
           )}
         </div>
       ) : (
-        <div className="space-y-3">
-          {/* Instructions */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h5 className="text-sm font-medium text-blue-800 mb-2">How to set pickup location:</h5>
-            <ol className="text-xs text-blue-700 space-y-1 list-decimal list-inside">
-              <li>Open Google Maps on your phone</li>
-              <li>Find your home or preferred pickup location</li>
-              <li>Tap and hold on the location to drop a pin</li>
-              <li>Tap "Share" and copy the link</li>
-              <li>Paste the link below, or enter coordinates manually</li>
-            </ol>
-          </div>
-
-          {/* Location Link Input */}
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">
-              Import from WhatsApp/Google Maps Link
-            </label>
-            <div className="relative">
-              <Link className="absolute left-2 top-2.5 h-3 w-3 text-muted-foreground" />
-              <Input
-                placeholder="Paste location link here..."
-                value={locationLink}
-                onChange={(e) => handleLocationLinkChange(e.target.value)}
-                className="pl-7 text-xs"
-                size="sm"
-              />
-              {locationParseResult && (
-                <div className="absolute right-2 top-2.5">
-                  {locationParseResult.success ? (
-                    <CheckCircle className="h-3 w-3 text-green-500" />
-                  ) : (
-                    <AlertCircle className="h-3 w-3 text-red-500" />
-                  )}
-                </div>
-              )}
-            </div>
-            {locationParseResult && !locationParseResult.success && (
-              <p className="text-xs text-red-500 flex items-center gap-1">
-                <AlertCircle className="h-2 w-2" />
-                {locationParseResult.error}
-              </p>
-            )}
-          </div>
-
-          {/* Manual Coordinate Input */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Latitude</label>
-              <Input
-                type="number"
-                step="any"
-                placeholder="e.g., 32.8853"
-                value={pickupLat}
-                onChange={(e) => setPickupLat(e.target.value)}
-                className="text-xs"
-                size="sm"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Longitude</label>
-              <Input
-                type="number"
-                step="any"
-                placeholder="e.g., 13.1802"
-                value={pickupLng}
-                onChange={(e) => setPickupLng(e.target.value)}
-                className="text-xs"
-                size="sm"
-              />
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={isSaving || !pickupLat || !pickupLng}
-              className="h-7 gap-1"
-            >
-              <Save className="h-3 w-3" />
-              {isSaving ? "Saving..." : "Save"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleCancel}
-              disabled={isSaving}
-              className="h-7 gap-1"
-            >
-              <X className="h-3 w-3" />
-              Cancel
-            </Button>
-          </div>
-        </div>
+        <PickupLocationPicker
+           initialLat={student.pickupLat}
+           initialLng={student.pickupLng}
+           onLocationSelect={handleSave}
+           onCancel={handleCancel}
+           isSaving={isSaving}
+         />
       )}
     </div>
   );
@@ -363,25 +222,30 @@ function PickupLocationManager({ student }: { student: Student }) {
 
 /* --------------- child card --------------- */
 
-function StudentCard({ student, notifications }: { student: Student, notifications: Notification[] }) {
+function StudentCard({ student, notifications, user }: { student: Student, notifications: Notification[], user: any }) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [state, setState] = useState<ChildState>({
     tripId: null,
     passenger: null,
     lastLocationAt: null,
     loading: true,
+    absence: null,
+    absenceLoading: true,
   });
 
   const activePassengerSource = useRef<"docId" | "query" | null>(null);
 
   useEffect(() => {
-    if (!student.schoolId || !student.id) {
-      setState({ tripId: null, passenger: null, lastLocationAt: null, loading: false });
+    if (!student.schoolId || !student.id || !user?.uid) {
+      setState({ tripId: null, passenger: null, lastLocationAt: null, loading: false, absence: null, absenceLoading: false });
       return;
     }
 
     let unsubActiveTrip: (() => void) | null = null;
     let unsubTripDoc: (() => void) | null = null;
     let unsubPassenger: (() => void) | null = null;
+    let unsubAbsence: (() => void) | null = null;
     let cancelled = false;
     let currentTripId: string | null = null;
 
@@ -395,35 +259,76 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
       unsubActiveTrip = null;
       unsubTripDoc?.();
       unsubTripDoc = null;
+      unsubAbsence?.();
+      unsubAbsence = null;
       cleanupPassengerSubs();
     };
 
-    setState({ tripId: null, passenger: null, lastLocationAt: null, loading: true });
+    setState({ tripId: null, passenger: null, lastLocationAt: null, loading: true, absence: null, absenceLoading: true });
+
+    // LIVE: Check for approved absences for today
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayTimestamp = Timestamp.fromDate(today);
+    
+    const qAbsence = query(
+      scol(student.schoolId, "absences"),
+      where("parentId", "==", user.uid),
+      where("studentId", "==", student.id),
+      where("status", "==", "approved"),
+      where("date", "==", todayTimestamp)
+    );
+
+    unsubAbsence = onSnapshot(
+      qAbsence,
+      (qsnap) => {
+        if (cancelled) return;
+        
+        const absenceDoc = qsnap.docs[0];
+        const absence = absenceDoc ? { id: absenceDoc.id, ...absenceDoc.data() } : null;
+        
+        setState((prev) => ({ ...prev, absence, absenceLoading: false }));
+      },
+      (err) => {
+        console.error("[Parent] Absence query listener error:", err);
+        setState((prev) => ({ ...prev, absence: null, absenceLoading: false }));
+      }
+    );
 
     // LIVE: today's active trip that contains this student
-    const qActive = query(
+    const qActiveCandidates = query(
       scol(student.schoolId, "trips"),
       where("status", "==", "active"),
-      where("passengers", "array-contains", student.id),
       where("startedAt", ">=", startOfToday()),
-      orderBy("startedAt", "desc"),
-      limit(1)
+      orderBy("startedAt", "desc")
     );
 
     unsubActiveTrip = onSnapshot(
-      qActive,
-      (qsnap) => {
+      qActiveCandidates,
+      async (qsnap) => {
         if (cancelled) return;
 
-        if (qsnap.empty) {
+        // Find the first active trip today that has this student in passengers subcollection
+        let foundTripId: string | null = null;
+        for (const d of qsnap.docs) {
+          const tripIdCandidate = d.id;
+          const passColl = collection(sdoc(student.schoolId, "trips", tripIdCandidate), "passengers");
+          const qOne = query(passColl, where("studentId", "==", student.id), limit(1));
+          const qs = await getDocs(qOne);
+          if (!qs.empty) {
+            foundTripId = tripIdCandidate;
+            break;
+          }
+        }
+
+        if (!foundTripId) {
           currentTripId = null;
           cleanupPassengerSubs();
-          setState({ tripId: null, passenger: null, lastLocationAt: null, loading: false });
+          setState((prev) => ({ ...prev, tripId: null, passenger: null, lastLocationAt: null, loading: false }));
           return;
         }
 
-        const doc0 = qsnap.docs[0];
-        const tripId = doc0.id;
+        const tripId = foundTripId;
 
         if (tripId !== currentTripId) {
           currentTripId = tripId;
@@ -442,6 +347,7 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
               setState((prev) => ({ ...prev, lastLocationAt: lastAt }));
               if (status !== "active") {
                 // trip ended: clear until a new active one appears
+                currentTripId = null;
                 cleanupPassengerSubs();
                 setState((prev) => ({ ...prev, tripId: null, passenger: null, loading: false }));
               }
@@ -451,7 +357,7 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
             }
           );
           
-          // Backup became the primary: listen by field (works for any doc id)
+          // Passenger listener: keep up-to-date passenger details
           const passColl = collection(sdoc(student.schoolId, "trips", tripId), "passengers");
           const qOne = query(passColl, where("studentId", "==", student.id), limit(1));
           unsubPassenger = onSnapshot(qOne, (qs) => {
@@ -461,13 +367,13 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
 
 
         } else {
-          // same trip; make sure we’re not stuck loading
-          setState((prev) => ({ ...prev, loading: false }));
+          // same trip; make sure we're not stuck loading
+          setState(prev => ({ ...prev, loading: false }));
         }
       },
       (err) => {
         console.error("[Parent] Active trip query listener error:", err);
-        setState({ tripId: null, passenger: null, lastLocationAt: null, loading: false });
+        setState((prev) => ({ ...prev, tripId: null, passenger: null, lastLocationAt: null, loading: false }));
       }
     );
 
@@ -475,7 +381,7 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
       cancelled = true;
       cleanupAll();
     };
-  }, [student.id, student.schoolId]);
+  }, [student.id, student.schoolId, user]);
 
   // ---- UI derivations ----
 
@@ -497,7 +403,47 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
     let time: Timestamp | null = null;
     let label = "Updated ";
 
-    if (state.loading) {
+    // Priority 1: Check for approved absence first
+    if (state.absenceLoading) {
+      badge = <Skeleton className="h-6 w-24" />;
+    } else if (state.absence) {
+      const absenceType = state.absence.absenceType || 'full_day';
+      const isMultiDay = state.absence.isMultiDay;
+      
+      if (isMultiDay) {
+        const startDate = state.absence.startDate?.toDate();
+        const endDate = state.absence.endDate?.toDate();
+        badge = (
+          <Badge variant="destructive">
+            <UserX className="mr-1 h-3 w-3" />
+            Absent {startDate?.toLocaleDateString()} - {endDate?.toLocaleDateString()}
+          </Badge>
+        );
+      } else if (absenceType === 'to_school') {
+        badge = (
+          <Badge variant="destructive">
+            <UserX className="mr-1 h-3 w-3" />
+            Absent to School
+          </Badge>
+        );
+      } else if (absenceType === 'from_school') {
+        badge = (
+          <Badge variant="destructive">
+            <UserX className="mr-1 h-3 w-3" />
+            Absent from School
+          </Badge>
+        );
+      } else {
+        badge = (
+          <Badge variant="destructive">
+            <UserX className="mr-1 h-3 w-3" />
+            Absent Today
+          </Badge>
+        );
+      }
+      time = state.absence.createdAt || state.absence.updatedAt;
+      label = "Marked absent ";
+    } else if (state.loading) {
       badge = <Skeleton className="h-6 w-24" />;
     } else if (!state.tripId) {
       badge = (
@@ -551,53 +497,77 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
     }
 
     return { badge, time, label };
-  }, [state.loading, state.tripId, state.passenger, state.lastLocationAt, notifications, student.id]);
+  }, [state.loading, state.tripId, state.passenger, state.lastLocationAt, state.absence, state.absenceLoading, notifications, student.id]);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col sm:flex-row items-start justify-between gap-3">
-        <div className="flex-1">
-          <CardTitle>{student.name}</CardTitle>
-          <CardDescription className="flex flex-col gap-1 mt-2">
-            {!!student.busCode && (
-              <span className="flex items-center gap-2">
-                <Bus className="h-4 w-4" /> {student.busCode}
-              </span>
-            )}
-            {!!student.routeName && (
-              <span className="flex items-center gap-2">
-                <RouteIcon className="h-4 w-4" /> {student.routeName}
-              </span>
-            )}
-          </CardDescription>
-        </div>
-        <div className="flex-shrink-0">
-          {derived.badge}
+    <Card className="w-full">
+      <CardHeader className="flex flex-col space-y-3 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <CardTitle className="text-lg sm:text-xl truncate">{student.name}</CardTitle>
+            <CardDescription className="flex flex-col gap-2 mt-2">
+              {!!student.busCode && (
+                <span className="flex items-center gap-2 text-sm">
+                  <Bus className="h-4 w-4 flex-shrink-0" /> 
+                  <span className="truncate">{student.busCode}</span>
+                </span>
+              )}
+              {!!student.routeName && (
+                <span className="flex items-center gap-2 text-sm">
+                  <RouteIcon className="h-4 w-4 flex-shrink-0" /> 
+                  <span className="truncate">{student.routeName}</span>
+                </span>
+              )}
+            </CardDescription>
+          </div>
+          <div className="flex-shrink-0 self-start">
+            {derived.badge}
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-4 pt-0">
         {!!derived.time && (
-          <div className="text-sm text-muted-foreground flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            <span>
+          <div className="text-sm text-muted-foreground flex items-center gap-2 p-2 bg-muted/30 rounded-lg">
+            <Clock className="h-4 w-4 flex-shrink-0" />
+            <span className="truncate">
               {derived.label}
               {formatRelative(derived.time)}
             </span>
           </div>
         )}
 
+        {state.absence && (
+          <Alert className="border-red-200 bg-red-50">
+            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <AlertTitle className="text-red-800">Absent</AlertTitle>
+            <AlertDescription className="text-red-700">
+              {(() => {
+                const start = state.absence.startDate?.toDate?.() || state.absence.date?.toDate?.() || null;
+                const end = state.absence.endDate?.toDate?.() || start;
+                if (start && end && start.toDateString() !== end.toDateString()) {
+                  return `This student is absent from ${start.toLocaleDateString()} to ${end.toLocaleDateString()}.`;
+                }
+                if (start) {
+                  return `This student is absent on ${start.toLocaleDateString()}.`;
+                }
+                return `This student is marked absent today.`;
+              })()}
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* Driver and Supervisor Information */}
         {student.busDetails && (student.busDetails.driverId || student.busDetails.supervisorId) && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h4 className="text-sm font-medium text-muted-foreground">Bus Staff</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {student.busDetails.driverId && (
-                <div className="flex items-center gap-3 p-2 bg-muted/50 rounded-lg">
-                  <Avatar className="h-8 w-8">
+                <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                  <Avatar className="h-10 w-10 flex-shrink-0">
                     <AvatarImage src={student.busDetails.driverPhotoUrl} alt={student.busDetails.driverName} />
                     <AvatarFallback>
-                      <User className="h-4 w-4" />
+                      <User className="h-5 w-5" />
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
@@ -614,11 +584,11 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
                 </div>
               )}
               {student.busDetails.supervisorId && (
-                <div className="flex items-center gap-3 p-2 bg-muted/50 rounded-lg">
-                  <Avatar className="h-8 w-8">
+                <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                  <Avatar className="h-10 w-10 flex-shrink-0">
                     <AvatarImage src={student.busDetails.supervisorPhotoUrl} alt={student.busDetails.supervisorName} />
                     <AvatarFallback>
-                      <User className="h-4 w-4" />
+                      <User className="h-5 w-5" />
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
@@ -639,6 +609,48 @@ function StudentCard({ student, notifications }: { student: Student, notificatio
         )}
         
         <PickupLocationManager student={student} />
+        
+        {/* Action Buttons */}
+        <div className="pt-4 border-t space-y-3">
+          <Button 
+            onClick={() => router.push(`/parent/track/${student.id}`)}
+            variant="outline" 
+            className="w-full h-12 flex items-center justify-center gap-2 text-base font-medium"
+          >
+            <MapPin className="h-5 w-5" />
+            Track Location
+          </Button>
+          
+          {state.absence ? (
+            <Button
+              variant="destructive"
+              className="w-full h-12 flex items-center justify-center gap-2 text-base font-medium"
+              onClick={async () => {
+                try {
+                  if (!state.absence?.id) return;
+                  await AbsenceService.deleteAbsence(student.schoolId, state.absence.id);
+                  toast({ title: "Absence Cancelled", description: `${student.name} is set back to normal for today.` });
+                } catch (error: any) {
+                  console.error("Failed to cancel absence:", error);
+                  toast({ variant: "destructive", title: "Error", description: error?.message || "Failed to cancel absence" });
+                }
+              }}
+            >
+              <XCircle className="h-5 w-5" />
+              Cancel Absence
+            </Button>
+          ) : (
+            <AbsenceRequestDialog student={student}>
+              <Button 
+                variant="outline" 
+                className="w-full h-12 flex items-center justify-center gap-2 text-base font-medium"
+              >
+                <UserX className="h-5 w-5" />
+                Request Absence
+              </Button>
+            </AbsenceRequestDialog>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
@@ -784,61 +796,68 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
   );
 
   return (
-    <div className="grid gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Parent Dashboard</CardTitle>
-          <CardDescription>
-            Welcome, {profile?.displayName || "Parent"}. Real-time status for your children.
-          </CardDescription>
-        </CardHeader>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader className="pb-4">
+              <CardTitle className="text-xl sm:text-2xl">Parent Dashboard</CardTitle>
+              <CardDescription className="text-base">
+                Welcome, {profile?.displayName || "Parent"}. Real-time status for your children.
+              </CardDescription>
+            </CardHeader>
 
-        <CardContent className="space-y-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" />
-            My Children
-          </h2>
+            <CardContent className="space-y-6">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                My Children
+              </h2>
 
-          {error && (
-            <Alert variant="destructive">
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+              {error && (
+                <Alert variant="destructive">
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              {!error && students.length === 0 && (
+                <div className="mt-4 border rounded-lg p-8 text-center text-muted-foreground">
+                  <Frown className="mx-auto h-12 w-12" />
+                  <p className="mt-4 font-semibold">No Children Found</p>
+                  <p className="text-sm">No students are currently linked to your account. Please contact the school administrator.</p>
+                </div>
+              )}
+
+              {/* Mobile-first responsive grid for student cards */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                {students.map((s) => (
+                  <StudentCard key={s.id} student={s} notifications={notifications} user={user} />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Global Pickup Location Warning */}
+          {studentsWithoutPickup.length > 0 && (
+            <Alert className="border-orange-200 bg-orange-50">
+              <AlertTriangle className="h-4 w-4 text-orange-600" />
+              <AlertTitle className="text-orange-800">Pickup Locations Required</AlertTitle>
+              <AlertDescription className="text-orange-700">
+                {studentsWithoutPickup.length === 1 ? (
+                  <>
+                    <strong>{studentsWithoutPickup[0].name}</strong> needs a pickup location set for route optimization to work properly.
+                  </>
+                ) : (
+                  <>
+                    <strong>{studentsWithoutPickup.length} students</strong> need pickup locations set: {studentsWithoutPickup.map(s => s.name).join(", ")}.
+                  </>
+                )}
+                {" "}Please scroll down to set pickup locations for each student.
+              </AlertDescription>
             </Alert>
           )}
-
-          {!error && students.length === 0 && (
-            <div className="mt-4 border rounded-lg p-8 text-center text-muted-foreground">
-              <Frown className="mx-auto h-12 w-12" />
-              <p className="mt-4 font-semibold">No Children Found</p>
-              <p>No students are currently linked to your account. Please contact the school administrator.</p>
-            </div>
-          )}
-
-          {students.map((s) => (
-            <StudentCard key={s.id} student={s} notifications={notifications} />
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Global Pickup Location Warning */}
-      {studentsWithoutPickup.length > 0 && (
-        <Alert className="border-orange-200 bg-orange-50">
-          <AlertTriangle className="h-4 w-4 text-orange-600" />
-          <AlertTitle className="text-orange-800">Pickup Locations Required</AlertTitle>
-          <AlertDescription className="text-orange-700">
-            {studentsWithoutPickup.length === 1 ? (
-              <>
-                <strong>{studentsWithoutPickup[0].name}</strong> needs a pickup location set for route optimization to work properly.
-              </>
-            ) : (
-              <>
-                <strong>{studentsWithoutPickup.length} students</strong> need pickup locations set: {studentsWithoutPickup.map(s => s.name).join(", ")}.
-              </>
-            )}
-            {" "}Please scroll down to set pickup locations for each student.
-          </AlertDescription>
-        </Alert>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

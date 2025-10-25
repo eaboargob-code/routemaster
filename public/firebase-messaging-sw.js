@@ -1,22 +1,21 @@
-/* global self, importScripts, firebase */
-importScripts("https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/10.12.4/firebase-messaging-compat.js");
+// Fallback Firebase Messaging Service Worker
+// This is a placeholder service worker generated when Firebase environment variables are not configured.
+// To enable Firebase Cloud Messaging, please configure the required environment variables.
 
-firebase.initializeApp({
-  "projectId": "routemaster-admin-k1thy",
-  "appId": "1:1071157867562:web:e6a8686b2849d515157f53",
-  "storageBucket": "routemaster-admin-k1thy.firebasestorage.app",
-  "apiKey": "AIzaSyAX-YaK7opiuKe8vQ0bH4RStr6UCVdlOEk",
-  "authDomain": "routemaster-admin-k1thy.firebaseapp.com",
-  "messagingSenderId": "1071157867562"
+console.warn('Firebase messaging is not configured. Please set up environment variables.');
+
+// Basic service worker functionality
+self.addEventListener('install', (event) => {
+  console.log('Service worker installing...');
+  self.skipWaiting();
 });
 
-const messaging = firebase.messaging();
+self.addEventListener('activate', (event) => {
+  console.log('Service worker activating...');
+  event.waitUntil(self.clients.claim());
+});
 
-messaging.onBackgroundMessage(({ notification, data }) => {
-  const title = (notification && notification.title) || "RouteMaster";
-  const body  = (notification && notification.body) || "";
-  self.registration.showNotification(title, {
-    body, data, icon: "/icon-192.png", badge: "/badge.png"
-  });
+// Placeholder for Firebase messaging
+self.addEventListener('message', (event) => {
+  console.log('Service worker received message:', event.data);
 });

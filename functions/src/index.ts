@@ -12,6 +12,21 @@ import * as path from "path";
 import * as os from "os";
 import * as fs from "fs";
 import sharp from "sharp";
+// Re-export callable with ESM-friendly extension for Node runtime
+// @ts-ignore: Compiled output will target .js
+export { getSystemStats } from "./getSystemStats.js";
+// @ts-ignore: Compiled output will target .js
+export { getSchoolsSummary } from "./getSchoolsSummary.js";
+// @ts-ignore: Compiled output will target .js
+export { getAdminUsersSummary } from "./getAdminUsersSummary.js";
+// @ts-ignore: Compiled output will target .js
+export { getSystemSettings } from "./getSystemSettings.js";
+// @ts-ignore: Compiled output will target .js
+export { setSystemSettings } from "./setSystemSettings.js";
+// @ts-ignore: Compiled output will target .js
+export { startTrip } from "./startTrip.js";
+// @ts-ignore: Compiled output will target .js
+export { endTrip } from "./endTrip.js";
 
 /* ------------------------------------------------------------------ */
 /* Global config + Admin init                                         */
@@ -72,7 +87,7 @@ async function recomputeTripCounts(schoolId: string, tripId: string): Promise<vo
 }
 
 /**
- * Sends a push notification to all linked parents of a student.
+ * Sends a push notification to all linked parents of a student and creates inbox entries.
  */
 async function sendNotificationsToParents(schoolId: string, studentId: string, studentName: string, status: string) {
     if (!studentId || !schoolId) return;
@@ -104,40 +119,202 @@ async function sendNotificationsToParents(schoolId: string, studentId: string, s
         
         if (allTokens.length === 0) {
             logger.log(`No FCM tokens found for parents of student ${studentId}.`);
-            return;
+            // Continue to create inbox entries even if push cannot be delivered
         }
         
-        // 3. Construct and send the message
-        const message = {
-            notification: {
+        // 3. Construct message (only send if tokens exist)
+        if (allTokens.length > 0) {
+            const message = {
+                notification: {
+                    title: `Bus Status Update for ${studentName}`,
+                    body: `${studentName} has been marked as '${status}'.`,
+                },
+                data: {
+                    studentId: studentId,
+                    studentName: studentName,
+                    status: status,
+                    kind: 'passengerStatus',
+                },
+                tokens: allTokens,
+            };
+
+            const response = await messaging.sendEachForMulticast(message);
+            logger.info(`Successfully sent ${response.successCount} messages for student ${studentId}.`);
+            if (response.failureCount > 0) {
+                // Basic error logging, can be expanded to handle token cleanup
+                logger.warn(`Failed to send ${response.failureCount} messages for student ${studentId}.`);
+            }
+        }
+
+        // 4. Create inbox entries for each parent
+        const batch = db.batch();
+        const timestamp = FieldValue.serverTimestamp();
+        
+        for (const parentId of parentIds) {
+            const inboxRef = db.collection(`schools/${schoolId}/users/${parentId}/inbox`).doc();
+            batch.set(inboxRef, {
+                kind: 'studentAbsent',
                 title: `Bus Status Update for ${studentName}`,
                 body: `${studentName} has been marked as '${status}'.`,
-            },
-            data: {
-                studentId: studentId,
-                studentName: studentName,
-                status: status,
-                kind: 'passengerStatus',
-            },
-            tokens: allTokens,
-        };
-
-        const response = await messaging.sendEachForMulticast(message);
-        logger.info(`Successfully sent ${response.successCount} messages for student ${studentId}.`);
-        if (response.failureCount > 0) {
-            // Basic error logging, can be expanded to handle token cleanup
-            logger.warn(`Failed to send ${response.failureCount} messages for student ${studentId}.`);
+                 studentId: studentId,
+                 studentName: studentName,
+                 status: status,
+                 createdAt: timestamp,
+                 read: false,
+             });
         }
+        
+        await batch.commit();
+        logger.info(`Created inbox entries for ${parentIds.length} parents regarding student ${studentId}.`);
 
     } catch (error) {
         logger.error(`Error sending notifications for student ${studentId}:`, error);
     }
 }
 
+/**
+ * Sends push notifications to parents when a trip starts or ends.
+ */
+async function notifyParentsForTripStatus(schoolId: string, tripId: string, status: 'active' | 'ended') {
+    try {
+        logger.info(`Sending trip ${status} notifications for trip ${tripId} in school ${schoolId}`);
+
+        // 1. Get trip details and passengers
+        const tripRef = db.doc(`schools/${schoolId}/trips/${tripId}`);
+        const tripDoc = await tripRef.get();
+        
+        if (!tripDoc.exists) {
+            logger.warn(`Trip ${tripId} not found in school ${schoolId}`);
+            return;
+        }
+
+        const tripData = tripDoc.data();
+        const routeName = tripData?.routeName || 'Bus Route';
+        
+        // Get all passengers for this trip
+        const passengersSnap = await tripRef.collection('passengers').get();
+        
+        if (passengersSnap.empty) {
+            logger.log(`No passengers found for trip ${tripId}`);
+            return;
+        }
+
+        // 2. Collect unique student IDs
+        const studentIds = new Set<string>();
+        passengersSnap.forEach(doc => {
+            const studentId = doc.data().studentId;
+            if (studentId) {
+                studentIds.add(studentId);
+            }
+        });
+
+        if (studentIds.size === 0) {
+            logger.log(`No valid student IDs found for trip ${tripId}`);
+            return;
+        }
+
+        // 3. Find all parents linked to these students
+        const parentIds = new Set<string>();
+        
+        for (const studentId of studentIds) {
+            const parentLinksQuery = db.collection(`schools/${schoolId}/parentStudents`).where('studentIds', 'array-contains', studentId);
+            const parentLinksSnap = await parentLinksQuery.get();
+            
+            parentLinksSnap.forEach(doc => {
+                parentIds.add(doc.id);
+            });
+        }
+
+        if (parentIds.size === 0) {
+            logger.log(`No parents found for students in trip ${tripId}`);
+            return;
+        }
+
+        // 4. Get FCM tokens for all parents
+        const parentDocs = await db.getAll(...Array.from(parentIds).map(id => db.doc(`schools/${schoolId}/users/${id}`)));
+        
+        const allTokens: string[] = [];
+        parentDocs.forEach(doc => {
+            const tokens = doc.data()?.fcmTokens;
+            if (Array.isArray(tokens)) {
+                allTokens.push(...tokens);
+            }
+        });
+
+        if (allTokens.length === 0) {
+            logger.log(`No FCM tokens found for parents of trip ${tripId}`);
+            // Continue to create inbox entries even if push cannot be delivered
+        }
+
+        // 5. Derive trip direction
+        const normalizeDirection = (d: any): 'toSchool' | 'fromSchool' | undefined => {
+            if (!d) return undefined;
+            const s = String(d).toLowerCase();
+            if (s === 'toschool' || s === 'to_school' || s === 'morning' || s === 'pickup') return 'toSchool';
+            if (s === 'fromschool' || s === 'from_school' || s === 'afternoon' || s === 'dropoff') return 'fromSchool';
+            return undefined;
+        };
+        const direction = normalizeDirection(tripData?.direction) || normalizeDirection((tripData as any)?.routeMode) || normalizeDirection((tripData as any)?.routeDirection);
+        const dirText = direction === 'toSchool' ? 'To School' : direction === 'fromSchool' ? 'From School' : undefined;
+
+        // 6. Construct notification message
+        const title = status === 'active' ? `${routeName} Trip Started${dirText ? ' · ' + dirText : ''}` : `${routeName} Trip Ended${dirText ? ' · ' + dirText : ''}`;
+        const body = status === 'active' 
+            ? `The ${routeName} trip has started${dirText ? ` (${dirText})` : ''}.`
+            : `The ${routeName} trip has ended${dirText ? ` (${dirText})` : ''}.`;
+
+        // 7. Send FCM messages if tokens exist
+        if (allTokens.length > 0) {
+            const message = {
+                notification: { title, body },
+                data: {
+                    tripId: tripId,
+                    routeName: routeName,
+                    status: status,
+                    direction: direction || '',
+                    kind: status === 'active' ? 'tripStarted' : 'tripEnded',
+                },
+                tokens: allTokens,
+            };
+
+            const response = await messaging.sendEachForMulticast(message);
+            logger.info(`Successfully sent ${response.successCount} trip ${status} messages for trip ${tripId}.`);
+            if (response.failureCount > 0) {
+                logger.warn(`Failed to send ${response.failureCount} trip ${status} messages for trip ${tripId}.`);
+            }
+        }
+
+        // 8. Create inbox entries for each parent
+        const batch = db.batch();
+        const timestamp = FieldValue.serverTimestamp();
+        
+        for (const parentId of parentIds) {
+            const inboxRef = db.collection(`schools/${schoolId}/users/${parentId}/inbox`).doc();
+            batch.set(inboxRef, {
+                kind: status === 'active' ? 'tripStarted' : 'tripEnded',
+                title,
+                body,
+                tripId: tripId,
+                routeName: routeName,
+                status: status,
+                direction: direction || '',
+                createdAt: timestamp,
+                read: false,
+            });
+        }
+        
+        await batch.commit();
+        logger.info(`Created inbox entries for ${parentIds.size} parents regarding trip ${status} for ${tripId}.`);
+
+    } catch (error) {
+        logger.error(`Error sending trip ${status} notifications for trip ${tripId}:`, error);
+    }
+}
+
 
 export const onPassengerWrite = onDocumentWritten(
-  "schools/{schoolId}/trips/{tripId}/passengers/{passengerId}",
   {
+    document: "schools/{schoolId}/trips/{tripId}/passengers/{passengerId}",
     region: "us-central1",
     timeoutSeconds: 60,
     memory: "128MiB",
@@ -154,6 +331,9 @@ export const onPassengerWrite = onDocumentWritten(
     }
 
     // --- Send Notifications ---
+    // DISABLED: Notifications are now handled by the unified notification system in notify.js
+    // This prevents duplicate notifications from the old system
+    /*
     const beforeData = event.data?.before.data();
     const afterData = event.data?.after.data();
 
@@ -168,6 +348,7 @@ export const onPassengerWrite = onDocumentWritten(
             await sendNotificationsToParents(schoolId, studentId, studentName, newStatus);
         }
     }
+    */
   }
 );
 
@@ -176,6 +357,8 @@ export const onPassengerWrite = onDocumentWritten(
 /*                       Profile Photo Thumbnailing                     */
 /* ------------------------------------------------------------------ */
 
+// Temporarily commented out due to storage bucket region issue
+/*
 export const onProfilePhotoUpload = onObjectFinalized(
   {
     region: "us-central1",
@@ -257,3 +440,46 @@ export const onProfilePhotoUpload = onObjectFinalized(
     }
   }
 );
+*/
+
+/* ------------------------------------------------------------------ */
+/*                         Trip Event Notifications                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Trigger for trip status changes to send notifications when trips start or end.
+ * DISABLED: Trip notifications are now handled by the unified notification system
+ */
+/*
+export const onTripWrite = onDocumentWritten(
+  {
+    document: "schools/{schoolId}/trips/{tripId}",
+    region: "us-central1",
+    timeoutSeconds: 60,
+    memory: "256MiB",
+  },
+  async (event) => {
+    const { schoolId, tripId } = event.params as { schoolId: string; tripId: string };
+    
+    const beforeData = event.data?.before.data();
+    const afterData = event.data?.after.data();
+
+    // Check if the status has changed to 'active', 'ended', or 'completed'
+    if (afterData && beforeData?.status !== afterData?.status) {
+        const newStatus = afterData.status;
+        
+        if (newStatus === 'active' || newStatus === 'ended' || newStatus === 'completed') {
+            await notifyParentsForTripStatus(schoolId, tripId, newStatus === 'active' ? 'active' : 'ended');
+        }
+    }
+  }
+);
+*/
+
+export { onTripEvent } from "./notify.js";
+export { createSchoolUser } from "./createSchoolUser.js";
+export { setUserRole } from "./setUserRole.js";
+export { setUserActive } from "./setUserActive.js";
+export { updateSubscription } from "./updateSubscription.js";
+export { sendBroadcast } from "./sendBroadcast.js";
+export { validateScanAndApply } from "./validateScanAndApply.js";

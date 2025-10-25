@@ -1,5 +1,5 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
-import { StudentQRData } from '@/components/QRScanner';
+import type { StudentQRData } from '@/components/QRScanner';
 
 // Database schema
 interface OfflineCacheDB extends DBSchema {

@@ -1,5 +1,12 @@
 // src/lib/routeOptimization.ts
 
+// Import shared distance calculation
+import { haversineDistance } from './mapHelpers';
+import { DistanceCache } from './memoryManagement';
+
+// Global distance cache instance
+const distanceCache = new DistanceCache();
+
 export interface StudentLocation {
   id: string;
   name: string;
@@ -37,9 +44,9 @@ export interface OptimizedStopWithDriver {
   distanceFromSchool: number;
   order: number;
 }
-
+  
 /**
- * Calculates the distance between two points using the Haversine formula
+ * Calculates the distance between two points using the Haversine formula with caching
  * Returns distance in kilometers
  */
 export function calculateDistance(
@@ -48,26 +55,14 @@ export function calculateDistance(
   lat2: number,
   lon2: number
 ): number {
-  const R = 6371; // Earth's radius in kilometers
-  const dLat = toRadians(lat2 - lat1);
-  const dLon = toRadians(lon2 - lon1);
-  
-  const a = 
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  const distance = R * c;
-  
-  return distance;
+  return distanceCache.getDistance(lat1, lon1, lat2, lon2);
 }
 
 /**
- * Converts degrees to radians
+ * Clears the distance cache to free memory
  */
-function toRadians(degrees: number): number {
-  return degrees * (Math.PI / 180);
+export function clearDistanceCache(): void {
+  distanceCache.clear();
 }
 
 /**

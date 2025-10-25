@@ -11,7 +11,7 @@ import {
   onSnapshot,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { format } from "date-fns";
 import Link from "next/link";
 import { scol } from "@/lib/schoolPath";
@@ -53,6 +53,7 @@ interface Trip extends DocumentData {
   routeId: string | null;
   supervisorId?: string | null;
   allowDriverAsSupervisor?: boolean;
+  direction?: "toSchool" | "fromSchool";
   status: "active" | "ended";
   startedAt: Timestamp;
   endedAt?: Timestamp;

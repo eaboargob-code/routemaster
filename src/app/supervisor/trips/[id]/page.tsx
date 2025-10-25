@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState, useCallback, use } from 'react';
 import { type DocumentData } from 'firebase/firestore';
-import { useProfile } from '@/lib/useProfile';
+import { useProfile } from '@/lib/useProfileSimple';
 import { getTripDetails } from '@/lib/firestoreQueries';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +22,7 @@ interface TripDetails extends DocumentData {
     supervisorId?: string;
     driverId: string;
     allowDriverAsSupervisor?: boolean;
+    direction?: "toSchool" | "fromSchool";
     status: 'active' | 'ended';
 }
 
@@ -139,6 +140,7 @@ function TripDetailsClientPage({ tripId }: TripDetailsClientPageProps) {
                         tripId={trip.id} 
                         schoolId={trip.schoolId}
                         canEdit={canEdit && trip.status === 'active'}
+                        markedBy={user?.uid || profile?.role || 'supervisor'}
                     />
                 </CardContent>
             </Card>
@@ -147,8 +149,8 @@ function TripDetailsClientPage({ tripId }: TripDetailsClientPageProps) {
 }
 
 // This is a server component wrapper to handle the params promise
-export default function TripDetailsPage({ params }: { params: { id: string }}) {
-    const { id } = use(params);
+export default async function TripDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
     return <TripDetailsClientPage tripId={id} />;
 }
 

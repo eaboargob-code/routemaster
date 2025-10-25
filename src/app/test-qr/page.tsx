@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { QRScanner, ScanResult, StudentQRData } from '@/components/QRScanner';
-import { SupervisorModePanel } from '@/components/SupervisorModePanel';
-import { BulkQROperations } from '@/components/BulkQROperations';
+import QRScanner, { ScanResult, StudentQRData } from '@/components/QRScanner';
+import SupervisorModePanel from '@/components/SupervisorModePanel';
+import BulkQROperations from '@/components/BulkQROperations';
 import { QrCode, Shield, Users, TestTube } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 

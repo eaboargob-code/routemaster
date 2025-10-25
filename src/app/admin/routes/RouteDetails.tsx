@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Bus, Users, MapPin, Route, Clock, Navigation } from "lucide-react";
 import Link from "next/link";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { 
   listBusesForSchool, 
   listStudentsForSchool, 

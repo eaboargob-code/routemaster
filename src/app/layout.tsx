@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ServiceWorkerProvider } from "@/components/ServiceWorkerProvider";
+import { AppProvider } from "@/components/AppProvider";
+import AppStatusIndicator from "@/components/AppStatusIndicator";
+import PerformanceMonitor from "@/components/PerformanceMonitor";
+import PerformanceInitializer from "@/components/PerformanceInitializer";
 
 export const metadata: Metadata = {
   title: "RouteMaster Admin",
@@ -20,8 +25,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-body antialiased bg-background">
-        {children}
-        <Toaster />
+        <ServiceWorkerProvider>
+          <AppProvider>
+            <PerformanceInitializer />
+            {children}
+            <AppStatusIndicator />
+            <PerformanceMonitor />
+            <Toaster />
+          </AppProvider>
+        </ServiceWorkerProvider>
       </body>
     </html>
   );

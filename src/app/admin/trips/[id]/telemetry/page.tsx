@@ -11,7 +11,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Map as MapIcon } from "lucide-react";
 
-export default function TripTelemetryPage({ params }: { params: { id: string }}) {
+export default async function TripTelemetryPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   return (
     <Card>
       <CardHeader>
@@ -20,7 +21,7 @@ export default function TripTelemetryPage({ params }: { params: { id: string }})
             Trip Telemetry
         </CardTitle>
         <CardDescription>
-          This is a placeholder page to display the breadcrumb trail for trip ID: {params.id}.
+          This is a placeholder page to display the breadcrumb trail for trip ID: {id}.
         </CardDescription>
       </CardHeader>
       <CardContent>

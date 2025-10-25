@@ -16,7 +16,7 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { listBusesForSchool, listRoutesForSchool, listUsersForSchool, getRouteById } from "@/lib/firestoreQueries";
 import { scol, sdoc } from "@/lib/schoolPath";
 

@@ -1,0 +1,30 @@
+{
+  "L4Sc904KGtNKYHRlUSsoMVEOV3N2": {
+    "active": true,
+    "displayName": "superadmin",
+    "email": "superadmin@routemaster.com",
+    "role": "superadmin",
+    "updatedAt": {
+      "__time__": "2025-10-12T21:23:48.555Z"
+    }
+  },
+  "TCntUk7XYJRLnTJcrQGEx9PUUGr1": {
+    "role": "admin",
+    "schoolId": "TRP001"
+  },
+  "sOcwtAW3pqhnTxcSfMBaGMgZe7p2": {
+    "schoolId": "test-school-001"
+  },
+  "ypsen3RrEIOqVQIuk8N2HOGen752": {
+    "role": "supervisor",
+    "schoolId": "TRP001"
+  },
+  "zGB246hjkkOZ51LYvJ4HagqvAgA2": {
+    "role": "driver",
+    "schoolId": "TRP001"
+  },
+  "zovTjBAFZNSv2TlyIS0qTuVofHn2": {
+    "role": "parent",
+    "schoolId": "TRP001"
+  }
+}

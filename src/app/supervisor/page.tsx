@@ -7,8 +7,8 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
-import { registerFcmToken } from "@/lib/notifications";
+import { useProfile } from "@/lib/useProfileSimple";
+import { registerDriverFcmToken } from "@/lib/notifications";
 import {
   getSupervisorTrips,
   getSchoolUsersByIds,
@@ -76,7 +76,7 @@ export default function SupervisorPage() {
   // Register FCM for the supervisor account
   useEffect(() => {
     if (user?.uid && profile?.schoolId) {
-      registerFcmToken(user.uid, profile.schoolId).catch(() => {});
+      registerDriverFcmToken(user.uid, profile.schoolId).catch(() => {});
     }
   }, [user?.uid, profile?.schoolId]);
 

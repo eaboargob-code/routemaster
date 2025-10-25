@@ -19,7 +19,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { listUsersForSchool } from "@/lib/firestoreQueries";
 import { scol } from "@/lib/schoolPath";
 

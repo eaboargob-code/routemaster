@@ -1,0 +1,488 @@
+{
+  "meta": {
+    "format": "JSON",
+    "version": "1.1.0",
+    "projectId": "routemaster-admin-k1thy",
+    "resourcePath": [
+      "schools"
+    ],
+    "recursive": false,
+    "creationTime": 1760343424,
+    "app": "firefoo"
+  },
+  "data": {
+    "TRP001": {
+      "createdAt": {
+        "__time__": "2025-09-07T22:00:00.989Z"
+      },
+      "name": "test school",
+      "__collections__": {
+        "parentStudents": {
+          "1vn4hUCasAIUpujC2qua": {
+            "__collections__": {}
+          },
+          "RnkRPsQpT47RosGiQi3n": {
+            "schoolId": "TRP001",
+            "studentIds": [
+              "BcReLfvvjEuMFEtO2NdU"
+            ],
+            "__collections__": {}
+          },
+          "zovTjBAFZNSv2TlyIS0qTuVofHn2": {
+            "schoolId": "TRP001",
+            "studentIds": [
+              "BcReLfvvjEuMFEtO2NdU",
+              "NvVjuVlRyf57XWvoP6Qa"
+            ],
+            "__collections__": {}
+          }
+        },
+        "buses": {
+          "22vzj56gpcnrHtaMudtI": {
+            "active": true,
+            "assignedRouteId": "pmtRvR2LPxeuG5TXU5TY",
+            "busCode": "Bus 1",
+            "capacity": 7,
+            "driverId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "plate": "5-1234567",
+            "routeName": "City Center",
+            "supervisorId": "ypsen3RrEIOqVQIuk8N2HOGen752",
+            "supervisorName": "Rida",
+            "__collections__": {}
+          }
+        },
+        "routes": {
+          "4x1TyPNSD0PVjR2GIGJg": {
+            "active": true,
+            "name": "Morning A",
+            "schoolId": "TRP001",
+            "__collections__": {}
+          },
+          "pmtRvR2LPxeuG5TXU5TY": {
+            "active": true,
+            "name": "City Center",
+            "__collections__": {}
+          }
+        },
+        "absences": {
+          "URyYC5ujh6161h66da8V": {
+            "absenceType": "same_day_no_trip",
+            "createdAt": {
+              "__time__": "2025-10-08T11:37:05.521Z"
+            },
+            "date": {
+              "__time__": "2025-10-08T00:00:00.000Z"
+            },
+            "endDate": {
+              "__time__": "2025-10-08T21:59:59.999Z"
+            },
+            "isMultiDay": false,
+            "parentId": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "parentName": "test parent",
+            "reason": "hello",
+            "startDate": {
+              "__time__": "2025-10-07T22:00:00.000Z"
+            },
+            "status": "approved",
+            "studentId": "BcReLfvvjEuMFEtO2NdU",
+            "studentName": "Ali Ibrahim Ali",
+            "type": "parent_request",
+            "updatedAt": {
+              "__time__": "2025-10-08T11:37:05.521Z"
+            },
+            "__collections__": {}
+          },
+          "yZDtgejE6pwp2Rbdt6bc": {
+            "absenceType": "advance",
+            "createdAt": {
+              "__time__": "2025-10-09T09:33:00.612Z"
+            },
+            "date": {
+              "__time__": "2025-10-10T00:00:00.000Z"
+            },
+            "endDate": {
+              "__time__": "2025-10-10T21:59:59.999Z"
+            },
+            "isMultiDay": false,
+            "parentId": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "parentName": "test parent",
+            "reason": "45646",
+            "startDate": {
+              "__time__": "2025-10-09T22:00:00.000Z"
+            },
+            "status": "approved",
+            "studentId": "BcReLfvvjEuMFEtO2NdU",
+            "studentName": "Ali Ibrahim Ali",
+            "type": "parent_request",
+            "updatedAt": {
+              "__time__": "2025-10-09T09:33:00.612Z"
+            },
+            "__collections__": {}
+          },
+          "zqL2inhC1zVGhHyOzunp": {
+            "date": {
+              "__time__": "2025-10-09T00:00:00.000Z"
+            },
+            "parentId": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "parentName": "Unknown Parent",
+            "reason": "111",
+            "requestedAt": {
+              "__time__": "2025-10-09T09:57:53.451Z"
+            },
+            "requestedBy": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "schoolId": "TRP001",
+            "status": "approved",
+            "studentId": "BcReLfvvjEuMFEtO2NdU",
+            "studentName": "Ali Ibrahim Ali",
+            "submittedAt": {
+              "__time__": "2025-10-09T09:57:54.057Z"
+            },
+            "type": "other",
+            "__collections__": {}
+          }
+        },
+        "students": {
+          "BcReLfvvjEuMFEtO2NdU": {
+            "assignedBusId": "22vzj56gpcnrHtaMudtI",
+            "assignedRouteId": "pmtRvR2LPxeuG5TXU5TY",
+            "busCode": "Bus 1",
+            "grade": "5",
+            "name": "Ali Ibrahim Ali",
+            "photoUpdatedAt": {
+              "__time__": "2025-09-22T07:37:39.595Z"
+            },
+            "photoUrl": "https://storage.googleapis.com/routemaster-admin-k1thy.firebasestorage.app/schools/TRP001/students/BcReLfvvjEuMFEtO2NdU/profile.jpg",
+            "pickupLat": 32.871005,
+            "pickupLng": 13.191974,
+            "primaryParentId": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "routeName": "City Center",
+            "schoolId": "TRP001",
+            "updatedAt": {
+              "__time__": "2025-10-05T20:26:06.003Z"
+            },
+            "__collections__": {}
+          },
+          "NvVjuVlRyf57XWvoP6Qa": {
+            "assignedBusId": "22vzj56gpcnrHtaMudtI",
+            "assignedRouteId": "pmtRvR2LPxeuG5TXU5TY",
+            "busCode": "Bus 1",
+            "grade": "4",
+            "name": "Mohamed",
+            "photoUpdatedAt": {
+              "__time__": "2025-09-22T20:10:49.027Z"
+            },
+            "photoUrl": "https://storage.googleapis.com/routemaster-admin-k1thy.firebasestorage.app/schools/TRP001/students/NvVjuVlRyf57XWvoP6Qa/profile.jpg",
+            "pickupLat": 32.880386,
+            "pickupLng": 13.174232,
+            "primaryParentId": "zovTjBAFZNSv2TlyIS0qTuVofHn2",
+            "routeName": "City Center",
+            "schoolId": "TRP001",
+            "updatedAt": {
+              "__time__": "2025-10-05T20:26:13.340Z"
+            },
+            "__collections__": {}
+          },
+          "OsXgBOU97rlQfnopsRNh": {
+            "assignedBusId": "22vzj56gpcnrHtaMudtI",
+            "assignedRouteId": "pmtRvR2LPxeuG5TXU5TY",
+            "busCode": "BUS001",
+            "createdAt": {
+              "__time__": "2025-09-25T23:01:11.096Z"
+            },
+            "grade": "5",
+            "name": "g",
+            "pickupLat": 32.884244,
+            "pickupLng": 13.254795,
+            "routeName": "Morning D",
+            "schoolId": "TRP001",
+            "updatedAt": {
+              "__time__": "2025-09-27T21:07:28.129Z"
+            },
+            "__collections__": {}
+          }
+        },
+        "config": {
+          "location": {
+            "address": "Tripoli, Libya",
+            "city": "Tripoli",
+            "country": "Libya",
+            "createdAt": {
+              "__time__": "2025-09-26T22:57:11.502Z"
+            },
+            "createdBy": "admin-script",
+            "latitude": 32.8872,
+            "longitude": 13.1913,
+            "updatedAt": {
+              "__time__": "2025-09-26T23:02:25.194Z"
+            },
+            "updatedBy": "location-mismatch-fix",
+            "__collections__": {}
+          },
+          "profile": {
+            "address": "Tripoli",
+            "city": "tripoli",
+            "country": "Libya",
+            "email": "eboargob@gmail.com",
+            "lastTestedBy": "admin@example.com",
+            "latitude": 32.88988815658894,
+            "longitude": 13.220852735324272,
+            "name": "Test School",
+            "phone": "0914374945",
+            "testWrite": {
+              "__time__": "2025-09-23T18:17:38.705Z"
+            },
+            "updatedAt": {
+              "__time__": "2025-09-26T23:02:24.643Z"
+            },
+            "updatedBy": "location-mismatch-fix",
+            "__collections__": {}
+          }
+        },
+        "tripLogs": {
+          "1eAi6symS2eIXa5ycOA5": {
+            "data": {
+              "lat": 32.891442765529746,
+              "lng": 13.191776621859296,
+              "user": "zGB246hjkkOZ51LYvJ4HagqvAgA2"
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T11:29:26.450Z"
+            },
+            "tripId": "yR8jil0L7Etyq14T1y3h",
+            "type": "trip_start",
+            "__collections__": {}
+          },
+          "3CvbG0qvHu5ECzu1Zni9": {
+            "details": {
+              "busCode": "BUS001",
+              "fromStatus": "inactive",
+              "passengerCount": 3,
+              "routeName": "Morning D",
+              "toStatus": "active",
+              "tripDirection": "fromSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.8914379304558,
+              "lng": 13.191734331638271
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-10-01T10:04:35.774Z"
+            },
+            "tripId": "iNlhB8J9QE8BBCcDeSDj",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "3YxRbZNn4exMfta1L9C2": {
+            "details": {
+              "duration": 32533,
+              "fromStatus": "active",
+              "toStatus": "ended",
+              "tripDirection": "fromSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.891442765529746,
+              "lng": 13.191776621859296
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T11:29:55.052Z"
+            },
+            "tripId": "yR8jil0L7Etyq14T1y3h",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "4gn3pjvBVFVFUGbzWbvs": {
+            "details": {
+              "duration": 65385,
+              "fromStatus": "active",
+              "toStatus": "ended",
+              "tripDirection": "fromSchool",
+              "tripType": "PM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.894276,
+              "lng": 13.195700999999998
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T20:21:03.564Z"
+            },
+            "tripId": "piI18EsK5AIkZmjqoHd5",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "8bc4U6ujAahvyIJTpmUH": {
+            "details": {
+              "duration": 987080,
+              "fromStatus": "active",
+              "toStatus": "ended",
+              "tripDirection": "fromSchool",
+              "tripType": "PM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.891460157467336,
+              "lng": 13.191740318149801
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T11:03:28.735Z"
+            },
+            "tripId": "6KTHCbRQYr6xlxlLRKuS",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "9xdVpmRCJ1l1wgdgcVi2": {
+            "details": {
+              "duration": 4947839,
+              "fromStatus": "active",
+              "toStatus": "ended",
+              "tripDirection": "toSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.8914379304558,
+              "lng": 13.191734331638271
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-10-01T10:04:25.773Z"
+            },
+            "tripId": "JzvFV6ld5RjlPqO5d6FJ",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "BMSwBZWLyGihc3uhihg1": {
+            "details": {
+              "duration": 1682515,
+              "fromStatus": "active",
+              "toStatus": "ended",
+              "tripDirection": "toSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.89144107524576,
+              "lng": 13.19173693047279
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-10-01T07:34:12.807Z"
+            },
+            "tripId": "sWFU2foCmH9AMeruq9HF",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "KA6pbrGUm6fSMxOmLa1n": {
+            "event": "trip_ended",
+            "location": {
+              "lat": 32.891444,
+              "lng": 13.19177
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T11:19:37.941Z"
+            },
+            "tripId": "HTCGbb78cmryMGtgLlxm",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "L1mL9eiDl2T1jBBtLzYm": {
+            "details": {
+              "busCode": "BUS001",
+              "fromStatus": "inactive",
+              "passengerCount": 3,
+              "routeName": "Morning D",
+              "toStatus": "active",
+              "tripDirection": "toSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.89146130178337,
+              "lng": 13.191744378772903
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-10-01T07:06:15.482Z"
+            },
+            "tripId": "sWFU2foCmH9AMeruq9HF",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "LhzruyNIqpOqpZlya7sU": {
+            "details": {
+              "busCode": "BUS001",
+              "fromStatus": "inactive",
+              "passengerCount": 3,
+              "routeName": "Morning D",
+              "toStatus": "active",
+              "tripDirection": "toSchool",
+              "tripType": "AM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.891456570731556,
+              "lng": 13.191726716654738
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-10-01T08:41:59.949Z"
+            },
+            "tripId": "JzvFV6ld5RjlPqO5d6FJ",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          },
+          "N8Cx8retMWc7qBNeRypm": {
+            "details": {
+              "busCode": "BUS001",
+              "fromStatus": "inactive",
+              "passengerCount": 3,
+              "routeName": "Morning D",
+              "toStatus": "active",
+              "tripDirection": "fromSchool",
+              "tripType": "PM"
+            },
+            "event": "status_change",
+            "location": {
+              "lat": 32.89404415259523,
+              "lng": 13.19536040053464
+            },
+            "schoolId": "TRP001",
+            "timestamp": {
+              "__time__": "2025-09-30T20:04:07.584Z"
+            },
+            "tripId": "kqgj7DV1zzr6WiytZ2GM",
+            "userId": "zGB246hjkkOZ51LYvJ4HagqvAgA2",
+            "userRole": "driver",
+            "__collections__": {}
+          }
+        }
+      }
+    },
+    "TRP002": {
+      "CreatedAt": {
+        "__time__": "2025-09-07T22:00:00.293Z"
+      },
+      "name": "test school2",
+      "__collections__": {}
+    }
+  }
+}

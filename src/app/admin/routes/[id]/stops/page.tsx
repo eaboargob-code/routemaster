@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Pin, ArrowLeft, PlusCircle, Trash2, Pencil } from "lucide-react";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { useState, useEffect, useMemo, use } from "react";
 import { getRouteById, listStopsForRoute, addStopToRoute, updateStop, deleteStop } from "@/lib/firestoreQueries";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -255,7 +255,7 @@ function RouteStopsClientPage({ routeId }: { routeId: string }) {
 }
 
 // This is a server component wrapper to handle the params promise
-export default function RouteStopsPage({ params }: { params: { id: string } }) {
-    const { id } = use(params);
+export default async function RouteStopsPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
     return <RouteStopsClientPage routeId={id} />;
 }

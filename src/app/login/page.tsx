@@ -109,6 +109,46 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
+          
+          <div className="mt-6 pt-4 border-t text-center">
+            <p className="text-xs text-muted-foreground mb-2">
+              Need access to other areas?
+            </p>
+            <div className="flex justify-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => router.push('/superadmin/login')}
+                className="text-xs"
+              >
+                SuperAdmin
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => router.push('/supervisor/login')}
+                className="text-xs"
+              >
+                Supervisor
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => router.push('/driver/login')}
+                className="text-xs"
+              >
+                Driver
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => router.push('/parent/login')}
+                className="text-xs"
+              >
+                Parent
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

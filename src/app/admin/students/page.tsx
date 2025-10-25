@@ -17,7 +17,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { listStudentsForSchool, listRoutesForSchool, listBusesForSchool, getSchoolProfile } from "@/lib/firestoreQueries";
 import { scol, sdoc } from "@/lib/schoolPath";
 

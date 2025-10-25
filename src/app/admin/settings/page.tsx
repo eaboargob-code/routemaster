@@ -12,7 +12,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Settings, AlertTriangle } from "lucide-react";
 import { LocationPicker } from "@/components/LocationPicker";
-import { useProfile } from "@/lib/useProfile";
+import { useProfile } from "@/lib/useProfileSimple";
 import { getTransportConfig, updateTransportConfig, getSchoolProfile, updateSchoolProfile, updateSchoolLocation } from "@/lib/firestoreQueries";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";

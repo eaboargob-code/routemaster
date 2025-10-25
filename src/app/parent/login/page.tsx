@@ -8,7 +8,7 @@ import * as z from "zod";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
-import { useProfile, fetchProfile } from "@/lib/useProfile";
+import { useProfile, fetchProfile } from "@/lib/useProfileSimple";
 
 import { Button } from "@/components/ui/button";
 import {
