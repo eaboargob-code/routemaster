@@ -10,9 +10,13 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "generate:sw": "node scripts/generate-sw.js",
     "backfill": "npx tsx scripts/backfill.ts",
-    "test:roles": "tsx scripts/test-canSuperviseTrip.ts"
+    "test:roles": "tsx scripts/test-canSuperviseTrip.ts",
+    "prepare": "husky"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -80,6 +84,9 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/minimist": "^1.2.5",
     "@types/node": "^20",
     "@types/react": "^18",
@@ -87,9 +94,18 @@
     "eslint": "9.38.0",
     "eslint-config-next": "16.0.0",
     "genkit-cli": "^1.14.1",
+    "husky": "^9.1.7",
+    "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "lint-staged": "^16.2.6",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.16.2",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix"
+    ]
   }
 }

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Run lint-staged (ESLint with auto-fix on staged files)
+npx lint-staged
+
+# Run TypeScript compiler check
+npx tsc --noEmit
+
+# Run tests with bail and passWithNoTests flags
+npm test -- --bail --passWithNoTests
