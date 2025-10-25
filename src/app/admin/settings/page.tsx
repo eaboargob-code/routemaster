@@ -16,7 +16,7 @@ import { useProfile } from "@/lib/useProfileSimple";
 import { getTransportConfig, updateTransportConfig, getSchoolProfile, updateSchoolProfile, updateSchoolLocation } from "@/lib/firestoreQueries";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { Skeleton } from "@/components/ui/skeleton";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -352,7 +352,7 @@ function DangerZone({ schoolId }: { schoolId: string }) {
 }
 
 
-export default function SettingsPage() {
+export default function SettingsPage(): JSX.Element {
   const { profile, loading: profileLoading } = useProfile();
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);

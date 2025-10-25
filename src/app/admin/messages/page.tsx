@@ -1,5 +1,6 @@
-
 "use client";
+
+import React from 'react';
 
 import {
   Card,
@@ -11,7 +12,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MessageSquare } from "lucide-react";
 
-export default function MessagesPage() {
+export default function MessagesPage(): JSX.Element {
   // TODO: Implement the logic for this page.
   // - Fetch messages from schools/{schoolId}/users/{adminUid}/inbox
   // - Implement logic to mark as read.

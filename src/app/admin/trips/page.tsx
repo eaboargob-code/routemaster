@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   type DocumentData,
   Timestamp,
@@ -70,7 +70,7 @@ interface UserInfo {
   email: string;
 }
 
-export default function TripsPage() {
+export default function TripsPage(): JSX.Element {
   const { profile, loading: profileLoading, error: profileError } = useProfile();
   const schoolId = profile?.schoolId;
   const { toast } = useToast();

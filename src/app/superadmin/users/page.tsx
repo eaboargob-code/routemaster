@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 // Schools are now loaded via callable summary instead of direct Firestore
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,7 @@ interface User {
   status: 'active' | 'inactive' | 'suspended';
 }
 
-export default function UserManagement() {
+export default function UserManagement(): JSX.Element {
   const { profile } = useProfile();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);

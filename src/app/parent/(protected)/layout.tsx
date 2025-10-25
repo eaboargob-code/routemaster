@@ -2,8 +2,7 @@
 
 "use client";
 
-import * as React from "react";
-import { useEffect, useState, type ReactNode, useCallback } from "react";
+import React, { useEffect, useState, type ReactNode, useCallback } from 'react';
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
@@ -424,6 +423,6 @@ export function ParentGuard({ children }: { children: ReactNode }) {
   );
 }
 
-export default function ProtectedParentLayout({ children }: { children: ReactNode }) {
+export default function ProtectedParentLayout({ children }: { children: ReactNode }): JSX.Element {
     return <ParentGuard>{children}</ParentGuard>
 }

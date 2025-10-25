@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useProfile } from "@/lib/useProfileSimple";
 import { canAccessSuperAdmin } from "@/lib/roles";
 import Link from "next/link";
@@ -10,7 +10,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export default function ClientShell({ section, children }: Props) {
+export default function ClientShell({ section, children }: Props): JSX.Element {
   const { user, profile, loading, error, refresh } = useProfile();
   const [waitedMs, setWaitedMs] = useState(0);
 

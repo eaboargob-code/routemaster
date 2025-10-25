@@ -6,7 +6,7 @@ import ClientShell from "../ClientShell";
 import { SuperAdminHeader } from "./components/header";
 import { SuperAdminGuard } from "./SuperAdminGuard";
 
-export default function SuperAdminLayout({ children }: { children: ReactNode }) {
+export default function SuperAdminLayout({ children }: { children: ReactNode }): JSX.Element {
   const pathname = usePathname();
 
   // Allow access to login page without authentication

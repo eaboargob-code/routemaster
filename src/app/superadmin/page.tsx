@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
 import { collection, query, where, collectionGroup, getCountFromServer } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -51,7 +51,7 @@ interface SystemHealth {
   activeConnections: number;
 }
 
-export default function SuperAdminDashboard() {
+export default function SuperAdminDashboard(): JSX.Element {
   const router = useRouter();
   const { data: schools } = useSchools();
   const [stats, setStats] = useState<SystemStats>({

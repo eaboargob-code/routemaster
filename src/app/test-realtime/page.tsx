@@ -28,7 +28,7 @@ interface TestData {
   status: 'active' | 'inactive';
 }
 
-export default function TestRealtimePage() {
+export default function TestRealtimePage(): JSX.Element {
   const [testResults, setTestResults] = useState<string[]>([]);
   const [eventLog, setEventLog] = useState<string[]>([]);
   const [isTestingInProgress, setIsTestingInProgress] = useState(false);

@@ -11,7 +11,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from "next/navigation";
 import { useProfile } from "@/lib/useProfileSimple";
 import {
@@ -684,7 +684,7 @@ function LoadingState() {
 
 /* --------------- page --------------- */
 
-export default function ParentDashboardPage({ notifications = [] }: { notifications?: Notification[] }) {
+export default function ParentDashboardPage({ notifications = [] }: { notifications?: Notification[] }): JSX.Element {
   const { user, profile, loading: profileLoading } = useProfile();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);

@@ -39,7 +39,7 @@ import { type Absence } from '@/services/admin/AbsenceService';
 import { useAuth } from '@/shared/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
-export default function AbsencesPage() {
+export default function AbsencesPage(): JSX.Element {
   const { profile } = useAuth();
   const { toast } = useToast();
   const [showBulkApprovalDialog, setShowBulkApprovalDialog] = useState(false);

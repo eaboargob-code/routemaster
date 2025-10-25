@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -176,7 +176,7 @@ function AddRouteForm({ schoolId, onComplete }: { schoolId: string, onComplete: 
   );
 }
 
-export default function RoutesPage() {
+export default function RoutesPage(): JSX.Element {
   const { profile, loading: profileLoading, error: profileError } = useProfile();
   const [routes, setRoutes] = useState<RouteDoc[]>([]);
   const [loading, setLoading] = useState(true);

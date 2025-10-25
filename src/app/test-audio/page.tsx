@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { audioFeedbackService } from '@/lib/audioFeedback';
 import { Volume2, VolumeX, CheckCircle, XCircle, UserPlus, UserMinus } from 'lucide-react';
 
-export default function TestAudioPage() {
+export default function TestAudioPage(): JSX.Element {
   const [isEnabled, setIsEnabled] = React.useState(true);
   const [volume, setVolume] = React.useState(0.5);
 

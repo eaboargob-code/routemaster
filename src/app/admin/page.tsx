@@ -11,7 +11,7 @@ import {
   Timestamp,
   type DocumentData,
 } from "firebase/firestore";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import { scol } from "@/lib/schoolPath";
 import { Bus, Route, Users, GraduationCap, Activity, TrendingUp, AlertTriangle } from "lucide-react";
 import { MetricCard, MetricCardLoading } from "./components/MetricCard";
@@ -181,7 +181,7 @@ function Dashboard({ schoolId, profile }: { schoolId: string; profile: any }) {
   );
 }
 
-export default function AdminDashboardPage() {
+export default function AdminDashboardPage(): JSX.Element {
     const { profile, loading, error } = useProfile();
 
     if (loading) {

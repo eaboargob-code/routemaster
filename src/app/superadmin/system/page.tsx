@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from 'react';
 import { PageErrorBoundary } from "@/components/ErrorBoundary";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +28,7 @@ import { featureFlags, isFeatureEnabled } from "@/config/featureFlags";
 import { canPerformSuperAdminWrites } from "@/lib/roles";
 import { useProfile } from "@/lib/useProfileSimple";
 
-export default function SystemManagement() {
+export default function SystemManagement(): JSX.Element {
   const { profile } = useProfile();
   const [systemStatus, setSystemStatus] = useState({
     database: 'healthy',

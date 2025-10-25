@@ -3,7 +3,7 @@ import ClientShell from "../ClientShell";
 import { AdminHeader } from "./components/header";
 
 // ⬇️ This file stays a SERVER component. No "use client" here.
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default function AdminLayout({ children }: { children: ReactNode }): JSX.Element {
   return (
     <ClientShell section="admin">
       <div className="flex min-h-screen w-full flex-col">

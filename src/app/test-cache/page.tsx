@@ -22,7 +22,7 @@ import {
   type CacheStats 
 } from '@/shared/cache/QueryCache';
 
-export default function TestCachePage() {
+export default function TestCachePage(): JSX.Element {
   const [stats, setStats] = useState<CacheStats | null>(null);
   const [testResults, setTestResults] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);

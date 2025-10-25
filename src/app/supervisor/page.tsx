@@ -2,7 +2,7 @@
 // src/app/supervisor/page.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from "next/link";
 import { format } from "date-fns";
 import { collection, getDocs, query, where } from "firebase/firestore";
@@ -63,7 +63,7 @@ type UiState =
   | { status: "empty" }
   | { status: "error"; errorMessage: string };
 
-export default function SupervisorPage() {
+export default function SupervisorPage(): JSX.Element {
   const { user, profile, loading: profileLoading, error: profileError } = useProfile();
   const { toast } = useToast();
 

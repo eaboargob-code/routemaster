@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/shared/contexts/AuthContext';
 import { getIdTokenResult } from 'firebase/auth';
 import { canAccessSuperAdmin } from '@/lib/roles';
 
-export default function DebugAuthPage() {
+export default function DebugAuthPage(): JSX.Element {
   const { user, profile, loading, error } = useAuth();
   const [customClaims, setCustomClaims] = useState<any>(null);
   const [tokenLoading, setTokenLoading] = useState(false);

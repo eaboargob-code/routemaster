@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -59,7 +59,7 @@ interface UserInfo extends DocumentData {
   photoUrl?: string;
 }
 
-export default function RouteDetails({ routeId, routeName }: RouteDetailsProps) {
+export default function RouteDetails({ routeId, routeName }: RouteDetailsProps): JSX.Element {
   const { profile, loading: profileLoading, error: profileError } = useProfile();
   const [loading, setLoading] = useState(true);
   const [assignedBus, setAssignedBus] = useState<Bus | null>(null);

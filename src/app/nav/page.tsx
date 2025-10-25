@@ -1,9 +1,9 @@
 'use client';
-
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Navigation } from 'lucide-react';
 
-export default function NavPage() {
+export default function NavPage(): JSX.Element {
   return (
     <div className="container mx-auto p-6">
       <Card>

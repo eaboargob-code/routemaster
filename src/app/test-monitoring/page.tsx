@@ -21,7 +21,7 @@ import {
   type PerformanceStats 
 } from '@/shared/monitoring/PerformanceMonitor';
 
-export default function TestMonitoringPage() {
+export default function TestMonitoringPage(): JSX.Element {
   const [stats, setStats] = useState<PerformanceStats | null>(null);
   const [recentMetrics, setRecentMetrics] = useState<PerformanceMetric[]>([]);
   const [testResults, setTestResults] = useState<string[]>([]);

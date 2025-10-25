@@ -17,7 +17,7 @@ import {
   type PWAEventListener 
 } from '@/shared/pwa/PWAManager';
 
-export default function TestPWAPage() {
+export default function TestPWAPage(): JSX.Element {
   const {
     isInstalled,
     isInstallable,

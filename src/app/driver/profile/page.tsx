@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useProfile } from "@/lib/useProfileSimple";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +14,7 @@ import { db } from "@/lib/firebase";
 import { getRouteById } from "@/lib/firestoreQueries";
 import { Bus, Route as RouteIcon } from "lucide-react";
 
-export default function DriverProfilePage() {
+export default function DriverProfilePage(): JSX.Element {
   const { user, profile, loading: profileLoading } = useProfile();
   const [isDark, setIsDark] = useState<boolean>(false);
   

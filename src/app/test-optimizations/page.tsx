@@ -35,7 +35,7 @@ const mockSchoolLocation: SchoolLocation = {
   longitude: -74.0100
 };
 
-export default function TestOptimizationsPage() {
+export default function TestOptimizationsPage(): JSX.Element {
   const [result, setResult] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
 

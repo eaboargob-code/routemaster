@@ -3,14 +3,14 @@
 import { useProfile } from "@/lib/useProfileSimple";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import React, { useState } from 'react';
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle, XCircle, AlertCircle } from "lucide-react";
 
-export default function AdminSetupPage() {
+export default function AdminSetupPage(): JSX.Element {
   const { user, profile, loading } = useProfile();
   const [setupStatus, setSetupStatus] = useState<string>("");
   const [isSettingUp, setIsSettingUp] = useState(false);

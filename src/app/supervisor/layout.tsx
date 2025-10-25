@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { SupervisorGuard } from "./SupervisorGuard";
 import { SharedAccessGuard } from "./SharedAccessGuard";
 
-export default function SupervisorLayout({ children }: { children: ReactNode }) {
+export default function SupervisorLayout({ children }: { children: ReactNode }): JSX.Element {
   const pathname = usePathname();
 
   if (pathname?.startsWith('/supervisor/login')) {

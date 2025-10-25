@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import { getSchoolsSummary } from "@/lib/superadmin/functions";
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,7 +51,7 @@ interface School {
   lastActivity?: any;
 }
 
-export default function SchoolManagement() {
+export default function SchoolManagement(): JSX.Element {
   const { profile } = useProfile();
   const [schools, setSchools] = useState<School[]>([]);
   const [loading, setLoading] = useState(true);

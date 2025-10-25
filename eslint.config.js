@@ -1,15 +1,23 @@
 // ESLint flat config for Next.js project
+import typescriptEslint from '@typescript-eslint/eslint-plugin';
+import typescriptParser from '@typescript-eslint/parser';
+
 export default [
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
+      parser: typescriptParser,
       parserOptions: {
         ecmaFeatures: {
           jsx: true,
         },
+        project: './tsconfig.json',
       },
+    },
+    plugins: {
+      '@typescript-eslint': typescriptEslint,
     },
     rules: {
       // Basic JavaScript/TypeScript rules
@@ -18,7 +26,13 @@ export default [
       'no-console': 'warn',
       'no-unused-vars': 'off', // Handled by TypeScript
       
-      // Basic React rules (without requiring plugins)
+      // TypeScript ESLint rules
+      '@typescript-eslint/no-unused-vars': 'warn',
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
+      
+      // Basic React rules
       'no-undef': 'error',
       'no-unreachable': 'error',
       'no-duplicate-case': 'error',

@@ -543,7 +543,7 @@ function TestAuthPage() {
   );
 }
 
-export default function TestAuthPageWrapper() {
+export default function TestAuthPageWrapper(): JSX.Element {
   return (
     <AuthProvider>
       <AuthMiddleware showDebugInfo={true}>

@@ -11,7 +11,7 @@ import BulkQROperations from '@/components/BulkQROperations';
 import { QrCode, Shield, Users, TestTube } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-export default function TestQRPage() {
+export default function TestQRPage(): JSX.Element {
   const [scanResults, setScanResults] = useState<ScanResult[]>([]);
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showSupervisorPanel, setShowSupervisorPanel] = useState(false);

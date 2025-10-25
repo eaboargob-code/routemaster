@@ -21,7 +21,7 @@ import {
   type AppError 
 } from '@/shared/error/ErrorHandler';
 
-export default function TestErrorPage() {
+export default function TestErrorPage(): JSX.Element {
   const [errors, setErrors] = useState<AppError[]>([]);
   const [testResults, setTestResults] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);

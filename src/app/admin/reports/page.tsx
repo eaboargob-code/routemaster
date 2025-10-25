@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   type DocumentData,
   Timestamp,
@@ -55,7 +55,7 @@ interface RouteInfo { id: string; name: string; }
 interface BusInfo { id: string; busCode: string; }
 
 // --- Main Component ---
-export default function ReportsPage() {
+export default function ReportsPage(): JSX.Element {
   const { profile, loading: profileLoading, error: profileError } = useProfile();
   const schoolId = profile?.schoolId;
   const { toast } = useToast();

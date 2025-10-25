@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from 'react';
 import { PageErrorBoundary } from "@/components/ErrorBoundary";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ import { canPerformSuperAdminWrites } from "@/lib/roles";
 import { useProfile } from "@/lib/useProfileSimple";
 import { toast } from "@/hooks/use-toast";
 
-export default function DatabaseTools() {
+export default function DatabaseTools(): JSX.Element {
   const { profile } = useProfile();
   const canWrite = canPerformSuperAdminWrites(profile);
 

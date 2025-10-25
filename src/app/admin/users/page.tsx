@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -999,7 +999,7 @@ function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, sch
   );
 }
 
-export default function UsersPage() {
+export default function UsersPage(): JSX.Element {
     const { profile, loading: profileLoading, error: profileError } = useProfile();
     const [key, setKey] = useState(0);
     const forceRerender = useCallback(() => setKey(k => k + 1), []);

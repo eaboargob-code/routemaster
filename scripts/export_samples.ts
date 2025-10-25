@@ -107,8 +107,9 @@ function redact(data: any): any {
         redacted[key] = value;
       } else if (key === 'address' && typeof value === 'object' && value !== null) {
         // addresses -> keep city-only if available, else remove
-        if (value.city) {
-          redacted[key] = { city: value.city };
+        const addressObj = value as { city?: string };
+        if (addressObj.city) {
+          redacted[key] = { city: addressObj.city };
         } else {
           redacted[key] = null;
         }

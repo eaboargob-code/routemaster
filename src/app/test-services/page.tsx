@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { firebaseService, locationService, type GeolocationPosition } from '@/services';
 import { User, Trip, School, Vehicle, Route, Location as AppLocation, UserRole, TripStatus } from '@/types';
 import { 
@@ -15,7 +15,7 @@ import {
   timestampToDate
 } from '@/shared/utils';
 
-export default function TestServicesPage() {
+export default function TestServicesPage(): JSX.Element {
   const [firebaseStatus, setFirebaseStatus] = useState<string>('Not tested');
   const [locationStatus, setLocationStatus] = useState<string>('Not tested');
   const [typesStatus, setTypesStatus] = useState<string>('Not tested');

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   collection,
   query,
@@ -191,7 +191,7 @@ function LoadingState() {
 
 /* -------------------- Page -------------------- */
 
-export default function DriverPage() {
+export default function DriverPage(): JSX.Element {
   const { user, profile, loading: profileLoading } = useProfile();
   const { toast } = useToast();
   const { items: notifications, unreadCount, markAllRead } = useNotifications();

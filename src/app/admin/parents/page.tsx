@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   doc,
   updateDoc,
@@ -526,7 +526,7 @@ function ParentContactsList({ schoolId }: { schoolId: string }) {
 }
 
 
-export default function ParentsPage() {
+export default function ParentsPage(): JSX.Element {
     const { profile, loading: profileLoading, error: profileError } = useProfile();
     const schoolId = profile?.schoolId;
 

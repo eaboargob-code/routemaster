@@ -1,5 +1,5 @@
 "use client";
-
+import React from 'react';
 import { useProfile } from "@/lib/useProfileSimple";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { User } from "lucide-react";
 
-export default function SupervisorProfilePage() {
+export default function SupervisorProfilePage(): JSX.Element {
   const { profile, loading: profileLoading } = useProfile();
 
   if (profileLoading) {

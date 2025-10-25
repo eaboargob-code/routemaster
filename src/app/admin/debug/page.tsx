@@ -3,12 +3,12 @@
 import { useProfile } from "@/lib/useProfileSimple";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import React, { useState } from 'react';
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Badge } from "@/components/ui/badge";
 
-export default function DebugPage() {
+export default function DebugPage(): JSX.Element {
   const { user, profile, loading, error } = useProfile();
   const [debugInfo, setDebugInfo] = useState<any>(null);
   const [checking, setChecking] = useState(false);

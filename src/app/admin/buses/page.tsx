@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -560,7 +560,7 @@ function BusesList({ routes, drivers, supervisors, schoolId, onDataNeedsRefresh 
   );
 }
 
-export default function BusesPage() {
+export default function BusesPage(): JSX.Element {
     const { profile, loading: profileLoading, error: profileError } = useProfile();
     const [routes, setRoutes] = useState<Route[]>([]);
     const [drivers, setDrivers] = useState<UserInfo[]>([]);
