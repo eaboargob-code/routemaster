@@ -137,12 +137,12 @@ export function hasMinLength<T>(arr: T[], minLength: number): boolean {
  */
 export function hasRequiredProperties<T extends Record<string, any>>(
   obj: T,
-  requiredProps: (keyof T)[]
+  requiredProps: (keyof T)[],
 ): boolean {
   if (!obj || typeof obj !== 'object') return false;
   
   return requiredProps.every(prop => 
-    obj.hasOwnProperty(prop) && obj[prop] != null
+    obj.hasOwnProperty(prop) && obj[prop] != null,
   );
 }
 

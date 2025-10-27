@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Activity,
   UserPlus,
@@ -13,17 +13,17 @@ import {
   Clock,
   AlertTriangle,
   CheckCircle,
-} from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+} from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 
 interface ActivityItem {
   id: string;
-  type: "user_created" | "trip_started" | "trip_ended" | "route_created" | "bus_added" | "alert";
+  type: 'user_created' | 'trip_started' | 'trip_ended' | 'route_created' | 'bus_added' | 'alert';
   title: string;
   description: string;
   timestamp: Date;
   user?: string;
-  status?: "success" | "warning" | "error";
+  status?: 'success' | 'warning' | 'error';
 }
 
 interface RecentActivityProps {
@@ -32,32 +32,32 @@ interface RecentActivityProps {
 }
 
 export function RecentActivity({ activities, loading = false }: RecentActivityProps) {
-  const getActivityIcon = (type: ActivityItem["type"]) => {
+  const getActivityIcon = (type: ActivityItem['type']) => {
     switch (type) {
-      case "user_created":
-        return <UserPlus className="h-4 w-4 text-blue-600" />;
-      case "trip_started":
-        return <Activity className="h-4 w-4 text-green-600" />;
-      case "trip_ended":
-        return <CheckCircle className="h-4 w-4 text-gray-600" />;
-      case "route_created":
-        return <Route className="h-4 w-4 text-purple-600" />;
-      case "bus_added":
-        return <Bus className="h-4 w-4 text-orange-600" />;
-      case "alert":
-        return <AlertTriangle className="h-4 w-4 text-red-600" />;
-      default:
-        return <Activity className="h-4 w-4 text-gray-600" />;
+    case 'user_created':
+      return <UserPlus className="h-4 w-4 text-blue-600" />;
+    case 'trip_started':
+      return <Activity className="h-4 w-4 text-green-600" />;
+    case 'trip_ended':
+      return <CheckCircle className="h-4 w-4 text-gray-600" />;
+    case 'route_created':
+      return <Route className="h-4 w-4 text-purple-600" />;
+    case 'bus_added':
+      return <Bus className="h-4 w-4 text-orange-600" />;
+    case 'alert':
+      return <AlertTriangle className="h-4 w-4 text-red-600" />;
+    default:
+      return <Activity className="h-4 w-4 text-gray-600" />;
     }
   };
 
-  const getStatusBadge = (status?: ActivityItem["status"]) => {
+  const getStatusBadge = (status?: ActivityItem['status']) => {
     if (!status) return null;
     
     const variants = {
-      success: "bg-green-100 text-green-800",
-      warning: "bg-yellow-100 text-yellow-800",
-      error: "bg-red-100 text-red-800",
+      success: 'bg-green-100 text-green-800',
+      warning: 'bg-yellow-100 text-yellow-800',
+      error: 'bg-red-100 text-red-800',
     };
 
     return (

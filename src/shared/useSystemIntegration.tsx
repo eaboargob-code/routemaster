@@ -90,7 +90,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
           error as Error,
           ErrorCategory.CACHE,
           ErrorSeverity.LOW,
-          { operation: 'cache_get', key }
+          { operation: 'cache_get', key },
         );
         return null;
       }
@@ -105,7 +105,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
           error as Error,
           ErrorCategory.CACHE,
           ErrorSeverity.LOW,
-          { operation: 'cache_set', key }
+          { operation: 'cache_set', key },
         );
       }
     }, []),
@@ -119,7 +119,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
           error as Error,
           ErrorCategory.CACHE,
           ErrorSeverity.LOW,
-          { operation: 'cache_remove', key }
+          { operation: 'cache_remove', key },
         );
       }
     }, []),
@@ -133,14 +133,14 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
           error as Error,
           ErrorCategory.CACHE,
           ErrorSeverity.MEDIUM,
-          { operation: 'cache_clear' }
+          { operation: 'cache_clear' },
         );
       }
     }, []),
 
     get stats() {
       return cacheManager.getAllStats();
-    }
+    },
   };
 
   // Error handling operations
@@ -149,7 +149,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
       error: Error,
       category: ErrorCategory = ErrorCategory.UNKNOWN,
       severity: ErrorSeverity = ErrorSeverity.MEDIUM,
-      context?: any
+      context?: any,
     ): string => {
       return errorHandler.handleError(error, category, severity, context);
     }, []),
@@ -160,7 +160,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
 
     clearErrors: useCallback((): void => {
       errorHandler.clearErrors();
-    }, [])
+    }, []),
   };
 
   // Monitoring operations
@@ -187,7 +187,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
         const duration = performance.now() - startTime;
         monitoring.trackPerformanceMetric(name, duration, 'ms');
       };
-    }, [])
+    }, []),
   };
 
   // Utility functions
@@ -195,7 +195,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
     withErrorHandling: useCallback(<T extends readonly any[], R>(
       fn: (...args: T) => Promise<R>,
       category: ErrorCategory = ErrorCategory.UNKNOWN,
-      context?: any
+      context?: any,
     ) => {
       return async (...args: T): Promise<R | null> => {
         try {
@@ -205,7 +205,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
             error as Error,
             category,
             ErrorSeverity.MEDIUM,
-            { ...context, args }
+            { ...context, args },
           );
           return null;
         }
@@ -215,7 +215,7 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
     withCaching: useCallback(<T extends readonly any[], R>(
       fn: (...args: T) => Promise<R>,
       keyGenerator: (...args: T) => string,
-      ttl?: number
+      ttl?: number,
     ) => {
       return async (...args: T): Promise<R> => {
         const cacheKey = keyGenerator(...args);
@@ -242,10 +242,10 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
 
     withMonitoring: useCallback(<T extends readonly any[], R>(
       fn: (...args: T) => Promise<R>,
-      eventName: string
+      eventName: string,
     ) => {
       return measurePerformance(eventName, fn);
-    }, [])
+    }, []),
   };
 
   return {
@@ -253,13 +253,13 @@ export const useSystemIntegration = (): SystemIntegrationHook => {
     error,
     monitoring: monitoringOps,
     health,
-    utils
+    utils,
   };
 };
 
 // Higher-order component for automatic error boundary integration
 export function withSystemIntegration<P extends object>(
-  Component: React.ComponentType<P>
+  Component: React.ComponentType<P>,
 ): React.ComponentType<P> {
   return function WrappedComponent(props: P) {
     const systems = useSystemIntegration();
@@ -269,8 +269,8 @@ export function withSystemIntegration<P extends object>(
       systems.monitoring.trackEvent({
         name: 'component_mount',
         parameters: {
-          component: Component.displayName || Component.name || 'Unknown'
-        }
+          component: Component.displayName || Component.name || 'Unknown',
+        },
       });
       
       return () => {
@@ -278,8 +278,8 @@ export function withSystemIntegration<P extends object>(
         systems.monitoring.trackEvent({
           name: 'component_unmount',
           parameters: {
-            component: Component.displayName || Component.name || 'Unknown'
-          }
+            component: Component.displayName || Component.name || 'Unknown',
+          },
         });
       };
     }, [systems.monitoring]);

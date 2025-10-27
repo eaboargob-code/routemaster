@@ -23,7 +23,7 @@ export function haversineDistance(
   lat1: number,
   lon1: number,
   lat2: number,
-  lon2: number
+  lon2: number,
 ): number {
   const R = 6371; // Earth's radius in kilometers
   const dLat = toRadians(lat2 - lat1);
@@ -76,7 +76,7 @@ export function calculateCenter(coordinates: Coordinates[]): Coordinates {
 
   return {
     lat: totalLat / coordinates.length,
-    lng: totalLng / coordinates.length
+    lng: totalLng / coordinates.length,
   };
 }
 
@@ -113,7 +113,7 @@ export function calculateBounds(coordinates: Coordinates[]): {
     north: north + latPadding,
     south: south - latPadding,
     east: east + lngPadding,
-    west: west - lngPadding
+    west: west - lngPadding,
   };
 }
 
@@ -155,30 +155,30 @@ export function formatDuration(durationMinutes: number): string {
  */
 export function getMarkerColor(
   type: 'school' | 'student' | 'driver' | 'stop',
-  status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current'
+  status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current',
 ): string {
   switch (type) {
-    case 'school':
-      return '#3b82f6'; // blue
-    case 'driver':
-      return '#f59e0b'; // amber
-    case 'student':
-      switch (status) {
-        case 'boarded':
-          return '#10b981'; // green
-        case 'dropped':
-          return '#6b7280'; // gray
-        case 'absent':
-          return '#ef4444'; // red
-        case 'current':
-          return '#8b5cf6'; // purple
-        default:
-          return '#f59e0b'; // amber (pending)
-      }
-    case 'stop':
-      return status === 'current' ? '#8b5cf6' : '#6b7280'; // purple or gray
-    default:
+  case 'school':
+    return '#3b82f6'; // blue
+  case 'driver':
+    return '#f59e0b'; // amber
+  case 'student':
+    switch (status) {
+    case 'boarded':
+      return '#10b981'; // green
+    case 'dropped':
       return '#6b7280'; // gray
+    case 'absent':
+      return '#ef4444'; // red
+    case 'current':
+      return '#8b5cf6'; // purple
+    default:
+      return '#f59e0b'; // amber (pending)
+    }
+  case 'stop':
+    return status === 'current' ? '#8b5cf6' : '#6b7280'; // purple or gray
+  default:
+    return '#6b7280'; // gray
   }
 }
 
@@ -187,16 +187,16 @@ export function getMarkerColor(
  */
 export function getMarkerIcon(type: 'school' | 'student' | 'driver' | 'stop'): string {
   switch (type) {
-    case 'school':
-      return '🏫';
-    case 'student':
-      return '👤';
-    case 'driver':
-      return '🚌';
-    case 'stop':
-      return '📍';
-    default:
-      return '📍';
+  case 'school':
+    return '🏫';
+  case 'student':
+    return '👤';
+  case 'driver':
+    return '🚌';
+  case 'stop':
+    return '📍';
+  default:
+    return '📍';
   }
 }
 
@@ -215,7 +215,7 @@ export function isInNewYorkArea(coord: Coordinates): boolean {
 export function createGoogleMapsUrl(
   origin?: Coordinates,
   destination?: Coordinates,
-  waypoints?: Coordinates[]
+  waypoints?: Coordinates[],
 ): string {
   const baseUrl = 'https://www.google.com/maps/dir/?api=1';
   const params = new URLSearchParams();
@@ -245,7 +245,7 @@ export function createGoogleMapsUrl(
  */
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
   return (...args: Parameters<T>) => {
@@ -259,7 +259,7 @@ export function debounce<T extends (...args: any[]) => any>(
  */
 export function throttle<T extends (...args: any[]) => any>(
   func: T,
-  limit: number
+  limit: number,
 ): (...args: Parameters<T>) => void {
   let inThrottle: boolean;
   return (...args: Parameters<T>) => {

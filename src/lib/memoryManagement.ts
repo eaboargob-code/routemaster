@@ -197,11 +197,11 @@ export class MapMemoryManager {
     markerCount: number;
     listenerCount: number;
     hasDirectionsRenderer: boolean;
-  } {
+    } {
     return {
       markerCount: this.markers.length,
       listenerCount: this.eventListeners.length,
-      hasDirectionsRenderer: !!this.directionsRenderer
+      hasDirectionsRenderer: !!this.directionsRenderer,
     };
   }
 }
@@ -266,7 +266,7 @@ export class TimerManager {
   getActiveCount(): { timers: number; intervals: number } {
     return {
       timers: this.timers.size,
-      intervals: this.intervals.size
+      intervals: this.intervals.size,
     };
   }
 }
@@ -288,7 +288,7 @@ export class MemoryMonitor {
       used: Math.round(memory.usedJSHeapSize / 1024 / 1024) + 'MB',
       total: Math.round(memory.totalJSHeapSize / 1024 / 1024) + 'MB',
       limit: Math.round(memory.jsHeapSizeLimit / 1024 / 1024) + 'MB',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }
 
@@ -297,7 +297,7 @@ export class MemoryMonitor {
    */
   static checkMemoryGrowth(
     context: string, 
-    threshold: number = 50 * 1024 * 1024 // 50MB
+    threshold: number = 50 * 1024 * 1024, // 50MB
   ): boolean {
     if (!this.enabled || !performance.memory) return false;
 
@@ -315,7 +315,7 @@ export class MemoryMonitor {
       console.warn(`[Memory Monitor] Excessive memory growth in ${context}:`, {
         growth: Math.round(growth / 1024 / 1024) + 'MB',
         current: Math.round(currentUsage / 1024 / 1024) + 'MB',
-        baseline: Math.round(baseline / 1024 / 1024) + 'MB'
+        baseline: Math.round(baseline / 1024 / 1024) + 'MB',
       });
       return true;
     }
@@ -359,7 +359,7 @@ export function useMemoryManager() {
     cleanup,
     logMemory: (context: string) => MemoryMonitor.logMemoryUsage(context),
     checkMemoryGrowth: (context: string, threshold?: number) => 
-      MemoryMonitor.checkMemoryGrowth(context, threshold)
+      MemoryMonitor.checkMemoryGrowth(context, threshold),
   };
 }
 
@@ -385,7 +385,7 @@ export class DistanceCache {
     lng1: number, 
     lat2: number, 
     lng2: number,
-    calculator: (lat1: number, lng1: number, lat2: number, lng2: number) => number
+    calculator: (lat1: number, lng1: number, lat2: number, lng2: number) => number,
   ): number {
     const key = `${lat1.toFixed(6)},${lng1.toFixed(6)}-${lat2.toFixed(6)},${lng2.toFixed(6)}`;
     
@@ -411,7 +411,7 @@ export class DistanceCache {
   getStats(): { size: number; maxSize: number } {
     return {
       size: this.cache.size(),
-      maxSize: 1000
+      maxSize: 1000,
     };
   }
 }

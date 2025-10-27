@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { 
   Settings, 
   MapPin, 
@@ -23,8 +23,8 @@ import {
   Save,
   RotateCcw,
   AlertTriangle,
-  CheckCircle
-} from "lucide-react";
+  CheckCircle,
+} from 'lucide-react';
 
 interface SystemSettings {
   // Location Settings
@@ -72,7 +72,7 @@ export function SystemSettings() {
     // Location Settings
     defaultLatitude: 32.7767,
     defaultLongitude: 13.1792,
-    defaultLocationName: "Tripoli, Libya",
+    defaultLocationName: 'Tripoli, Libya',
     locationFallbackEnabled: true,
     
     // QR Code Settings
@@ -104,9 +104,9 @@ export function SystemSettings() {
     
     // Mobile App Settings
     forceAppUpdate: false,
-    minimumAppVersion: "1.0.0",
+    minimumAppVersion: '1.0.0',
     maintenanceMode: false,
-    maintenanceMessage: ""
+    maintenanceMessage: '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -146,7 +146,7 @@ export function SystemSettings() {
     setSettings({
       defaultLatitude: 32.7767,
       defaultLongitude: 13.1792,
-      defaultLocationName: "Tripoli, Libya",
+      defaultLocationName: 'Tripoli, Libya',
       locationFallbackEnabled: true,
       qrCodeScanTimeout: 30,
       qrCodeRetryAttempts: 3,
@@ -166,9 +166,9 @@ export function SystemSettings() {
       cacheTimeout: 300,
       apiRateLimit: 100,
       forceAppUpdate: false,
-      minimumAppVersion: "1.0.0",
+      minimumAppVersion: '1.0.0',
       maintenanceMode: false,
-      maintenanceMessage: ""
+      maintenanceMessage: '',
     });
     setHasChanges(true);
   };

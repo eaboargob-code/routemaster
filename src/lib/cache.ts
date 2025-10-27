@@ -37,7 +37,7 @@ class LRUCache<T> {
       misses: 0,
       size: 0,
       maxSize: this.maxSize,
-      hitRate: 0
+      hitRate: 0,
     };
   }
 
@@ -49,7 +49,7 @@ class LRUCache<T> {
         timestamp: now,
         ttl: ttl || this.defaultTTL,
         accessCount: 0,
-        lastAccessed: now
+        lastAccessed: now,
       };
 
       // Remove oldest item if cache is full
@@ -64,7 +64,7 @@ class LRUCache<T> {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'cache_set', key }
+        { action: 'cache_set', key },
       );
     }
   }
@@ -102,7 +102,7 @@ class LRUCache<T> {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'cache_get', key }
+        { action: 'cache_get', key },
       );
       return null;
     }
@@ -195,27 +195,27 @@ class CacheManager {
     // Initialize different caches with appropriate settings
     this.userProfileCache = new LRUCache({
       maxSize: 50,
-      ttl: 10 * 60 * 1000 // 10 minutes
+      ttl: 10 * 60 * 1000, // 10 minutes
     });
 
     this.firestoreQueryCache = new LRUCache({
       maxSize: 200,
-      ttl: 2 * 60 * 1000 // 2 minutes
+      ttl: 2 * 60 * 1000, // 2 minutes
     });
 
     this.routeDataCache = new LRUCache({
       maxSize: 100,
-      ttl: 15 * 60 * 1000 // 15 minutes
+      ttl: 15 * 60 * 1000, // 15 minutes
     });
 
     this.studentDataCache = new LRUCache({
       maxSize: 500,
-      ttl: 30 * 60 * 1000 // 30 minutes
+      ttl: 30 * 60 * 1000, // 30 minutes
     });
 
     this.tripDataCache = new LRUCache({
       maxSize: 100,
-      ttl: 5 * 60 * 1000 // 5 minutes
+      ttl: 5 * 60 * 1000, // 5 minutes
     });
 
     // Setup periodic cleanup
@@ -243,7 +243,7 @@ class CacheManager {
           error as Error,
           ErrorCategory.UNKNOWN,
           ErrorSeverity.LOW,
-          { action: 'cache_cleanup' }
+          { action: 'cache_cleanup' },
         );
       }
     }, 5 * 60 * 1000);
@@ -334,7 +334,7 @@ class CacheManager {
       firestoreQuery: this.firestoreQueryCache.getStats(),
       routeData: this.routeDataCache.getStats(),
       studentData: this.studentDataCache.getStats(),
-      tripData: this.tripDataCache.getStats()
+      tripData: this.tripDataCache.getStats(),
     };
   }
 
@@ -352,7 +352,7 @@ class CacheManager {
       // Consider healthy if all caches are operational and not at max capacity
       return Object.values(stats).every(stat => 
         stat.size < stat.maxSize && 
-        !isNaN(stat.hitRate)
+        !isNaN(stat.hitRate),
       );
     } catch (error) {
       return false;
@@ -386,7 +386,7 @@ export function generateCacheKey(prefix: string, ...parts: (string | number)[]):
 export function cached<T extends (...args: any[]) => Promise<any>>(
   fn: T,
   keyGenerator: (...args: Parameters<T>) => string,
-  ttl?: number
+  ttl?: number,
 ): T {
   return (async (...args: Parameters<T>) => {
     const key = keyGenerator(...args);

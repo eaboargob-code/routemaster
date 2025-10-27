@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useEffect, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfileSimple";
-import { canAccessSuperAdmin } from "@/lib/roles";
-import { Button } from "@/components/ui/button";
-import { LogOut, Crown, ShieldAlert } from "lucide-react";
-import { featureFlags } from "@/config/featureFlags";
-import { PageErrorBoundary } from "@/components/ErrorBoundary";
+import { useEffect, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useProfile } from '@/lib/useProfileSimple';
+import { canAccessSuperAdmin } from '@/lib/roles';
+import { Button } from '@/components/ui/button';
+import { LogOut, Crown, ShieldAlert } from 'lucide-react';
+import { featureFlags } from '@/config/featureFlags';
+import { PageErrorBoundary } from '@/components/ErrorBoundary';
 
 interface SuperAdminGuardProps {
   children: ReactNode;
@@ -20,34 +20,34 @@ export function SuperAdminGuard({ children }: SuperAdminGuardProps) {
   const { profile, loading, error } = useProfile();
 
   useEffect(() => {
-    console.log(`[SuperAdminGuard] State:`, {
+    console.log('[SuperAdminGuard] State:', {
       loading,
       error,
       profile,
       featureFlags: featureFlags.superAdmin,
-      canAccess: canAccessSuperAdmin(profile)
+      canAccess: canAccessSuperAdmin(profile),
     });
 
     // If feature is disabled, redirect to admin
     if (!featureFlags.superAdmin) {
-      console.log(`[SuperAdminGuard] Feature disabled, redirecting to admin`);
-      router.push("/admin");
+      console.log('[SuperAdminGuard] Feature disabled, redirecting to admin');
+      router.push('/admin');
       return;
     }
 
     // If user doesn't have superadmin access, redirect to admin
     if (!loading && !canAccessSuperAdmin(profile)) {
-      console.log(`[SuperAdminGuard] Access denied, redirecting to admin`);
-      router.push("/admin");
+      console.log('[SuperAdminGuard] Access denied, redirecting to admin');
+      router.push('/admin');
     }
   }, [profile, loading, router]);
 
   const handleSignOut = async () => {
     try {
       await signOut(auth);
-      router.push("/");
+      router.push('/');
     } catch (error) {
-      console.error("Error signing out:", error);
+      console.error('Error signing out:', error);
     }
   };
 
@@ -94,7 +94,7 @@ export function SuperAdminGuard({ children }: SuperAdminGuardProps) {
           <p className="mt-2 text-muted-foreground">
             SuperAdmin features are currently disabled.
           </p>
-          <Button onClick={() => router.push("/admin")} className="mt-4">
+          <Button onClick={() => router.push('/admin')} className="mt-4">
             Go to Admin Dashboard
           </Button>
         </div>
@@ -116,7 +116,7 @@ export function SuperAdminGuard({ children }: SuperAdminGuardProps) {
             Please sign in with a SuperAdmin account.
           </p>
           <div className="mt-4 space-x-2">
-            <Button onClick={() => router.push("/admin")} variant="outline">
+            <Button onClick={() => router.push('/admin')} variant="outline">
               Go to Admin Dashboard
             </Button>
             <Button onClick={handleSignOut}>

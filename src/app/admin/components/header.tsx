@@ -1,14 +1,14 @@
 
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
-import { Button } from "@/components/ui/button";
-import { Bus, LayoutDashboard, LogOut, Route, Users, MapPin, GraduationCap, HeartHandshake, FileText, Pin, UserX, MessageSquare, Settings } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
+import { Bus, LayoutDashboard, LogOut, Route, Users, MapPin, GraduationCap, HeartHandshake, FileText, Pin, UserX, MessageSquare, Settings } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function AdminHeader() {
   const router = useRouter();
@@ -16,21 +16,21 @@ export function AdminHeader() {
 
   const handleLogout = async () => {
     await signOut(auth);
-    router.push("/login");
+    router.push('/login');
   };
   
   const navItems = [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/admin/routes", label: "Routes", icon: Route },
-    { href: "/admin/buses", label: "Buses", icon: Bus },
-    { href: "/admin/users", label: "Users", icon: Users },
-    { href: "/admin/students", label: "Students", icon: GraduationCap },
-    { href: "/admin/parents", label: "Parents", icon: HeartHandshake },
-    { href: "/admin/trips", label: "Trips", icon: MapPin },
-    { href: "/admin/absences", label: "Absences", icon: UserX },
-    { href: "/admin/messages", label: "Messages", icon: MessageSquare },
-    { href: "/admin/settings", label: "Settings", icon: Settings },
-    { href: "/admin/reports", label: "Reports", icon: FileText },
+    { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin/routes', label: 'Routes', icon: Route },
+    { href: '/admin/buses', label: 'Buses', icon: Bus },
+    { href: '/admin/users', label: 'Users', icon: Users },
+    { href: '/admin/students', label: 'Students', icon: GraduationCap },
+    { href: '/admin/parents', label: 'Parents', icon: HeartHandshake },
+    { href: '/admin/trips', label: 'Trips', icon: MapPin },
+    { href: '/admin/absences', label: 'Absences', icon: UserX },
+    { href: '/admin/messages', label: 'Messages', icon: MessageSquare },
+    { href: '/admin/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/reports', label: 'Reports', icon: FileText },
   ];
 
   return (
@@ -44,22 +44,22 @@ export function AdminHeader() {
           <span className="font-bold">RouteMaster</span>
         </Link>
         {navItems.map((item) => (
-           <Link
-             key={item.href}
-             href={item.href}
-             className={cn(
-               "transition-colors hover:text-foreground",
-               pathname.startsWith(item.href) && (item.href.length > 6 || pathname.length < 7) ? "text-foreground font-semibold" : "text-muted-foreground"
-             )}
-           >
-             {item.label}
-           </Link>
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'transition-colors hover:text-foreground',
+              pathname.startsWith(item.href) && (item.href.length > 6 || pathname.length < 7) ? 'text-foreground font-semibold' : 'text-muted-foreground',
+            )}
+          >
+            {item.label}
+          </Link>
         ))}
       </nav>
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <div className="ml-auto flex-1 sm:flex-initial" />
         <Button onClick={handleLogout} variant="outline" size="sm">
-            <LogOut className="mr-2 h-4 w-4" />
+          <LogOut className="mr-2 h-4 w-4" />
             Logout
         </Button>
       </div>

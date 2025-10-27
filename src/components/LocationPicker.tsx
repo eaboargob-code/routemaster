@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
@@ -45,10 +45,10 @@ export function LocationPicker({
   latitude, 
   longitude, 
   onLocationChange, 
-  className 
+  className, 
 }: LocationPickerProps) {
   const [position, setPosition] = useState<[number, number] | null>(
-    latitude && longitude ? [latitude, longitude] : null
+    latitude && longitude ? [latitude, longitude] : null,
   );
   const [searchAddress, setSearchAddress] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -75,7 +75,7 @@ export function LocationPicker({
     try {
       // Using Nominatim (OpenStreetMap) geocoding service
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchAddress)}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchAddress)}&limit=1`,
       );
       const data = await response.json();
       

@@ -10,7 +10,7 @@ import {
   Download, 
   Smartphone,
   RefreshCw,
-  Activity
+  Activity,
 } from 'lucide-react';
 
 export default function AppStatusIndicator() {
@@ -20,7 +20,7 @@ export default function AppStatusIndicator() {
     isOnline, 
     isPWAInstallable, 
     isPWAInstalled,
-    installPWA
+    installPWA,
   } = useAppContext();
 
   const handleInstallPWA = async () => {
@@ -53,7 +53,7 @@ export default function AppStatusIndicator() {
     <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
       {/* Connection Status */}
       <Badge 
-        variant={isOnline ? "default" : "destructive"}
+        variant={isOnline ? 'default' : 'destructive'}
         className="flex items-center gap-1"
       >
         {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}

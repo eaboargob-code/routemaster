@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useProfile } from "@/lib/useProfileSimple";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useProfile } from '@/lib/useProfileSimple';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { Badge } from "@/components/ui/badge";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Badge } from '@/components/ui/badge';
 
 export default function DebugPage(): JSX.Element {
   const { user, profile, loading, error } = useProfile();
@@ -24,40 +24,40 @@ export default function DebugPage(): JSX.Element {
         displayName: user.displayName,
       },
       profile: profile,
-      checks: {}
+      checks: {},
     };
 
     try {
       // Check usersIndex document
-      const userIndexRef = doc(db, "usersIndex", user.uid);
+      const userIndexRef = doc(db, 'usersIndex', user.uid);
       const userIndexDoc = await getDoc(userIndexRef);
       info.checks.usersIndex = {
         exists: userIndexDoc.exists(),
-        data: userIndexDoc.exists() ? userIndexDoc.data() : null
+        data: userIndexDoc.exists() ? userIndexDoc.data() : null,
       };
 
       // Check user document in school
       if (profile.schoolId) {
-        const userDocRef = doc(db, "schools", profile.schoolId, "users", user.uid);
+        const userDocRef = doc(db, 'schools', profile.schoolId, 'users', user.uid);
         const userDoc = await getDoc(userDocRef);
         info.checks.schoolUser = {
           exists: userDoc.exists(),
-          data: userDoc.exists() ? userDoc.data() : null
+          data: userDoc.exists() ? userDoc.data() : null,
         };
 
         // Try to read config/profile
         try {
-          const configRef = doc(db, "schools", profile.schoolId, "config", "profile");
+          const configRef = doc(db, 'schools', profile.schoolId, 'config', 'profile');
           const configDoc = await getDoc(configRef);
           info.checks.configProfile = {
             canRead: true,
             exists: configDoc.exists(),
-            data: configDoc.exists() ? configDoc.data() : null
+            data: configDoc.exists() ? configDoc.data() : null,
           };
         } catch (error: any) {
           info.checks.configProfile = {
             canRead: false,
-            error: error.message
+            error: error.message,
           };
         }
       }

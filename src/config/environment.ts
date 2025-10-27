@@ -38,7 +38,7 @@ function validateEnvironment(): void {
     'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
     'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',
     'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
-    'NEXT_PUBLIC_FIREBASE_APP_ID'
+    'NEXT_PUBLIC_FIREBASE_APP_ID',
   ];
 
   const missing = required.filter(key => !process.env[key]);
@@ -64,7 +64,7 @@ function createFirebaseConfig(): FirebaseConfig {
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '',
     storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
     messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || ''
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '',
   };
 }
 
@@ -76,7 +76,7 @@ function createFirebaseAdminConfig(): FirebaseAdminConfig {
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '',
     clientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
     privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n') || '',
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || ''
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
   };
 }
 

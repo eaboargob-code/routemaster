@@ -16,7 +16,7 @@ class AudioFeedbackService {
     enabled: true,
     volume: 0.5,
     successTone: 'beep',
-    errorTone: 'buzz'
+    errorTone: 'buzz',
   };
 
   constructor() {
@@ -58,15 +58,15 @@ class AudioFeedbackService {
       await this.ensureAudioContextRunning();
       
       switch (this.options.successTone) {
-        case 'beep':
-          await this.playBeep(800, 200); // High pitch, short duration
-          break;
-        case 'chime':
-          await this.playChime();
-          break;
-        case 'ding':
-          await this.playDing();
-          break;
+      case 'beep':
+        await this.playBeep(800, 200); // High pitch, short duration
+        break;
+      case 'chime':
+        await this.playChime();
+        break;
+      case 'ding':
+        await this.playDing();
+        break;
       }
     } catch (error) {
       console.warn('Failed to play success sound:', error);
@@ -83,15 +83,15 @@ class AudioFeedbackService {
       await this.ensureAudioContextRunning();
       
       switch (this.options.errorTone) {
-        case 'buzz':
-          await this.playBuzz();
-          break;
-        case 'error':
-          await this.playErrorTone();
-          break;
-        case 'alert':
-          await this.playAlert();
-          break;
+      case 'buzz':
+        await this.playBuzz();
+        break;
+      case 'error':
+        await this.playErrorTone();
+        break;
+      case 'alert':
+        await this.playAlert();
+        break;
       }
     } catch (error) {
       console.warn('Failed to play error sound:', error);

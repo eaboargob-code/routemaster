@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { UserCheck, UserX, UserMinus } from "lucide-react";
+import React from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { UserCheck, UserX, UserMinus } from 'lucide-react';
 
 interface Student {
   id: string;
   studentName: string;
   photoURL?: string;
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
 }
 
 interface StudentCardProps {
@@ -27,26 +27,26 @@ export const StudentCard = React.memo(function StudentCard({
   canEdit, 
   onBoard, 
   onDrop, 
-  onMarkAbsent 
+  onMarkAbsent, 
 }: StudentCardProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "boarded":
-        return "bg-green-100 text-green-800 border-green-200";
-      case "dropped":
-        return "bg-blue-100 text-blue-800 border-blue-200";
-      case "absent":
-        return "bg-red-100 text-red-800 border-red-200";
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-200";
+    case 'boarded':
+      return 'bg-green-100 text-green-800 border-green-200';
+    case 'dropped':
+      return 'bg-blue-100 text-blue-800 border-blue-200';
+    case 'absent':
+      return 'bg-red-100 text-red-800 border-red-200';
+    default:
+      return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
   const getInitials = (studentName: string) => {
     return studentName
-      .split(" ")
+      .split(' ')
       .map(n => n[0])
-      .join("")
+      .join('')
       .toUpperCase()
       .slice(0, 2);
   };
@@ -81,7 +81,7 @@ export const StudentCard = React.memo(function StudentCard({
           {/* Action Buttons */}
           {canEdit && (
             <div className="flex gap-2 w-full">
-              {student.status === "pending" && (
+              {student.status === 'pending' && (
                 <>
                   <Button
                     size="sm"
@@ -104,7 +104,7 @@ export const StudentCard = React.memo(function StudentCard({
                 </>
               )}
               
-              {student.status === "boarded" && (
+              {student.status === 'boarded' && (
                 <>
                   <Button
                     size="sm"
@@ -127,9 +127,9 @@ export const StudentCard = React.memo(function StudentCard({
                 </>
               )}
               
-              {(student.status === "dropped" || student.status === "absent") && (
+              {(student.status === 'dropped' || student.status === 'absent') && (
                 <div className="w-full text-center text-sm text-gray-500 py-2">
-                  {student.status === "dropped" ? "Dropped off" : "Marked absent"}
+                  {student.status === 'dropped' ? 'Dropped off' : 'Marked absent'}
                 </div>
               )}
             </div>

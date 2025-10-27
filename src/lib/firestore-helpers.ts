@@ -1,5 +1,5 @@
 
-import { onSnapshot, type DocumentReference, type Query } from "firebase/firestore";
+import { onSnapshot, type DocumentReference, type Query } from 'firebase/firestore';
 
 /**
  * A wrapper for onSnapshot that provides more informative error logging.
@@ -9,9 +9,9 @@ import { onSnapshot, type DocumentReference, type Query } from "firebase/firesto
  * @returns An unsubscribe function.
  */
 export function listenWithPath(
-    ref: DocumentReference | Query,
-    label: string,
-    onData: (snap: any) => void
+  ref: DocumentReference | Query,
+  label: string,
+  onData: (snap: any) => void,
 ) {
   try {
     return onSnapshot(ref, onData, (err) => {

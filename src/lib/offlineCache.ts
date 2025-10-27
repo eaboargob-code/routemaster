@@ -157,7 +157,7 @@ class OfflineCache {
     studentId: string,
     studentName: string,
     action: 'boarding' | 'dropping',
-    tripId?: string
+    tripId?: string,
   ): Promise<string> {
     const db = await this.ensureDB();
     const scanId = `${studentId}-${Date.now()}`;
@@ -303,7 +303,7 @@ class OfflineCache {
   // Sync with server (placeholder for actual implementation)
   async syncWithServer(
     uploadScans: (scans: any[]) => Promise<void>,
-    downloadStudents: () => Promise<StudentQRData[]>
+    downloadStudents: () => Promise<StudentQRData[]>,
   ): Promise<{ uploaded: number; downloaded: number }> {
     try {
       // Upload unsynced scans
@@ -343,14 +343,14 @@ export const initializeOfflineCache = async (): Promise<void> => {
 export const cacheStudentsForOffline = async (
   students: StudentQRData[],
   schoolId: string,
-  routeId?: string
+  routeId?: string,
 ): Promise<void> => {
   await offlineCache.cacheStudents(students, schoolId, routeId);
 };
 
 export const getCachedStudentsForScanning = async (
   schoolId?: string,
-  routeId?: string
+  routeId?: string,
 ): Promise<StudentQRData[]> => {
   return await offlineCache.getCachedStudents(schoolId, routeId);
 };
@@ -359,7 +359,7 @@ export const cacheScanForSync = async (
   studentId: string,
   studentName: string,
   action: 'boarding' | 'dropping',
-  tripId?: string
+  tripId?: string,
 ): Promise<string> => {
   return await offlineCache.cacheScanResult(studentId, studentName, action, tripId);
 };

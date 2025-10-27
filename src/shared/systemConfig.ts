@@ -37,21 +37,21 @@ const defaultConfig: SystemConfig = {
     enabled: true,
     maxSize: 1000,
     defaultTTL: 5 * 60 * 1000, // 5 minutes
-    enablePersistence: true
+    enablePersistence: true,
   },
   errorHandling: {
     enabled: true,
     showUserNotifications: true,
     enableReporting: true,
-    logLevel: process.env.NODE_ENV === 'development' ? 'debug' : 'error'
+    logLevel: process.env.NODE_ENV === 'development' ? 'debug' : 'error',
   },
   monitoring: {
     enabled: true,
     enablePerformanceTracking: true,
     enableUserTracking: true,
-    sampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1
+    sampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
   },
-  environment: (process.env.NODE_ENV as any) || 'development'
+  environment: (process.env.NODE_ENV as any) || 'development',
 };
 
 class SystemManager {
@@ -99,8 +99,8 @@ class SystemManager {
           environment: this.config.environment,
           cache_enabled: this.config.cache.enabled,
           error_handling_enabled: this.config.errorHandling.enabled,
-          monitoring_enabled: this.config.monitoring.enabled
-        }
+          monitoring_enabled: this.config.monitoring.enabled,
+        },
       });
 
     } catch (error) {
@@ -114,7 +114,7 @@ class SystemManager {
       // Configure cache settings
       cacheManager.configure({
         maxSize: this.config.cache.maxSize,
-        defaultTTL: this.config.cache.defaultTTL
+        defaultTTL: this.config.cache.defaultTTL,
       });
 
       console.log('✅ Cache system initialized');
@@ -131,7 +131,7 @@ class SystemManager {
         showUserNotifications: this.config.errorHandling.showUserNotifications,
         enableReporting: this.config.errorHandling.enableReporting,
         logLevel: this.config.errorHandling.logLevel,
-        environment: this.config.environment
+        environment: this.config.environment,
       });
 
       // Set up global error handlers
@@ -145,8 +145,8 @@ class SystemManager {
               filename: event.filename,
               lineno: event.lineno,
               colno: event.colno,
-              source: 'window.error'
-            }
+              source: 'window.error',
+            },
           );
         });
 
@@ -157,8 +157,8 @@ class SystemManager {
             ErrorSeverity.HIGH,
             {
               reason: event.reason,
-              source: 'unhandledrejection'
-            }
+              source: 'unhandledrejection',
+            },
           );
         });
       }
@@ -178,7 +178,7 @@ class SystemManager {
         enablePerformanceTracking: this.config.monitoring.enablePerformanceTracking,
         enableUserTracking: this.config.monitoring.enableUserTracking,
         sampleRate: this.config.monitoring.sampleRate,
-        environment: this.config.environment
+        environment: this.config.environment,
       });
 
       // Set up performance observers if available
@@ -190,7 +190,7 @@ class SystemManager {
                 monitoring.trackPerformanceMetric(
                   'page_load_time',
                   (entry as PerformanceNavigationTiming).loadEventEnd,
-                  'ms'
+                  'ms',
                 );
               }
             }
@@ -234,7 +234,7 @@ class SystemManager {
     errorHandling: boolean;
     monitoring: boolean;
     overall: boolean;
-  } {
+    } {
     const cacheHealth = this.config.cache.enabled && cacheManager.isHealthy();
     const errorHealth = this.config.errorHandling.enabled && errorHandler.isHealthy();
     const monitoringHealth = this.config.monitoring.enabled && monitoring.isHealthy();
@@ -243,7 +243,7 @@ class SystemManager {
       cache: cacheHealth,
       errorHandling: errorHealth,
       monitoring: monitoringHealth,
-      overall: cacheHealth && errorHealth && monitoringHealth
+      overall: cacheHealth && errorHealth && monitoringHealth,
     };
   }
 

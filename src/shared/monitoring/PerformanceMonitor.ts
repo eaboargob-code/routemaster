@@ -68,7 +68,7 @@ class PerformanceMonitorService {
   startMetric(
     name: string, 
     category: PerformanceMetric['category'], 
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>,
   ): string {
     if (!this.isEnabled) return '';
 
@@ -125,7 +125,7 @@ class PerformanceMonitorService {
     name: string,
     category: PerformanceMetric['category'],
     operation: () => Promise<T>,
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>,
   ): Promise<T> {
     const metricId = this.startMetric(name, category, metadata);
     
@@ -146,7 +146,7 @@ class PerformanceMonitorService {
     name: string,
     category: PerformanceMetric['category'],
     operation: () => T,
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>,
   ): T {
     const metricId = this.startMetric(name, category, metadata);
     
@@ -168,7 +168,7 @@ class PerformanceMonitorService {
     const windowStart = timeWindow ? now - timeWindow : 0;
     
     const relevantMetrics = this.completedMetrics.filter(
-      metric => !timeWindow || (metric.startTime >= windowStart)
+      metric => !timeWindow || (metric.startTime >= windowStart),
     );
 
     if (relevantMetrics.length === 0) {
@@ -382,14 +382,14 @@ export const trackOperation = <T>(
   name: string,
   category: PerformanceMetric['category'],
   operation: () => Promise<T>,
-  metadata?: Record<string, any>
+  metadata?: Record<string, any>,
 ) => getPerformanceMonitor().trackOperation(name, category, operation, metadata);
 
 export const trackSync = <T>(
   name: string,
   category: PerformanceMetric['category'],
   operation: () => T,
-  metadata?: Record<string, any>
+  metadata?: Record<string, any>,
 ) => getPerformanceMonitor().trackSync(name, category, operation, metadata);
 
 // React Hook for performance monitoring

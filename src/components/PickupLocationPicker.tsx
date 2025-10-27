@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useCallback, useRef } from 'react';
 import { GoogleMap, Marker, useJsApiLoader } from '@react-google-maps/api';
@@ -17,12 +17,12 @@ interface PickupLocationPickerProps {
 
 const mapContainerStyle = {
   width: '100%',
-  height: '300px'
+  height: '300px',
 };
 
 const defaultCenter = {
   lat: 24.7136, // Riyadh, Saudi Arabia
-  lng: 46.6753
+  lng: 46.6753,
 };
 
 export function PickupLocationPicker({
@@ -30,15 +30,15 @@ export function PickupLocationPicker({
   initialLng,
   onLocationSelect,
   onCancel,
-  isSaving = false
+  isSaving = false,
 }: PickupLocationPickerProps) {
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
   });
 
   const [selectedLocation, setSelectedLocation] = useState<{lat: number, lng: number} | null>(
-    initialLat && initialLng ? { lat: initialLat, lng: initialLng } : null
+    initialLat && initialLng ? { lat: initialLat, lng: initialLng } : null,
   );
   const [searchAddress, setSearchAddress] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -193,7 +193,7 @@ export function PickupLocationPicker({
             className="flex-1 h-12 gap-2 text-base font-medium touch-manipulation"
           >
             <Save className="h-5 w-5" />
-            {isSaving ? "Saving..." : "Save Location"}
+            {isSaving ? 'Saving...' : 'Save Location'}
           </Button>
           <Button
             variant="outline"

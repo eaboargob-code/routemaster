@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfileSimple";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useProfile } from '@/lib/useProfileSimple';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Badge } from '@/components/ui/badge';
 import { 
   Menu, 
   Shield, 
@@ -22,42 +22,42 @@ import {
   UserCog,
   Globe,
   Bell,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useNotifications } from "@/hooks/useNotifications";
-import { useToast } from "@/hooks/use-toast";
-import { onForegroundNotification, logBell, registerDriverFcmToken } from "@/lib/notifications";
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useNotifications } from '@/hooks/useNotifications';
+import { useToast } from '@/hooks/use-toast';
+import { onForegroundNotification, logBell, registerDriverFcmToken } from '@/lib/notifications';
 
 const navigation = [
   {
-    name: "Dashboard",
-    href: "/superadmin",
+    name: 'Dashboard',
+    href: '/superadmin',
     icon: BarChart3,
   },
   {
-    name: "System Management",
-    href: "/superadmin/system",
+    name: 'System Management',
+    href: '/superadmin/system',
     icon: Settings,
   },
   {
-    name: "User Management",
-    href: "/superadmin/users",
+    name: 'User Management',
+    href: '/superadmin/users',
     icon: UserCog,
   },
   {
-    name: "School Management",
-    href: "/superadmin/schools",
+    name: 'School Management',
+    href: '/superadmin/schools',
     icon: Building2,
   },
   {
-    name: "Global Settings",
-    href: "/superadmin/settings",
+    name: 'Global Settings',
+    href: '/superadmin/settings',
     icon: Globe,
   },
   {
-    name: "Database Tools",
-    href: "/superadmin/database",
+    name: 'Database Tools',
+    href: '/superadmin/database',
     icon: Database,
   },
 ];
@@ -86,14 +86,14 @@ export function SuperAdminHeader() {
       toast({ title: notification.title, description: notification.body });
       if (profile?.schoolId) {
         logBell(profile.schoolId, uid, {
-          title: notification.title || "New Notification",
-          body: notification.body || "",
+          title: notification.title || 'New Notification',
+          body: notification.body || '',
           data: notification.data,
         });
       }
     });
     return () => {
-      if (typeof unsubscribe === "function") {
+      if (typeof unsubscribe === 'function') {
         unsubscribe();
       }
     };
@@ -102,9 +102,9 @@ export function SuperAdminHeader() {
   const handleSignOut = async () => {
     try {
       await signOut(auth);
-      router.push("/");
+      router.push('/');
     } catch (error) {
-      console.error("Error signing out:", error);
+      console.error('Error signing out:', error);
     }
   };
 
@@ -124,12 +124,12 @@ export function SuperAdminHeader() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "transition-colors",
-                  pathname === item.href || (item.href !== "/superadmin" && pathname.startsWith(item.href))
-                    ? "text-foreground font-semibold"
-                    : "text-foreground/60 hover:text-foreground/80"
+                  'transition-colors',
+                  pathname === item.href || (item.href !== '/superadmin' && pathname.startsWith(item.href))
+                    ? 'text-foreground font-semibold'
+                    : 'text-foreground/60 hover:text-foreground/80',
                 )}
-                aria-current={pathname === item.href ? "page" : undefined}
+                aria-current={pathname === item.href ? 'page' : undefined}
               >
                 {item.name}
               </Link>
@@ -164,12 +164,12 @@ export function SuperAdminHeader() {
                     href={item.href}
                     onClick={() => setIsOpen(false)}
                     className={cn(
-                      "flex items-center space-x-2 text-sm font-medium transition-colors",
-                      pathname === item.href || (item.href !== "/superadmin" && pathname.startsWith(item.href))
-                        ? "text-foreground font-semibold"
-                        : "text-foreground/80 hover:text-foreground"
+                      'flex items-center space-x-2 text-sm font-medium transition-colors',
+                      pathname === item.href || (item.href !== '/superadmin' && pathname.startsWith(item.href))
+                        ? 'text-foreground font-semibold'
+                        : 'text-foreground/80 hover:text-foreground',
                     )}
-                    aria-current={pathname === item.href ? "page" : undefined}
+                    aria-current={pathname === item.href ? 'page' : undefined}
                   >
                     <item.icon className="h-4 w-4" />
                     <span>{item.name}</span>

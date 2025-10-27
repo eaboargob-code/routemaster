@@ -1,23 +1,23 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
-import { useProfile, fetchProfile } from "@/lib/useProfileSimple";
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import { useProfile, fetchProfile } from '@/lib/useProfileSimple';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -25,16 +25,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
-import { HeartHandshake } from "lucide-react";
-import Link from "next/link";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { HeartHandshake } from 'lucide-react';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(1, { message: "Password is required." }),
+  email: z.string().email({ message: 'Invalid email address.' }),
+  password: z.string().min(1, { message: 'Password is required.' }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -49,7 +49,7 @@ export default function ParentLoginPage(): JSX.Element {
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: '', password: '' },
   });
 
   // Redirect if already logged in as a parent
@@ -70,26 +70,26 @@ export default function ParentLoginPage(): JSX.Element {
 
       if (userProfile && userProfile.role === 'parent') {
         // Role is correct, proceed to dashboard
-        router.replace("/parent");
+        router.replace('/parent');
       } else {
         // Not a valid parent account, sign out and show error
         await signOut(auth);
         toast({
-          variant: "destructive",
-          title: "Access Denied",
-          description: "This account is not registered as a parent.",
+          variant: 'destructive',
+          title: 'Access Denied',
+          description: 'This account is not registered as a parent.',
         });
       }
     } catch (error) {
-      console.error("Parent login failed:", error);
+      console.error('Parent login failed:', error);
       // Check for specific error message from fetchProfile
-      const errorMessage = (error as Error).message.includes("Could not resolve a schoolId")
-        ? "This account is not associated with a school."
-        : "Invalid email or password. Please try again.";
+      const errorMessage = (error as Error).message.includes('Could not resolve a schoolId')
+        ? 'This account is not associated with a school.'
+        : 'Invalid email or password. Please try again.';
 
       toast({
-        variant: "destructive",
-        title: "Login Failed",
+        variant: 'destructive',
+        title: 'Login Failed',
         description: errorMessage,
       });
     } finally {
@@ -98,19 +98,19 @@ export default function ParentLoginPage(): JSX.Element {
   };
   
   if (profileLoading) {
-      return (
-        <div className="flex min-h-screen items-center justify-center bg-background p-4">
-             <Card className="w-full max-w-sm">
-                 <CardHeader><Skeleton className="h-8 w-3/4 mx-auto" /><Skeleton className="h-4 w-1/2 mx-auto mt-2" /></CardHeader>
-                 <CardContent className="space-y-4"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></CardContent>
-             </Card>
-        </div>
-      )
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-sm">
+          <CardHeader><Skeleton className="h-8 w-3/4 mx-auto" /><Skeleton className="h-4 w-1/2 mx-auto mt-2" /></CardHeader>
+          <CardContent className="space-y-4"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></CardContent>
+        </Card>
+      </div>
+    );
   }
   
   // Don't show login form if redirecting
   if (profile?.role === 'parent') {
-      return null;
+    return null;
   }
 
   return (
@@ -118,7 +118,7 @@ export default function ParentLoginPage(): JSX.Element {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <HeartHandshake className="h-6 w-6 text-primary" />
+            <HeartHandshake className="h-6 w-6 text-primary" />
           </div>
           <CardTitle className="text-2xl font-bold">Parent Portal</CardTitle>
           <CardDescription>Sign in to view your child's status.</CardDescription>
@@ -153,16 +153,16 @@ export default function ParentLoginPage(): JSX.Element {
                 )}
               />
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing In..." : "Sign In"}
+                {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
           </Form>
-           <div className="mt-4 text-center text-sm">
-            Are you an admin?{" "}
+          <div className="mt-4 text-center text-sm">
+            Are you an admin?{' '}
             <Link href="/login" className="underline hover:text-primary">
                 Admin Login
             </Link>
-           </div>
+          </div>
         </CardContent>
       </Card>
     </div>

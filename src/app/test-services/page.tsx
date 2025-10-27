@@ -12,7 +12,7 @@ import {
   chunk, 
   formatRelativeTime,
   schoolCollection,
-  timestampToDate
+  timestampToDate,
 } from '@/shared/utils';
 
 export default function TestServicesPage(): JSX.Element {
@@ -66,7 +66,7 @@ export default function TestServicesPage(): JSX.Element {
       // Test User types
       const user: User = {
         id: 'test-user-1',
-        role: 'driver' as UserRole
+        role: 'driver' as UserRole,
       };
 
       // Test Trip types
@@ -76,16 +76,16 @@ export default function TestServicesPage(): JSX.Element {
         status: 'active' as TripStatus,
         driverId: 'driver-1',
         busId: 'bus-1',
-        schoolId: 'school-1'
+        schoolId: 'school-1',
       };
 
       // Test Location type
-       const location: AppLocation = {
-         latitude: 40.7128,
-         longitude: -74.0060,
-         accuracy: 10,
-         timestamp: new Date()
-       };
+      const location: AppLocation = {
+        latitude: 40.7128,
+        longitude: -74.0060,
+        accuracy: 10,
+        timestamp: new Date(),
+      };
 
       setTypesStatus('✅ Shared types working correctly');
     } catch (error) {
@@ -126,7 +126,7 @@ export default function TestServicesPage(): JSX.Element {
         chunked,
         relativeTime,
         timestamp,
-        collectionPath: collection.path
+        collectionPath: collection.path,
       });
       
       setUtilsStatus('✅ Shared utilities working correctly');

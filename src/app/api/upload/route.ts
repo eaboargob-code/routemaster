@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     hasStorageBucket: !!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
     clientEmail: process.env.FIREBASE_CLIENT_EMAIL?.substring(0, 20) + '...',
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   });
   
   try {
@@ -25,14 +25,14 @@ export async function POST(request: NextRequest) {
       fileSize: file?.size, 
       fileName: file?.name, 
       schoolId, 
-      studentId 
+      studentId, 
     });
 
     if (!file || !schoolId || !studentId) {
       console.log('API: Missing required fields');
       return NextResponse.json(
         { error: 'Missing required fields: file, schoolId, or studentId' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -64,14 +64,14 @@ export async function POST(request: NextRequest) {
     console.log('API: Upload successful', { downloadURL });
     return NextResponse.json({ 
       success: true, 
-      downloadURL 
+      downloadURL, 
     });
 
   } catch (error) {
     console.error('API: Upload error:', error);
     return NextResponse.json(
       { error: 'Upload failed', details: (error as Error).message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

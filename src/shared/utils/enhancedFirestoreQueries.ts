@@ -8,7 +8,7 @@ import {
   generateCacheKey, 
   cacheTags, 
   cacheInvalidateByTags,
-  QueryCacheOptions 
+  QueryCacheOptions, 
 } from '../cache/QueryCache';
 import { trackOperation } from '../monitoring/PerformanceMonitor';
 
@@ -39,7 +39,7 @@ export interface CachedQueryOptions extends QueryCacheOptions {
  */
 export async function getLinkedParentsByStudentCached(
   studentId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -58,7 +58,7 @@ export async function getLinkedParentsByStudentCached(
       ttl: 10 * 60 * 1000, // 10 minutes
       tags: cacheTags.user(studentId),
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -67,7 +67,7 @@ export async function getLinkedParentsByStudentCached(
  */
 export async function listStudentsForSchoolCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -86,7 +86,7 @@ export async function listStudentsForSchoolCached(
       ttl: 5 * 60 * 1000, // 5 minutes
       tags: cacheTags.students(schoolId),
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -95,7 +95,7 @@ export async function listStudentsForSchoolCached(
  */
 export async function listBusesForSchoolCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -114,7 +114,7 @@ export async function listBusesForSchoolCached(
       ttl: 15 * 60 * 1000, // 15 minutes (buses change less frequently)
       tags: cacheTags.buses(schoolId),
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -123,7 +123,7 @@ export async function listBusesForSchoolCached(
  */
 export async function listRoutesForSchoolCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -142,7 +142,7 @@ export async function listRoutesForSchoolCached(
       ttl: 15 * 60 * 1000, // 15 minutes
       tags: [`routes:${schoolId}`, `school:${schoolId}`, 'routes'],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -152,7 +152,7 @@ export async function listRoutesForSchoolCached(
 export async function getRouteByIdCached(
   schoolId: string,
   routeId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -171,7 +171,7 @@ export async function getRouteByIdCached(
       ttl: 15 * 60 * 1000, // 15 minutes
       tags: cacheTags.route(routeId, schoolId),
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -181,7 +181,7 @@ export async function getRouteByIdCached(
 export async function getAssignedBusForDriverCached(
   schoolId: string,
   driverId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -200,7 +200,7 @@ export async function getAssignedBusForDriverCached(
       ttl: 30 * 60 * 1000, // 30 minutes (driver assignments change infrequently)
       tags: [`driver:${driverId}`, `school:${schoolId}`, 'buses'],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -210,7 +210,7 @@ export async function getAssignedBusForDriverCached(
 export async function getActiveOrTodayTripsForDriverCached(
   schoolId: string,
   driverId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -230,7 +230,7 @@ export async function getActiveOrTodayTripsForDriverCached(
       ttl: 2 * 60 * 1000, // 2 minutes (trips are dynamic)
       tags: [`driver:${driverId}`, `school:${schoolId}`, 'trips'],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -239,7 +239,7 @@ export async function getActiveOrTodayTripsForDriverCached(
  */
 export async function getSupervisorTripsCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -259,7 +259,7 @@ export async function getSupervisorTripsCached(
       ttl: 2 * 60 * 1000, // 2 minutes
       tags: [`school:${schoolId}`, 'trips'],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -268,7 +268,7 @@ export async function getSupervisorTripsCached(
  */
 export async function listTodaysTripsForSchoolCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -288,7 +288,7 @@ export async function listTodaysTripsForSchoolCached(
       ttl: 2 * 60 * 1000, // 2 minutes
       tags: [`school:${schoolId}`, 'trips'],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -298,7 +298,7 @@ export async function listTodaysTripsForSchoolCached(
 export async function getTripDetailsCached(
   schoolId: string,
   tripId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -317,7 +317,7 @@ export async function getTripDetailsCached(
       ttl: 1 * 60 * 1000, // 1 minute (trip details are very dynamic)
       tags: cacheTags.trip(tripId, schoolId),
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -327,7 +327,7 @@ export async function getTripDetailsCached(
 export async function getSchoolUsersByIdsCached(
   schoolId: string,
   userIds: string[],
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -347,10 +347,10 @@ export async function getSchoolUsersByIdsCached(
       tags: [
         ...userIds.map(id => `user:${id}`),
         `school:${schoolId}`,
-        'users'
+        'users',
       ],
       ...cacheOptions,
-    }
+    },
   );
 }
 
@@ -359,7 +359,7 @@ export async function getSchoolUsersByIdsCached(
  */
 export async function listAllTripsForSchoolCached(
   schoolId: string,
-  options: CachedQueryOptions = {}
+  options: CachedQueryOptions = {},
 ) {
   const { enableCache = true, enableMetrics = true, ...cacheOptions } = options;
   
@@ -378,7 +378,7 @@ export async function listAllTripsForSchoolCached(
       ttl: 5 * 60 * 1000, // 5 minutes
       tags: [`school:${schoolId}`, 'trips'],
       ...cacheOptions,
-    }
+    },
   );
 }
 

@@ -21,7 +21,7 @@ import {
   serverTimestamp,
   Timestamp,
   DocumentSnapshot,
-  addDoc
+  addDoc,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { FirebaseService } from '@/services/shared/FirebaseService';
@@ -33,14 +33,14 @@ async function markStudentAbsentInTrips(
   studentId: string,
   startDate: Date,
   endDate: Date,
-  reviewedBy: string
+  reviewedBy: string,
 ) {
   try {
     // Query for active or scheduled trips that overlap with the absence period
     const tripsQuery = query(
       collection(db, `schools/${schoolId}/trips`),
       // Firestore supports "in" for equality comparisons
-      where("status", "in", ["active", "scheduled"]) 
+      where('status', 'in', ['active', 'scheduled']), 
     );
 
     const tripsSnapshot = await getDocs(tripsQuery);
@@ -67,17 +67,17 @@ async function markStudentAbsentInTrips(
       if (tripOverlaps) {
         // Check if student is in this trip's passengers
         const passengersRef = collection(db, `schools/${schoolId}/trips/${tripDoc.id}/passengers`);
-        const passengerQuery = query(passengersRef, where("studentId", "==", studentId));
+        const passengerQuery = query(passengersRef, where('studentId', '==', studentId));
         const passengerSnap = await getDocs(passengerQuery);
         
         if (!passengerSnap.empty) {
           // Mark student as absent in this trip
           const passengerDoc = passengerSnap.docs[0];
           await updateDoc(passengerDoc.ref, {
-            status: "absent",
-            absentReason: "approved_request",
+            status: 'absent',
+            absentReason: 'approved_request',
             absentAt: Timestamp.now(),
-            absentBy: reviewedBy
+            absentBy: reviewedBy,
           });
         } else {
           // If no passenger doc exists (likely scheduled trip), create one marked absent
@@ -85,17 +85,17 @@ async function markStudentAbsentInTrips(
           const passengerRef = doc(passengersRef, studentId);
           await setDoc(passengerRef, {
             studentId,
-            status: "absent",
+            status: 'absent',
             updatedAt: Timestamp.now(),
-            absentReason: "approved_request",
+            absentReason: 'approved_request',
             absentAt: Timestamp.now(),
-            absentBy: reviewedBy
+            absentBy: reviewedBy,
           }, { merge: true });
         }
       }
     }
   } catch (error) {
-    console.error("Error marking student absent in trips:", error);
+    console.error('Error marking student absent in trips:', error);
     throw error;
   }
 }
@@ -105,12 +105,12 @@ async function unmarkStudentAbsentInTrips(
   schoolId: string,
   studentId: string,
   startDate: Date,
-  endDate: Date
+  endDate: Date,
 ) {
   try {
     const tripsQuery = query(
       collection(db, `schools/${schoolId}/trips`),
-      where("status", "in", ["active", "scheduled"]) 
+      where('status', 'in', ['active', 'scheduled']), 
     );
 
     const tripsSnapshot = await getDocs(tripsQuery);
@@ -130,16 +130,16 @@ async function unmarkStudentAbsentInTrips(
 
       if (tripOverlaps) {
         const passengersRef = collection(db, `schools/${schoolId}/trips/${tripDoc.id}/passengers`);
-        const passengerQuery = query(passengersRef, where("studentId", "==", studentId));
+        const passengerQuery = query(passengersRef, where('studentId', '==', studentId));
         const passengerSnap = await getDocs(passengerQuery);
 
         if (!passengerSnap.empty) {
           const passengerDoc = passengerSnap.docs[0];
           const passData = passengerDoc.data();
           // Only revert if currently absent due to approved/parent request
-          if ((passData.status === "absent")) {
+          if ((passData.status === 'absent')) {
             await updateDoc(passengerDoc.ref, {
-              status: "pending",
+              status: 'pending',
               updatedAt: Timestamp.now(),
               absentReason: null,
               absentAt: null,
@@ -150,7 +150,7 @@ async function unmarkStudentAbsentInTrips(
       }
     }
   } catch (error) {
-    console.error("Error unmarking student absent in trips:", error);
+    console.error('Error unmarking student absent in trips:', error);
     throw error;
   }
 }
@@ -202,7 +202,7 @@ export class AbsenceService {
     schoolId: string,
     filters: AbsenceFilters = {},
     pageSize: number = 50,
-    lastDoc?: DocumentSnapshot
+    lastDoc?: DocumentSnapshot,
   ): Promise<{ absences: Absence[]; lastDoc?: DocumentSnapshot; hasMore: boolean }> {
     try {
       const absencesRef = collection(db, 'schools', schoolId, 'absences');
@@ -234,7 +234,7 @@ export class AbsenceService {
         q = query(
           q, 
           where('date', '>=', Timestamp.fromDate(startOfDay)),
-          where('date', '<=', Timestamp.fromDate(endOfDay))
+          where('date', '<=', Timestamp.fromDate(endOfDay)),
         );
       }
 
@@ -242,7 +242,7 @@ export class AbsenceService {
         q = query(
           q,
           where('date', '>=', Timestamp.fromDate(filters.dateRange.start)),
-          where('date', '<=', Timestamp.fromDate(filters.dateRange.end))
+          where('date', '<=', Timestamp.fromDate(filters.dateRange.end)),
         );
       }
 
@@ -323,7 +323,7 @@ export class AbsenceService {
    */
   static async getAbsenceStats(
     schoolId: string,
-    dateRange?: { start: Date; end: Date }
+    dateRange?: { start: Date; end: Date },
   ): Promise<AbsenceStats> {
     try {
       const filters: AbsenceFilters = dateRange ? { dateRange } : {};
@@ -363,7 +363,7 @@ export class AbsenceService {
    */
   static async createAbsence(
     schoolId: string,
-    absenceData: Omit<Absence, 'id' | 'submittedAt' | 'schoolId'>
+    absenceData: Omit<Absence, 'id' | 'submittedAt' | 'schoolId'>,
   ): Promise<string> {
     try {
       const absencesRef = collection(db, 'schools', schoolId, 'absences');
@@ -409,7 +409,7 @@ export class AbsenceService {
     absenceId: string,
     status: 'approved' | 'denied',
     reviewedBy: string,
-    notes?: string
+    notes?: string,
   ): Promise<void> {
     try {
       const absenceRef = doc(db, 'schools', schoolId, 'absences', absenceId);
@@ -441,7 +441,7 @@ export class AbsenceService {
             absenceData.studentId,
             startDate,
             endDate,
-            reviewedBy
+            reviewedBy,
           );
         }
       }
@@ -462,7 +462,7 @@ export class AbsenceService {
       status?: 'approved' | 'denied';
       reviewedBy?: string;
       notes?: string;
-    }
+    },
   ): Promise<void> {
     if (!featureFlags.bulkOperations) {
       throw new Error('Bulk operations are disabled');
@@ -494,7 +494,7 @@ export class AbsenceService {
                 absenceData.studentId,
                 startDate,
                 endDate,
-                updates.reviewedBy
+                updates.reviewedBy,
               );
             }
           }
@@ -578,7 +578,7 @@ export class AbsenceService {
   static createAbsenceListener(
     schoolId: string,
     filters: AbsenceFilters,
-    callback: (absences: Absence[]) => void
+    callback: (absences: Absence[]) => void,
   ): string {
     const path = `schools/${schoolId}/absences`;
     const constraints = [];
@@ -596,7 +596,7 @@ export class AbsenceService {
       
       constraints.push(
         where('date', '>=', Timestamp.fromDate(startOfDay)),
-        where('date', '<=', Timestamp.fromDate(endOfDay))
+        where('date', '<=', Timestamp.fromDate(endOfDay)),
       );
     }
 
@@ -627,7 +627,7 @@ export class AbsenceService {
           schoolId: item.schoolId || schoolId,
         }));
         callback(absences);
-      }
+      },
     );
   }
 }

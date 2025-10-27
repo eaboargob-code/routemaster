@@ -45,7 +45,7 @@ export function QRScanner({
   isSupervisorMode = false,
   cachedStudents,
   className = '',
-  autoStart = true
+  autoStart = true,
 }: QRScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -70,8 +70,8 @@ export function QRScanner({
         video: {
           facingMode: 'environment', // Use back camera on mobile
           width: { ideal: 1280 },
-          height: { ideal: 720 }
-        }
+          height: { ideal: 720 },
+        },
       });
 
       if (videoRef.current) {
@@ -91,9 +91,9 @@ export function QRScanner({
       setError(err instanceof Error ? err.message : 'Failed to access camera');
       
       toast({
-        variant: "destructive",
-        title: "Camera Error",
-        description: "Unable to access camera. Please check permissions.",
+        variant: 'destructive',
+        title: 'Camera Error',
+        description: 'Unable to access camera. Please check permissions.',
       });
     }
   }, [toast]);
@@ -169,7 +169,7 @@ export function QRScanner({
         success: true,
         data: qrData,
         timestamp: new Date(),
-        scanMethod: 'qr'
+        scanMethod: 'qr',
       };
 
       // Play success sound
@@ -179,7 +179,7 @@ export function QRScanner({
       onScanSuccess(result);
       
       toast({
-        title: "Student Scanned",
+        title: 'Student Scanned',
         description: `Successfully scanned ${qrData.studentName}`,
       });
 
@@ -190,7 +190,7 @@ export function QRScanner({
         success: false,
         error: err instanceof Error ? err.message : 'Invalid QR code',
         timestamp: new Date(),
-        scanMethod: 'qr'
+        scanMethod: 'qr',
       };
 
       // Play error sound
@@ -200,8 +200,8 @@ export function QRScanner({
       onScanError(result);
       
       toast({
-        variant: "destructive",
-        title: "Scan Error",
+        variant: 'destructive',
+        title: 'Scan Error',
         description: result.error,
       });
     }

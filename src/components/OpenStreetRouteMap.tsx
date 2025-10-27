@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
@@ -19,7 +19,7 @@ import {
   AlertCircle,
   Phone,
   Play,
-  Square
+  Square,
 } from 'lucide-react';
 import { 
   StudentLocation, 
@@ -28,7 +28,7 @@ import {
   OptimizedStop, 
   optimizeRoute, 
   getRouteStatistics,
-  getNextStop
+  getNextStop,
 } from '@/lib/routeOptimization';
 
 // Fix for default markers in Leaflet with Next.js
@@ -42,8 +42,8 @@ L.Icon.Default.mergeOptions({
 // Custom icons for different marker types
 const createCustomIcon = (color: string, iconType: 'school' | 'student' | 'driver' | 'stop') => {
   const iconHtml = iconType === 'school' ? '🏫' : 
-                   iconType === 'student' ? '👤' : 
-                   iconType === 'driver' ? '🚌' : '📍';
+    iconType === 'student' ? '👤' : 
+      iconType === 'driver' ? '🚌' : '📍';
   
   return L.divIcon({
     html: `<div style="background-color: ${color}; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">${iconHtml}</div>`,
@@ -62,10 +62,10 @@ interface RouteStats {
 
 interface PassengerStatus {
   studentId: string;
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
   timestamp?: any;
   location?: { lat: number; lng: number };
-  method?: "qr" | "manual" | "auto";
+  method?: 'qr' | 'manual' | 'auto';
   notes?: string;
 }
 
@@ -99,7 +99,7 @@ interface OpenStreetRouteMapProps {
 function MapUpdater({ 
   students, 
   schoolLocation, 
-  driverLocation 
+  driverLocation, 
 }: {
   students: any[];
   schoolLocation: { lat: number; lng: number } | null;
@@ -149,7 +149,7 @@ export default function OpenStreetRouteMap({
   onStartTrip,
   onStopTrip,
   className,
-  tripStarted = false
+  tripStarted = false,
 }: OpenStreetRouteMapProps) {
   const [mapCenter, setMapCenter] = useState<[number, number]>([24.7136, 46.6753]); // Default to Riyadh
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][]>([]);
@@ -187,16 +187,16 @@ export default function OpenStreetRouteMap({
 
   const getStudentStatus = (studentId: string) => {
     const status = passengerStatuses.find(p => p.studentId === studentId);
-    return status?.status || "pending";
+    return status?.status || 'pending';
   };
 
   const getMarkerColor = (studentId: string) => {
     const status = getStudentStatus(studentId);
     switch (status) {
-      case "boarded": return "#22c55e"; // green
-      case "dropped": return "#6b7280"; // gray
-      case "absent": return "#ef4444"; // red
-      default: return "#3b82f6"; // blue
+    case 'boarded': return '#22c55e'; // green
+    case 'dropped': return '#6b7280'; // gray
+    case 'absent': return '#ef4444'; // red
+    default: return '#3b82f6'; // blue
     }
   };
 
@@ -333,9 +333,9 @@ export default function OpenStreetRouteMap({
                     <div className="flex items-center gap-2 mb-2">
                       <div className="font-semibold">{student.name}</div>
                       <Badge 
-                        variant={getStudentStatus(student.studentId) === "boarded" ? "default" : 
-                                getStudentStatus(student.studentId) === "dropped" ? "secondary" :
-                                getStudentStatus(student.studentId) === "absent" ? "destructive" : "outline"}
+                        variant={getStudentStatus(student.studentId) === 'boarded' ? 'default' : 
+                          getStudentStatus(student.studentId) === 'dropped' ? 'secondary' :
+                            getStudentStatus(student.studentId) === 'absent' ? 'destructive' : 'outline'}
                       >
                         {getStudentStatus(student.studentId)}
                       </Badge>

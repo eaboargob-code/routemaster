@@ -8,14 +8,14 @@ import {
   MarkerConfig, 
   RouteConfig, 
   MapViewport, 
-  DirectionsResult 
+  DirectionsResult, 
 } from '../mapAdapter';
 import { 
   isValidLocation, 
   getMarkerColor, 
   getMarkerIcon,
   haversineDistance,
-  calculateBounds 
+  calculateBounds, 
 } from '../mapHelpers';
 
 // Fix for default markers in Leaflet with Next.js
@@ -50,13 +50,13 @@ export class OpenStreetMapAdapter extends MapAdapter {
       center: [viewport.center.lat, viewport.center.lng],
       zoom: viewport.zoom,
       zoomControl: true,
-      attributionControl: true
+      attributionControl: true,
     });
 
     // Add OpenStreetMap tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19
+      maxZoom: 19,
     }).addTo(this.map);
 
     this.ready = true;
@@ -68,7 +68,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
     if (viewport.bounds) {
       const bounds = L.latLngBounds(
         [viewport.bounds.south, viewport.bounds.west],
-        [viewport.bounds.north, viewport.bounds.east]
+        [viewport.bounds.north, viewport.bounds.east],
       );
       this.map.fitBounds(bounds);
     } else {
@@ -88,7 +88,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
     // Create marker
     const marker = L.marker([config.position.lat, config.position.lng], {
       icon: icon,
-      title: config.title
+      title: config.title,
     }).addTo(this.map);
 
     // Add popup if content is provided
@@ -132,7 +132,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
     const polyline = L.polyline(latLngs, {
       color: config.strokeColor || '#3b82f6',
       weight: config.strokeWeight || 4,
-      opacity: config.strokeOpacity || 0.8
+      opacity: config.strokeOpacity || 0.8,
     }).addTo(this.map);
 
     this.polylines.push(polyline);
@@ -152,7 +152,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
   async calculateDirections(
     origin: Coordinates,
     destination: Coordinates,
-    waypoints?: Coordinates[]
+    waypoints?: Coordinates[],
   ): Promise<DirectionsResult> {
     if (!isValidLocation(origin) || !isValidLocation(destination)) {
       throw new Error('Invalid origin or destination coordinates');
@@ -180,14 +180,14 @@ export class OpenStreetMapAdapter extends MapAdapter {
       legs.push({
         distance: {
           text: `${distance.toFixed(1)} km`,
-          value: Math.round(distance * 1000) // meters
+          value: Math.round(distance * 1000), // meters
         },
         duration: {
           text: `${Math.round(duration)} min`,
-          value: Math.round(duration * 60) // seconds
+          value: Math.round(duration * 60), // seconds
         },
         start_location: start,
-        end_location: end
+        end_location: end,
       });
     }
 
@@ -196,14 +196,14 @@ export class OpenStreetMapAdapter extends MapAdapter {
       waypoints: allPoints,
       strokeColor: '#3b82f6',
       strokeWeight: 4,
-      strokeOpacity: 0.8
+      strokeOpacity: 0.8,
     });
 
     return {
       routes: [{
         legs: legs,
-        overview_path: allPoints
-      }]
+        overview_path: allPoints,
+      }],
     };
   }
 
@@ -221,7 +221,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
       const bounds = calculateBounds(coordinates);
       const leafletBounds = L.latLngBounds(
         [bounds.south, bounds.west],
-        [bounds.north, bounds.east]
+        [bounds.north, bounds.east],
       );
       
       this.map.fitBounds(leafletBounds, { padding: [20, 20] });
@@ -267,7 +267,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
 
   private createCustomIcon(
     type: 'school' | 'student' | 'driver' | 'stop',
-    status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current'
+    status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current',
   ): L.DivIcon {
     const color = getMarkerColor(type, status);
     const iconEmoji = getMarkerIcon(type);
@@ -288,7 +288,7 @@ export class OpenStreetMapAdapter extends MapAdapter {
       className: 'custom-marker',
       iconSize: [30, 30],
       iconAnchor: [15, 15],
-      popupAnchor: [0, -15]
+      popupAnchor: [0, -15],
     });
   }
 }

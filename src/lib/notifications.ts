@@ -1,16 +1,16 @@
 
 // Client-side (Next.js, Firebase Web v9+)
-import { getMessaging, getToken, onMessage, isSupported } from "firebase/messaging";
-import { arrayUnion, arrayRemove, doc, updateDoc, setDoc, addDoc, collection, serverTimestamp, getDoc } from "firebase/firestore";
-import { db, app } from "@/lib/firebase";
-import { registerServiceWorker, isServiceWorkerReady, clearAllServiceWorkers } from "@/lib/serviceWorker";
+import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
+import { arrayUnion, arrayRemove, doc, updateDoc, setDoc, addDoc, collection, serverTimestamp, getDoc } from 'firebase/firestore';
+import { db, app } from '@/lib/firebase';
+import { registerServiceWorker, isServiceWorkerReady, clearAllServiceWorkers } from '@/lib/serviceWorker';
 
 const VAPID = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
 
 // Request notification permission and setup Android notification channel
 export async function requestNotificationPermission(): Promise<boolean> {
   if (!('Notification' in window)) {
-    console.warn("[FCM] Notifications not supported");
+    console.warn('[FCM] Notifications not supported');
     return false;
   }
 
@@ -20,7 +20,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
   }
 
   if (Notification.permission === 'denied') {
-    console.warn("[FCM] Notification permission denied");
+    console.warn('[FCM] Notification permission denied');
     return false;
   }
 
@@ -33,11 +33,11 @@ export async function requestNotificationPermission(): Promise<boolean> {
       await setupAndroidNotificationChannel();
       return true;
     } else {
-      console.warn("[FCM] Notification permission not granted:", permission);
+      console.warn('[FCM] Notification permission not granted:', permission);
       return false;
     }
   } catch (error) {
-    console.error("[FCM] Error requesting notification permission:", error);
+    console.error('[FCM] Error requesting notification permission:', error);
     return false;
   }
 }
@@ -70,14 +70,14 @@ async function setupAndroidNotificationChannel(): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn("[FCM] Could not setup Android notification channel:", error);
+    console.warn('[FCM] Could not setup Android notification channel:', error);
   }
 }
 
 // Enhanced FCM token registration with permission check
 export async function registerFcmToken(uid: string, schoolId: string, requestPermission: boolean = false): Promise<string | null> {
   if (!VAPID) {
-    console.warn("[FCM] Missing VAPID key env");
+    console.warn('[FCM] Missing VAPID key env');
     return null;
   }
   
@@ -100,17 +100,17 @@ export async function registerFcmToken(uid: string, schoolId: string, requestPer
   }
 
   if (!(await isSupported())) {
-    console.warn("[FCM] Not supported in this browser/context");
+    console.warn('[FCM] Not supported in this browser/context');
     return null;
   }
 
   // Ensure service worker is registered first
   const swReady = await isServiceWorkerReady();
   if (!swReady) {
-    console.log("[FCM] Registering service worker...");
+    console.log('[FCM] Registering service worker...');
     const registration = await registerServiceWorker();
     if (!registration) {
-      console.error("[FCM] Failed to register service worker");
+      console.error('[FCM] Failed to register service worker');
       return null;
     }
   }
@@ -119,14 +119,14 @@ export async function registerFcmToken(uid: string, schoolId: string, requestPer
   if (requestPermission) {
     const hasPermission = await requestNotificationPermission();
     if (!hasPermission) {
-      console.warn("[FCM] Permission not granted, skipping token registration");
+      console.warn('[FCM] Permission not granted, skipping token registration');
       return null;
     }
   }
 
   // If permission is not granted, skip token registration to avoid PushManager errors
   if ('Notification' in window && Notification.permission !== 'granted') {
-    console.info("[FCM] Notification permission not granted; skipping token registration");
+    console.info('[FCM] Notification permission not granted; skipping token registration');
     return null;
   }
 
@@ -278,21 +278,21 @@ export async function registerFcmToken(uid: string, schoolId: string, requestPer
             return null;
           }
         } else if (m.includes('push service not available')) {
-           console.warn(`[FCM] Push service not available (${retryCount}/${maxRetries}). This is expected in some environments.`);
-           return null; // Don't throw, just return null
-         } else {
-           // For other errors, don't retry
-           console.error('[FCM] getToken failed with non-retryable error:', err);
-           throw err;
-         }
+          console.warn(`[FCM] Push service not available (${retryCount}/${maxRetries}). This is expected in some environments.`);
+          return null; // Don't throw, just return null
+        } else {
+          // For other errors, don't retry
+          console.error('[FCM] getToken failed with non-retryable error:', err);
+          throw err;
+        }
       }
     }
 
     if (!token) return null;
 
     // Build proper school-based path
-    const ref = doc(db, "schools", schoolId, "users", uid);
-    console.log("[FCM] Writing to path:", `schools/${schoolId}/users/${uid}`);
+    const ref = doc(db, 'schools', schoolId, 'users', uid);
+    console.log('[FCM] Writing to path:', `schools/${schoolId}/users/${uid}`);
     
     // Check if token already exists to avoid duplicates
     const userDoc = await getDoc(ref);
@@ -310,26 +310,26 @@ export async function registerFcmToken(uid: string, schoolId: string, requestPer
         for (const oldToken of tokensToRemove) {
           await updateDoc(ref, { fcmTokens: arrayRemove(oldToken) });
         }
-        console.log("[FCM] Cleaned up", tokensToRemove.length, "old tokens");
+        console.log('[FCM] Cleaned up', tokensToRemove.length, 'old tokens');
       }
       
       // Add new token
       await updateDoc(ref, { fcmTokens: arrayUnion(token) });
-      console.log("[FCM] New token added:", token.slice(0, 12) + "…");
+      console.log('[FCM] New token added:', token.slice(0, 12) + '…');
     } else {
-      console.log("[FCM] Token already exists:", token.slice(0, 12) + "…");
+      console.log('[FCM] Token already exists:', token.slice(0, 12) + '…');
     }
 
-    console.log("[FCM] token saved:", token.slice(0, 12) + "…");
+    console.log('[FCM] token saved:', token.slice(0, 12) + '…');
     return token;
   } catch (e: any) {
     const msg = (e?.message || e?.code || '').toString();
     if (msg.includes('push service not available')) {
       console.warn('[FCM] Push service not available in this browser; skipping');
     } else if (e.code === 'messaging/permission-blocked') {
-      console.warn("[FCM] Permission blocked by user");
+      console.warn('[FCM] Permission blocked by user');
     } else {
-      console.error("[FCM] registerFcmToken failed:", e);
+      console.error('[FCM] registerFcmToken failed:', e);
     }
     return null;
   }
@@ -347,14 +347,14 @@ export async function registerDriverFcmToken(uid: string, schoolId: string): Pro
 
 
 export async function unregisterFcmToken(uid: string, schoolId: string, token: string) {
-  const ref = doc(db, "schools", schoolId, "users", uid);
+  const ref = doc(db, 'schools', schoolId, 'users', uid);
   await updateDoc(ref, { fcmTokens: arrayRemove(token) });
 }
 
 
 // Foreground message handler
 export function onForegroundNotification(
-  handler: (payload: { title?: string; body?: string; data?: any }) => void
+  handler: (payload: { title?: string; body?: string; data?: any }) => void,
 ) {
   isSupported().then((ok) => {
     if (!ok) return;
@@ -368,7 +368,7 @@ export function onForegroundNotification(
 
 // Optional: write to a bell feed (works even without push)
 export async function logBell(schoolId: string, uid: string, n: { title: string; body: string; data?: any }) {
-  await addDoc(collection(db, "schools", schoolId, "users", uid, "inbox"), {
+  await addDoc(collection(db, 'schools', schoolId, 'users', uid, 'inbox'), {
     ...n,
     createdAt: serverTimestamp(),
     read: false,

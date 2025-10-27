@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useProfile } from "@/lib/useProfileSimple";
-import { addDoc, Timestamp, collection, query, where, getDocs, onSnapshot } from "firebase/firestore";
-import { scol } from "@/lib/schoolPath";
-import { useToast } from "@/hooks/use-toast";
-import { db } from "@/lib/firebase";
+import { useState, useEffect } from 'react';
+import { useProfile } from '@/lib/useProfileSimple';
+import { addDoc, Timestamp, collection, query, where, getDocs, onSnapshot } from 'firebase/firestore';
+import { scol } from '@/lib/schoolPath';
+import { useToast } from '@/hooks/use-toast';
+import { db } from '@/lib/firebase';
 import {
   Dialog,
   DialogContent,
@@ -14,15 +14,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { UserX, Clock, AlertTriangle, CheckCircle, Search } from "lucide-react";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { UserX, Clock, AlertTriangle, CheckCircle, Search } from 'lucide-react';
 
 interface Student {
   id: string;
@@ -38,8 +38,8 @@ interface Student {
 
 interface Trip {
   id: string;
-  direction: "to_school" | "from_school";
-  status: "active" | "ended";
+  direction: 'to_school' | 'from_school';
+  status: 'active' | 'ended';
   startedAt?: any;
   endedAt?: any;
 }
@@ -52,10 +52,10 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [reason, setReason] = useState("");
-  const [notes, setNotes] = useState("");
+  const [reason, setReason] = useState('');
+  const [notes, setNotes] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [activeFromSchoolTrips, setActiveFromSchoolTrips] = useState<Trip[]>([]);
   const { profile } = useProfile();
@@ -73,16 +73,16 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
         
         const studentsData = studentsSnap.docs.map(doc => ({
           id: doc.id,
-          ...doc.data()
+          ...doc.data(),
         })) as Student[];
 
         setStudents(studentsData);
       } catch (error) {
-        console.error("Error loading students:", error);
+        console.error('Error loading students:', error);
         toast({
-          title: "Error",
-          description: "Failed to load students list",
-          variant: "destructive",
+          title: 'Error',
+          description: 'Failed to load students list',
+          variant: 'destructive',
         });
       } finally {
         setLoadingStudents(false);
@@ -98,14 +98,14 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
 
     const tripsQuery = query(
       collection(db, `schools/${profile.schoolId}/trips`),
-      where("direction", "==", "from_school"),
-      where("status", "==", "active")
+      where('direction', '==', 'from_school'),
+      where('status', '==', 'active'),
     );
 
     const unsubscribe = onSnapshot(tripsQuery, (snapshot) => {
       const trips = snapshot.docs.map(doc => ({
         id: doc.id,
-        ...doc.data()
+        ...doc.data(),
       })) as Trip[];
 
       setActiveFromSchoolTrips(trips);
@@ -117,7 +117,7 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
   // Filter students based on search term
   const filteredStudents = students.filter(student =>
     student.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.id.toLowerCase().includes(searchTerm.toLowerCase())
+    student.id.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,18 +125,18 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
     
     if (!selectedStudent || !reason.trim()) {
       toast({
-        title: "Missing Information",
-        description: "Please select a student and provide a reason for early departure.",
-        variant: "destructive",
+        title: 'Missing Information',
+        description: 'Please select a student and provide a reason for early departure.',
+        variant: 'destructive',
       });
       return;
     }
 
     if (!profile?.uid) {
       toast({
-        title: "Authentication Error",
-        description: "Please log in to mark early departure.",
-        variant: "destructive",
+        title: 'Authentication Error',
+        description: 'Please log in to mark early departure.',
+        variant: 'destructive',
       });
       return;
     }
@@ -155,17 +155,17 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
       const absenceData = {
         studentId: selectedStudent.id,
         studentName: selectedStudent.name,
-        parentId: selectedStudent.parentId || "",
-        parentName: selectedStudent.parentName || "Unknown Parent",
+        parentId: selectedStudent.parentId || '',
+        parentName: selectedStudent.parentName || 'Unknown Parent',
         date: Timestamp.fromDate(today),
         startDate: Timestamp.fromDate(startOfDay),
         endDate: Timestamp.fromDate(endOfDay),
         reason: reason.trim(),
-        status: "approved", // Admin marking is automatically approved
-        type: "early_departure",
-        absenceType: "early_departure",
+        status: 'approved', // Admin marking is automatically approved
+        type: 'early_departure',
+        absenceType: 'early_departure',
         isMultiDay: false,
-        notes: notes.trim() || `Student left school early and will miss return trip`,
+        notes: notes.trim() || 'Student left school early and will miss return trip',
         submittedAt: Timestamp.now(),
         submittedBy: profile.uid,
         reviewedAt: Timestamp.now(),
@@ -174,16 +174,16 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
         updatedAt: Timestamp.now(),
         schoolId: profile.schoolId,
         // Mark specifically for return trip
-        tripDirection: "from_school",
+        tripDirection: 'from_school',
         markedByAdmin: true,
       };
 
-      const absencesCollection = scol(profile.schoolId, "absences");
+      const absencesCollection = scol(profile.schoolId, 'absences');
       await addDoc(absencesCollection, absenceData);
 
       // If there are active from_school trips, also mark the student absent in those trips
       if (activeFromSchoolTrips.length > 0) {
-        const { markAbsent } = await import("@/lib/roster");
+        const { markAbsent } = await import('@/lib/roster');
         
         for (const trip of activeFromSchoolTrips) {
           try {
@@ -195,23 +195,23 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
       }
 
       toast({
-        title: "Early Departure Marked",
+        title: 'Early Departure Marked',
         description: `${selectedStudent.name} has been marked absent for the return trip due to early departure.`,
         className: 'bg-green-50 text-green-900 border-green-200',
       });
 
       // Reset form and close dialog
       setSelectedStudent(null);
-      setReason("");
-      setNotes("");
-      setSearchTerm("");
+      setReason('');
+      setNotes('');
+      setSearchTerm('');
       setIsOpen(false);
     } catch (error: any) {
-      console.error("Error marking early departure:", error);
+      console.error('Error marking early departure:', error);
       toast({
-        title: "Submission Failed",
-        description: error.message || "Failed to mark early departure. Please try again.",
-        variant: "destructive",
+        title: 'Submission Failed',
+        description: error.message || 'Failed to mark early departure. Please try again.',
+        variant: 'destructive',
       });
     } finally {
       setIsSubmitting(false);
@@ -220,9 +220,9 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
 
   const resetForm = () => {
     setSelectedStudent(null);
-    setReason("");
-    setNotes("");
-    setSearchTerm("");
+    setReason('');
+    setNotes('');
+    setSearchTerm('');
   };
 
   return (
@@ -372,7 +372,7 @@ export function EarlyDepartureDialog({ children }: EarlyDepartureDialogProps) {
               type="submit"
               disabled={isSubmitting || !selectedStudent || !reason.trim()}
             >
-              {isSubmitting ? "Marking Absent..." : "Mark Early Departure"}
+              {isSubmitting ? 'Marking Absent...' : 'Mark Early Departure'}
             </Button>
           </DialogFooter>
         </form>

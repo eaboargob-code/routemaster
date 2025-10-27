@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 // 🔧 Adjust these two imports to match your project (e.g. "@/hooks/useAuth", "@/lib/useProfile")
-import { useProfile } from "@/lib/useProfileSimple";
+import { useProfile } from '@/lib/useProfileSimple';
 
 // Firebase
 import {
@@ -21,19 +21,19 @@ import {
   limit,
   serverTimestamp,
   Timestamp,
-} from "firebase/firestore";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { app, db } from "@/lib/firebase"; // 🔧 adjust if your firebase export path differs
+} from 'firebase/firestore';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { app, db } from '@/lib/firebase'; // 🔧 adjust if your firebase export path differs
 
 // UI (shadcn-like; adjust if you use other components)
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useToast } from "@/hooks/use-toast"; // 🔧 adjust if your toast hook differs
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useToast } from '@/hooks/use-toast'; // 🔧 adjust if your toast hook differs
 
 // Icons (lucide-react)
 import {
@@ -55,22 +55,22 @@ import {
   UserX,
   Clock,
   AlertTriangle,
-} from "lucide-react";
-import { AbsenceService } from "@/services/admin/AbsenceService";
-import { FirebaseService } from "@/services/shared/FirebaseService";
+} from 'lucide-react';
+import { AbsenceService } from '@/services/admin/AbsenceService';
+import { FirebaseService } from '@/services/shared/FirebaseService';
 
 // Trip logging
-import { logTripEvent, logPassengerEvent, logLocationUpdate } from "@/lib/tripLogger";
-import { validateScanAndApply } from "@/lib/superadmin/functions";
+import { logTripEvent, logPassengerEvent, logLocationUpdate } from '@/lib/tripLogger';
+import { validateScanAndApply } from '@/lib/superadmin/functions';
 
 // Firestore queries
-import { getLinkedParentsByStudent, startOfToday } from "@/lib/firestoreQueries";
+import { getLinkedParentsByStudent, startOfToday } from '@/lib/firestoreQueries';
 
 // Event emissions
-import { TripEvents } from "@/lib/events";
-import { useTodayTrip } from "@/lib/useTodayTrip";
-import { logBell } from "@/lib/notifications";
-import { canSuperviseTrip } from "@/lib/roles";
+import { TripEvents } from '@/lib/events';
+import { useTodayTrip } from '@/lib/useTodayTrip';
+import { logBell } from '@/lib/notifications';
+import { canSuperviseTrip } from '@/lib/roles';
 
 // Google Maps
 import {
@@ -79,17 +79,17 @@ import {
   InfoWindow,
   DirectionsRenderer,
   useJsApiLoader,
-} from "@react-google-maps/api";
+} from '@react-google-maps/api';
 
 /* ---------------------------------- Types --------------------------------- */
 
 type LatLng = { lat: number; lng: number };
 
-type TripStatus = "scheduled" | "active" | "ended";
+type TripStatus = 'scheduled' | 'active' | 'ended';
 
-type TripDirection = "toSchool" | "fromSchool";
+type TripDirection = 'toSchool' | 'fromSchool';
 
-type RouteMode = "morning" | "afternoon";
+type RouteMode = 'morning' | 'afternoon';
 
 type TripDoc = {
   id: string;
@@ -117,7 +117,7 @@ type PassengerDoc = {
   pickupLat?: number;
   pickupLng?: number;
 
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
   address?: string;
 };
 
@@ -128,11 +128,11 @@ async function buildOptimizedGMapsUrl(
   origin: { lat: number; lng: number },
   students: StopPoint[],
   destination: { lat: number; lng: number },
-  routeMode: "morning" | "afternoon",
-  direction?: "toSchool" | "fromSchool",
+  routeMode: 'morning' | 'afternoon',
+  direction?: 'toSchool' | 'fromSchool',
   schoolId?: string,
   tripId?: string,
-  userId?: string
+  userId?: string,
 ): Promise<{ url: string; orderedIds: string[]; canSupervise?: boolean; mode?: string }> {
   // If no students, return simple route
   if (students.length === 0) {
@@ -155,7 +155,7 @@ async function buildOptimizedGMapsUrl(
       !isNaN(s.lat) && 
       !isNaN(s.lng) &&
       s.lat >= -90 && s.lat <= 90 &&
-      s.lng >= -180 && s.lng <= 180
+      s.lng >= -180 && s.lng <= 180,
     );
 
     // Use the enhanced navigation API endpoint
@@ -163,8 +163,8 @@ async function buildOptimizedGMapsUrl(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        type: routeMode === "morning" ? "AM" : "PM",
-        direction: direction || (routeMode === "morning" ? "toSchool" : "fromSchool"),
+        type: routeMode === 'morning' ? 'AM' : 'PM',
+        direction: direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool'),
         school: destination,
         driver: origin,
         schoolId,
@@ -175,9 +175,9 @@ async function buildOptimizedGMapsUrl(
           lat: s.lat,
           lng: s.lng,
           name: s.name,
-          status: "pending" // Default status for optimization
-        }))
-      })
+          status: 'pending', // Default status for optimization
+        })),
+      }),
     });
 
     if (!response.ok) {
@@ -189,13 +189,13 @@ async function buildOptimizedGMapsUrl(
       url: data.url,
       orderedIds: data.orderedStops || validStudents.map(s => s.id),
       canSupervise: data.canSupervise,
-      mode: data.mode
+      mode: data.mode,
     };
   } catch (error) {
     console.warn('Traffic-aware optimization failed, falling back to simple route:', error);
     
     // Fallback to simple route if API fails
-    const waypoints = validStudents.map(s => `${s.lat},${s.lng}`).join("|");
+    const waypoints = validStudents.map(s => `${s.lat},${s.lng}`).join('|');
     const url = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${destination.lat},${destination.lng}&waypoints=${encodeURIComponent(waypoints)}&travelmode=driving`;
     return { url, orderedIds: validStudents.map(s => s.id), canSupervise: true };
   }
@@ -210,39 +210,39 @@ type SchoolSettings = {
 
 const asLatLng = (s: PassengerDoc): LatLng | null => {
   // Prioritize pickupLat/pickupLng first
-  if (typeof s.pickupLat === "number" && typeof s.pickupLng === "number") {
+  if (typeof s.pickupLat === 'number' && typeof s.pickupLng === 'number') {
     return { lat: s.pickupLat, lng: s.pickupLng };
   }
   // Fallback to existing stop coordinates
-  if (s.stop && typeof s.stop.lat === "number" && typeof s.stop.lng === "number") {
+  if (s.stop && typeof s.stop.lat === 'number' && typeof s.stop.lng === 'number') {
     return { lat: s.stop.lat, lng: s.stop.lng };
   }
   return null;
 };
 
 const getPosForDirection = (s: any, dir: TripDirection): LatLng | null => {
-  if (dir === "toSchool") {
-    if (s?.pickupLocation && typeof s.pickupLocation.latitude === "number" && typeof s.pickupLocation.longitude === "number") {
+  if (dir === 'toSchool') {
+    if (s?.pickupLocation && typeof s.pickupLocation.latitude === 'number' && typeof s.pickupLocation.longitude === 'number') {
       return { lat: s.pickupLocation.latitude, lng: s.pickupLocation.longitude };
     }
-    if (typeof s?.pickupLat === "number" && typeof s?.pickupLng === "number") {
+    if (typeof s?.pickupLat === 'number' && typeof s?.pickupLng === 'number') {
       return { lat: s.pickupLat, lng: s.pickupLng };
     }
-    if (s?.stop && typeof s.stop.lat === "number" && typeof s.stop.lng === "number") {
+    if (s?.stop && typeof s.stop.lat === 'number' && typeof s.stop.lng === 'number') {
       return { lat: s.stop.lat, lng: s.stop.lng };
     }
     return null;
   } else {
-    if (s?.dropLocation && typeof s.dropLocation.latitude === "number" && typeof s.dropLocation.longitude === "number") {
+    if (s?.dropLocation && typeof s.dropLocation.latitude === 'number' && typeof s.dropLocation.longitude === 'number') {
       return { lat: s.dropLocation.latitude, lng: s.dropLocation.longitude };
     }
-    if (typeof s?.homeLat === "number" && typeof s?.homeLng === "number") {
+    if (typeof s?.homeLat === 'number' && typeof s?.homeLng === 'number') {
       return { lat: s.homeLat, lng: s.homeLng };
     }
-    if (s?.stop && typeof s.stop.lat === "number" && typeof s.stop.lng === "number") {
+    if (s?.stop && typeof s.stop.lat === 'number' && typeof s.stop.lng === 'number') {
       return { lat: s.stop.lat, lng: s.stop.lng };
     }
-    if (typeof s?.pickupLat === "number" && typeof s?.pickupLng === "number") {
+    if (typeof s?.pickupLat === 'number' && typeof s?.pickupLng === 'number') {
       return { lat: s.pickupLat, lng: s.pickupLng };
     }
     return null;
@@ -251,15 +251,15 @@ const getPosForDirection = (s: any, dir: TripDirection): LatLng | null => {
 
 function toSafeName(student: any, fallback?: string) {
   const firstLast =
-    [student?.firstName, student?.lastName].filter(Boolean).join(" ").trim();
-  return (student?.name ?? student?.displayName ?? firstLast) || fallback || "Student";
+    [student?.firstName, student?.lastName].filter(Boolean).join(' ').trim();
+  return (student?.name ?? student?.displayName ?? firstLast) || fallback || 'Student';
 }
 
 const toDriverLatLng = (geo?: { latitude: number; longitude: number } | null): LatLng | undefined =>
   geo ? { lat: geo.latitude, lng: geo.longitude } : undefined;
 
 const fmtTime = (ts?: Timestamp) =>
-  ts ? new Date(ts.toDate()).toLocaleTimeString() : "—";
+  ts ? new Date(ts.toDate()).toLocaleTimeString() : '—';
 
 // Haversine distance calculation in kilometers
 const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -287,12 +287,12 @@ export default function DriverRoutePage() {
   
   // Debug: Track trip state changes
   useEffect(() => {
-    console.log("[RoutePage] Trip state changed:", trip ? {
+    console.log('[RoutePage] Trip state changed:', trip ? {
       id: trip.id,
       status: trip.status,
       endedAt: trip.endedAt,
-      startedAt: trip.startedAt
-    } : "null");
+      startedAt: trip.startedAt,
+    } : 'null');
   }, [trip]);
   const [passengers, setPassengers] = useState<PassengerDoc[]>([]);
   // Offline queue for passenger status updates
@@ -362,7 +362,7 @@ export default function DriverRoutePage() {
   const flushStatusQueue = async () => {
     if (statusFlushingRef.current) return;
     if (!navigator.onLine || !profile?.schoolId) return;
-    let q = readStatusQueue();
+    const q = readStatusQueue();
     if (!q.length) return;
     statusFlushingRef.current = true;
     try {
@@ -439,7 +439,7 @@ export default function DriverRoutePage() {
   const [isPassengersOpen, setIsPassengersOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "boarded" | "dropped" | "absent">("all");
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'boarded' | 'dropped' | 'absent'>('all');
 
   // QR Scanner refs
   const lastScanRef = useRef<{ id: string; at: number } | null>(null);
@@ -451,14 +451,14 @@ export default function DriverRoutePage() {
   const [showRoute, setShowRoute] = useState(false);
   const [directions, setDirections] = useState<google.maps.DirectionsResult | null>(null);
   const [routing, setRouting] = useState(false);
-  const [routeMode, setRouteMode] = useState<RouteMode>("morning");
+  const [routeMode, setRouteMode] = useState<RouteMode>('morning');
   const isRoutingRef = useRef(false);
   const autoDrawRanRef = useRef(false);
   
   // Navigation state for resume functionality
   const [orderedStops, setOrderedStops] = useState<string[]>([]);
   const [isNavigating, setIsNavigating] = useState(false);
-  const [lastNavUrl, setLastNavUrl] = useState<string>("");
+  const [lastNavUrl, setLastNavUrl] = useState<string>('');
   const [navigationMode, setNavigationMode] = useState<string | null>(null);
   const [canSuperviseNav, setCanSuperviseNav] = useState<boolean>(true);
 
@@ -470,8 +470,8 @@ export default function DriverRoutePage() {
   const proximityIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Preferences state (Goal 3)
-  const [mapTheme, setMapTheme] = useState<"light" | "dark" | "auto">(() => 
-    (localStorage.getItem("driver.mapTheme") as any) || "auto" 
+  const [mapTheme, setMapTheme] = useState<'light' | 'dark' | 'auto'>(() => 
+    (localStorage.getItem('driver.mapTheme') as any) || 'auto', 
   );
   const [haptics, setHaptics] = useState(true);
   const [sound, setSound] = useState(true);
@@ -486,36 +486,36 @@ export default function DriverRoutePage() {
   const [mapRef, setMapRef] = useState<google.maps.Map | null>(null);
 
   // Google Maps
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
   const { isLoaded } = useJsApiLoader({
-    id: "driver-route-map",
+    id: 'driver-route-map',
     googleMapsApiKey: apiKey,
   });
 
   const filteredPassengers = useMemo(() => {
-    if (statusFilter === "all") return passengers;
+    if (statusFilter === 'all') return passengers;
     return passengers.filter(p => p.status === statusFilter);
   }, [passengers, statusFilter]);
 
   // Map theme persistence
   useEffect(() => { 
-    localStorage.setItem("driver.mapTheme", mapTheme); 
+    localStorage.setItem('driver.mapTheme', mapTheme); 
   }, [mapTheme]);
 
   // Map style arrays
   const LIGHT_STYLE: google.maps.MapTypeStyle[] = [ 
-    { featureType:"poi", elementType:"labels", stylers:[{visibility:"off"}] } 
+    { featureType:'poi', elementType:'labels', stylers:[{visibility:'off'}] }, 
   ]; 
   const DARK_STYLE: google.maps.MapTypeStyle[] = [ 
-    { elementType:"geometry", stylers:[{color:"#242f3e"}]}, 
-    { elementType:"labels.text.stroke", stylers:[{color:"#242f3e"}]}, 
-    { elementType:"labels.text.fill", stylers:[{color:"#746855"}]}, 
-    { featureType:"poi", elementType:"labels", stylers:[{visibility:"off"}]} 
+    { elementType:'geometry', stylers:[{color:'#242f3e'}]}, 
+    { elementType:'labels.text.stroke', stylers:[{color:'#242f3e'}]}, 
+    { elementType:'labels.text.fill', stylers:[{color:'#746855'}]}, 
+    { featureType:'poi', elementType:'labels', stylers:[{visibility:'off'}]}, 
   ];
 
   // Resolve effective theme
-  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches; 
-  const effectiveTheme = mapTheme === "auto" ? (prefersDark ? "dark" : "light") : mapTheme;
+  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches; 
+  const effectiveTheme = mapTheme === 'auto' ? (prefersDark ? 'dark' : 'light') : mapTheme;
 
   /* -------------------------- Derived counters/state ------------------------ */
 
@@ -529,19 +529,19 @@ export default function DriverRoutePage() {
   }, [passengers]);
 
   const studentsWithCoords = useMemo(() => {
-    const rawDir = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
-    const currentDirection = rawDir === "to_school" ? "toSchool" : rawDir === "from_school" ? "fromSchool" : rawDir;
+    const rawDir = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
+    const currentDirection = rawDir === 'to_school' ? 'toSchool' : rawDir === 'from_school' ? 'fromSchool' : rawDir;
 
     const withCoords = passengers.filter(p => getPosForDirection(p, currentDirection as TripDirection) !== null).length;
 
     const nonAbsentWithCoords = passengers.filter(p => {
       const pos = getPosForDirection(p, currentDirection as TripDirection);
-      return !!pos && p.status !== "absent";
+      return !!pos && p.status !== 'absent';
     });
 
-    const eligibleWithCoords = (currentDirection === "toSchool")
-      ? nonAbsentWithCoords.filter(p => p.status !== "boarded").length
-      : nonAbsentWithCoords.filter(p => p.status !== "dropped").length;
+    const eligibleWithCoords = (currentDirection === 'toSchool')
+      ? nonAbsentWithCoords.filter(p => p.status !== 'boarded').length
+      : nonAbsentWithCoords.filter(p => p.status !== 'dropped').length;
 
     const total = passengers.length;
     return { withCoords, total, eligibleWithCoords };
@@ -550,14 +550,14 @@ export default function DriverRoutePage() {
   const driverLatLng = toDriverLatLng(driverGeo);
 
   const schoolCenter: LatLng | null =
-    school?.schoolGeo && typeof school.schoolGeo.lat === "number" && typeof school.schoolGeo.lng === "number"
+    school?.schoolGeo && typeof school.schoolGeo.lat === 'number' && typeof school.schoolGeo.lng === 'number'
       ? school.schoolGeo
       : null;
 
   const mapCenter: LatLng =
     driverLatLng || schoolCenter || { lat: 32.8872, lng: 13.1913 }; // Tripoli fallback
 
-  const tripStarted = trip?.status === "active";
+  const tripStarted = trip?.status === 'active';
 
   // Derived canSupervise logic (centralized)
   const canSupervise = canSuperviseTrip(profile, trip || undefined, user?.uid);
@@ -565,8 +565,8 @@ export default function DriverRoutePage() {
   // useEffect for canSupervise toggle with toast notifications and auto-open drawer
   useEffect(() => {
     toast({
-      title: canSupervise ? "Supervisor mode ON" : "Supervisor mode OFF",
-      description: canSupervise ? "You can board/drop now." : "Board/Drop hidden."
+      title: canSupervise ? 'Supervisor mode ON' : 'Supervisor mode OFF',
+      description: canSupervise ? 'You can board/drop now.' : 'Board/Drop hidden.',
     });
 
     // Auto-open Passengers drawer when canSupervise && tripStarted (only once)
@@ -584,7 +584,7 @@ export default function DriverRoutePage() {
   // Apply map styles when effectiveTheme changes
   useEffect(() => { 
     if (!mapRef) return; 
-    mapRef.setOptions({ styles: effectiveTheme === "dark" ? DARK_STYLE : LIGHT_STYLE }); 
+    mapRef.setOptions({ styles: effectiveTheme === 'dark' ? DARK_STYLE : LIGHT_STYLE }); 
   }, [mapRef, effectiveTheme]);
 
   // Load navigation mode from localStorage
@@ -606,11 +606,11 @@ export default function DriverRoutePage() {
     
     // Filter students based on route mode and status (never include "absent")
     const validStudents = passengers.filter(p => {
-      if (p.status === "absent" || !asLatLng(p)) return false;
-      if (routeMode === "morning") {
-        return p.status === "pending" || p.status === "boarded";
+      if (p.status === 'absent' || !asLatLng(p)) return false;
+      if (routeMode === 'morning') {
+        return p.status === 'pending' || p.status === 'boarded';
       } else {
-        return p.status === "pending";
+        return p.status === 'pending';
       }
     });
     
@@ -630,7 +630,7 @@ export default function DriverRoutePage() {
           firstLegEnd.lat(),
           firstLegEnd.lng(),
           studentPos.lat,
-          studentPos.lng
+          studentPos.lng,
         );
         
         if (distance < minDistance) {
@@ -654,7 +654,7 @@ export default function DriverRoutePage() {
         driverLatLng.lat,
         driverLatLng.lng,
         studentPos.lat,
-        studentPos.lng
+        studentPos.lng,
       );
 
       if (distance < minDistance) {
@@ -671,27 +671,27 @@ export default function DriverRoutePage() {
   // Load school settings (school geo) from config/profile
   useEffect(() => {
     if (!profile?.schoolId) return;
-    const ref = doc(db, "schools", profile.schoolId, "config", "profile");
+    const ref = doc(db, 'schools', profile.schoolId, 'config', 'profile');
     getDoc(ref)
       .then((snap) => {
         if (snap.exists()) {
           const data = snap.data();
           setSchool({
-            schoolGeo: (typeof data.latitude === "number" && typeof data.longitude === "number") 
+            schoolGeo: (typeof data.latitude === 'number' && typeof data.longitude === 'number') 
               ? { lat: data.latitude, lng: data.longitude }
               : undefined,
-            name: data.name || "School"
+            name: data.name || 'School',
           });
         } else {
-          setSchool({ schoolGeo: undefined, name: "School" });
+          setSchool({ schoolGeo: undefined, name: 'School' });
         }
       })
       .catch((err) => {
-        console.error("School settings error:", err);
+        console.error('School settings error:', err);
         toast({
-          variant: "destructive",
-          title: "School location error",
-          description: (err?.message || "Missing or insufficient permissions"),
+          variant: 'destructive',
+          title: 'School location error',
+          description: (err?.message || 'Missing or insufficient permissions'),
         });
       });
   }, [profile?.schoolId, toast]);
@@ -702,7 +702,7 @@ export default function DriverRoutePage() {
     setTrip((prev) => {
       const a = todayTrip;
       if (!a && !prev) return prev; // both null, no-op
-      if (a && prev && a.id === prev.id && (a.status ?? "") === (prev.status ?? "")) return prev; // unchanged
+      if (a && prev && a.id === prev.id && (a.status ?? '') === (prev.status ?? '')) return prev; // unchanged
       return a ?? null;
     });
   }, [todayTrip]);
@@ -719,11 +719,11 @@ export default function DriverRoutePage() {
 
     const listenerId = AbsenceService.createAbsenceListener(
       profile.schoolId,
-      { status: "approved", date: new Date() },
+      { status: 'approved', date: new Date() },
       (absences) => {
         const ids = absences.map(a => a.studentId).filter(Boolean);
         setAbsentTodaySet(new Set(ids));
-      }
+      },
     );
     absenceListenerIdRef.current = listenerId;
 
@@ -743,9 +743,9 @@ export default function DriverRoutePage() {
       if (absentTodaySet && absentTodaySet.size > 0) return;
 
       try {
-        const absencesRef = collection(db, "schools", profile.schoolId, "absences");
+        const absencesRef = collection(db, 'schools', profile.schoolId, 'absences');
         // Simple equality filter to avoid composite index issues
-        const q = query(absencesRef, where("status", "==", "approved"));
+        const q = query(absencesRef, where('status', '==', 'approved'));
         const snap = await getDocs(q);
 
         const today = new Date();
@@ -760,7 +760,7 @@ export default function DriverRoutePage() {
             d = rawDate.toDate();
           } else if (rawDate instanceof Date) {
             d = rawDate;
-          } else if (typeof rawDate === "string") {
+          } else if (typeof rawDate === 'string') {
             const parsed = new Date(rawDate);
             d = isNaN(parsed.getTime()) ? new Date(`${rawDate}T00:00:00`) : parsed;
           }
@@ -789,7 +789,7 @@ export default function DriverRoutePage() {
       setTripPassengersSet(new Set());
       return;
     }
-    const tripRef = doc(db, "schools", profile.schoolId, "trips", todayTrip.id);
+    const tripRef = doc(db, 'schools', profile.schoolId, 'trips', todayTrip.id);
     const unsub = onSnapshot(tripRef, (snap) => {
       const td = snap.data() as any;
       const ids: string[] = Array.isArray(td?.passengers) ? td.passengers : [];
@@ -807,7 +807,7 @@ export default function DriverRoutePage() {
         return next;
       });
     }, (err) => {
-      console.debug("[Trip passengers] Listener error (ignored):", err?.message || err);
+      console.debug('[Trip passengers] Listener error (ignored):', err?.message || err);
     });
     return () => unsub();
   }, [profile?.schoolId, todayTrip?.id]);
@@ -818,7 +818,7 @@ export default function DriverRoutePage() {
       return;
     }
 
-    const passQ = collection(db, "schools", profile.schoolId, "trips", todayTrip.id, "passengers");
+    const passQ = collection(db, 'schools', profile.schoolId, 'trips', todayTrip.id, 'passengers');
     const unsubPass = onSnapshot(passQ, async (ps) => {
       const passengerDocs = ps.docs.map((pd) => ({ id: pd.id, ...(pd.data() as any) }));
 
@@ -827,7 +827,7 @@ export default function DriverRoutePage() {
         try {
           // Prefer explicit studentId on passenger docs; fall back to doc id
           const studentLookupId = (passenger as any).studentId || passenger.id;
-          const studentRef = doc(db, "schools", profile.schoolId, "students", studentLookupId);
+          const studentRef = doc(db, 'schools', profile.schoolId, 'students', studentLookupId);
           const studentSnap = await getDoc(studentRef);
 
           if (studentSnap.exists()) {
@@ -846,7 +846,7 @@ export default function DriverRoutePage() {
           } else {
             enrichedPassengers.push({
               ...passenger,
-              name: passenger.name || "Student",
+              name: passenger.name || 'Student',
             });
           }
         } catch (error) {
@@ -869,12 +869,12 @@ export default function DriverRoutePage() {
       for (const studentId of Array.from(tripPassengersSet)) {
         if (absentTodaySet.has(studentId) && !presentKeys.has(studentId)) {
           try {
-            const studentRef = doc(db, "schools", profile.schoolId, "students", studentId);
+            const studentRef = doc(db, 'schools', profile.schoolId, 'students', studentId);
             const studentSnap = await getDoc(studentRef);
             const s = studentSnap.exists() ? studentSnap.data() : null;
             enrichedPassengers.push({
               id: studentId,
-              name: toSafeName(s, "Student"),
+              name: toSafeName(s, 'Student'),
               pickupLat: s?.pickupLat,
               pickupLng: s?.pickupLng,
               stop: s?.stop,
@@ -882,11 +882,11 @@ export default function DriverRoutePage() {
               grade: s?.grade,
               photoUrl: s?.photoUrl,
               parentPhone: s?.parentPhone,
-              status: "absent",
+              status: 'absent',
             } as PassengerDoc);
           } catch (err) {
             console.error(`[Passengers] Failed to add virtual absent passenger ${studentId}:`, err);
-            enrichedPassengers.push({ id: studentId, name: "Student", status: "absent" } as PassengerDoc);
+            enrichedPassengers.push({ id: studentId, name: 'Student', status: 'absent' } as PassengerDoc);
           }
         }
       }
@@ -895,24 +895,24 @@ export default function DriverRoutePage() {
       const overlayedPassengers = (!absentTodaySet || absentTodaySet.size === 0)
         ? enrichedPassengers
         : enrichedPassengers.map((p) => {
-            const lookupId = (p as any).studentId || p.id;
-            const shouldOverlay = (!p.status || p.status === "pending") && lookupId && absentTodaySet.has(lookupId);
-            return shouldOverlay && p.status !== "absent" ? { ...p, status: "absent" } as PassengerDoc : p;
-          });
+          const lookupId = (p as any).studentId || p.id;
+          const shouldOverlay = (!p.status || p.status === 'pending') && lookupId && absentTodaySet.has(lookupId);
+          return shouldOverlay && p.status !== 'absent' ? { ...p, status: 'absent' } as PassengerDoc : p;
+        });
 
       setPassengers(overlayedPassengers);
     }, (err) => {
       // Ignore transient errors that self-recover
-      import("@/lib/firestoreUtils").then(({ isTransientFirestoreError, describeFirestoreError }) => {
+      import('@/lib/firestoreUtils').then(({ isTransientFirestoreError, describeFirestoreError }) => {
         if (isTransientFirestoreError(err)) {
-          console.debug("[Passengers] Transient Firestore error (ignored):", describeFirestoreError(err));
+          console.debug('[Passengers] Transient Firestore error (ignored):', describeFirestoreError(err));
           return;
         }
-        console.error("[Passengers] Firestore error:", describeFirestoreError(err));
+        console.error('[Passengers] Firestore error:', describeFirestoreError(err));
         toast({
-          variant: "destructive",
-          title: "Live data error",
-          description: "Please refresh or check your connection.",
+          variant: 'destructive',
+          title: 'Live data error',
+          description: 'Please refresh or check your connection.',
         });
       });
     });
@@ -926,10 +926,10 @@ export default function DriverRoutePage() {
       let changed = false;
       const next = prev.map((p) => {
         const lookupId = (p as any).studentId || p.id;
-        const shouldOverlay = (!p.status || p.status === "pending") && lookupId && absentTodaySet.has(lookupId);
-        if (shouldOverlay && p.status !== "absent") {
+        const shouldOverlay = (!p.status || p.status === 'pending') && lookupId && absentTodaySet.has(lookupId);
+        if (shouldOverlay && p.status !== 'absent') {
           changed = true;
-          return { ...p, status: "absent" } as typeof p;
+          return { ...p, status: 'absent' } as typeof p;
         }
         return p;
       });
@@ -952,7 +952,7 @@ export default function DriverRoutePage() {
       }
 
       const toAddIds = Array.from(tripPassengersSet).filter(
-        (id) => absentTodaySet.has(id) && !presentKeys.has(id)
+        (id) => absentTodaySet.has(id) && !presentKeys.has(id),
       );
 
       if (toAddIds.length === 0) return;
@@ -960,12 +960,12 @@ export default function DriverRoutePage() {
       const newVirtuals: PassengerDoc[] = [];
       for (const studentId of toAddIds) {
         try {
-          const studentRef = doc(db, "schools", profile.schoolId, "students", studentId);
+          const studentRef = doc(db, 'schools', profile.schoolId, 'students', studentId);
           const studentSnap = await getDoc(studentRef);
           const s = studentSnap.exists() ? (studentSnap.data() as any) : null;
           newVirtuals.push({
             id: studentId,
-            name: toSafeName(s, "Student"),
+            name: toSafeName(s, 'Student'),
             pickupLat: s?.pickupLat,
             pickupLng: s?.pickupLng,
             stop: s?.stop,
@@ -973,11 +973,11 @@ export default function DriverRoutePage() {
             grade: s?.grade,
             photoUrl: s?.photoUrl,
             parentPhone: s?.parentPhone,
-            status: "absent",
+            status: 'absent',
           } as PassengerDoc);
         } catch (err) {
           console.error(`[Passengers] Failed to add virtual absent passenger ${studentId}:`, err);
-          newVirtuals.push({ id: studentId, name: "Student", status: "absent" } as PassengerDoc);
+          newVirtuals.push({ id: studentId, name: 'Student', status: 'absent' } as PassengerDoc);
         }
       }
 
@@ -1010,16 +1010,16 @@ export default function DriverRoutePage() {
     tomorrow.setDate(tomorrow.getDate() + 1); // Start of next day
     
     const absencesQ = query(
-      collection(db, "schools", profile.schoolId, "absences"),
-      where("status", "==", "approved"),
-      where("date", ">=", Timestamp.fromDate(today)),
-      where("date", "<", Timestamp.fromDate(tomorrow))
+      collection(db, 'schools', profile.schoolId, 'absences'),
+      where('status', '==', 'approved'),
+      where('date', '>=', Timestamp.fromDate(today)),
+      where('date', '<', Timestamp.fromDate(tomorrow)),
     );
 
     const unsubAbsences = onSnapshot(absencesQ, async (snapshot) => {
       // Process new absences
       for (const change of snapshot.docChanges()) {
-        if (change.type === "added") {
+        if (change.type === 'added') {
           const absenceData = change.doc.data();
           const studentId = absenceData.studentId;
           
@@ -1030,68 +1030,68 @@ export default function DriverRoutePage() {
           if (!currentPassenger) continue;
 
           try {
-            if (trip.direction === "toSchool") {
+            if (trip.direction === 'toSchool') {
               // For To School trips: skip the student's home (they're already filtered from navigation)
               // Just show a toast notification
               toast({
-                title: "Student Absent",
+                title: 'Student Absent',
                 description: `${currentPassenger.name || 'Student'} marked absent - home will be skipped`,
-                variant: "default"
+                variant: 'default',
               });
               try {
                 if (profile?.schoolId) {
                   await logBell(profile.schoolId, user?.uid || trip.driverId, {
-                    title: "Absence Approved",
+                    title: 'Absence Approved',
                     body: `${currentPassenger.name || 'Student'} marked absent for today`,
-                    data: { kind: "absenceApproved", studentId }
+                    data: { kind: 'absenceApproved', studentId },
                   });
                 }
               } catch (_) {}
-            } else if (trip.direction === "fromSchool") {
+            } else if (trip.direction === 'fromSchool') {
               // For From School trips: mark pending students as absent
-              if (currentPassenger.status === "pending") {
+              if (currentPassenger.status === 'pending') {
                 // Use the existing markAbsent function
-                const { markAbsent } = await import("@/lib/roster");
+                const { markAbsent } = await import('@/lib/roster');
                 await markAbsent(profile.schoolId, trip.id, studentId, user?.uid || 'driver');
                 
                 toast({
-                  title: "Student Marked Absent",
+                  title: 'Student Marked Absent',
                   description: `${currentPassenger.name || 'Student'} marked absent for pickup`,
-                  variant: "default"
+                  variant: 'default',
                 });
                 try {
                   if (profile?.schoolId) {
                     await logBell(profile.schoolId, user?.uid || trip.driverId, {
-                      title: "Student Marked Absent",
+                      title: 'Student Marked Absent',
                       body: `${currentPassenger.name || 'Student'} absent for pickup`,
-                      data: { kind: "studentAbsent", studentId }
+                      data: { kind: 'studentAbsent', studentId },
                     });
                   }
                 } catch (_) {}
               } else {
                 // Student already boarded/dropped, just notify
                 toast({
-                  title: "Student Absent",
+                  title: 'Student Absent',
                   description: `${currentPassenger.name || 'Student'} marked absent (already ${currentPassenger.status})`,
-                  variant: "default"
+                  variant: 'default',
                 });
                 try {
                   if (profile?.schoolId) {
                     await logBell(profile.schoolId, user?.uid || trip.driverId, {
-                      title: "Student Absent",
+                      title: 'Student Absent',
                       body: `${currentPassenger.name || 'Student'} absent (already ${currentPassenger.status})`,
-                      data: { kind: "studentAbsent", studentId }
+                      data: { kind: 'studentAbsent', studentId },
                     });
                   }
                 } catch (_) {}
               }
             }
           } catch (error) {
-            console.error("Error handling real-time absence:", error);
+            console.error('Error handling real-time absence:', error);
             toast({
-              title: "Absence Update Failed",
-              description: "Could not process absence update",
-              variant: "destructive"
+              title: 'Absence Update Failed',
+              description: 'Could not process absence update',
+              variant: 'destructive',
             });
           }
         }
@@ -1104,11 +1104,11 @@ export default function DriverRoutePage() {
   /* ---------------------------- Geolocation watch --------------------------- */
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
       toast({
-        variant: "destructive",
-        title: "Geolocation unavailable",
-        description: "Your browser does not support geolocation.",
+        variant: 'destructive',
+        title: 'Geolocation unavailable',
+        description: 'Your browser does not support geolocation.',
       });
       return;
     }
@@ -1123,15 +1123,15 @@ export default function DriverRoutePage() {
       (err) => {
         const msg =
           err.code === err.PERMISSION_DENIED
-            ? "Location permission denied."
+            ? 'Location permission denied.'
             : err.code === err.POSITION_UNAVAILABLE
-            ? "Location unavailable."
-            : err.code === err.TIMEOUT
-            ? "Location request timed out."
-            : "Location error.";
-        toast({ variant: "destructive", title: "Geolocation", description: msg });
+              ? 'Location unavailable.'
+              : err.code === err.TIMEOUT
+                ? 'Location request timed out.'
+                : 'Location error.';
+        toast({ variant: 'destructive', title: 'Geolocation', description: msg });
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 },
     );
 
     return () => {
@@ -1144,56 +1144,56 @@ export default function DriverRoutePage() {
 
   // Load preferences from localStorage (Goal 3)
   useEffect(() => {
-    const savedRouteMode = localStorage.getItem("routeMode") as RouteMode;
-    const savedMapTheme = localStorage.getItem("mapTheme") as "light" | "dark";
-    const savedHaptics = localStorage.getItem("haptics");
-    const savedSound = localStorage.getItem("sound");
-    const savedBgLocation = localStorage.getItem("bgLocation");
-    const savedOrderedStops = localStorage.getItem("orderedStops");
+    const savedRouteMode = localStorage.getItem('routeMode') as RouteMode;
+    const savedMapTheme = localStorage.getItem('mapTheme') as 'light' | 'dark';
+    const savedHaptics = localStorage.getItem('haptics');
+    const savedSound = localStorage.getItem('sound');
+    const savedBgLocation = localStorage.getItem('bgLocation');
+    const savedOrderedStops = localStorage.getItem('orderedStops');
 
-    if (savedRouteMode && (savedRouteMode === "morning" || savedRouteMode === "afternoon")) {
+    if (savedRouteMode && (savedRouteMode === 'morning' || savedRouteMode === 'afternoon')) {
       setRouteMode(savedRouteMode);
     }
-    if (savedMapTheme && (savedMapTheme === "light" || savedMapTheme === "dark")) {
+    if (savedMapTheme && (savedMapTheme === 'light' || savedMapTheme === 'dark')) {
       setMapTheme(savedMapTheme);
     }
     if (savedHaptics !== null) {
-      setHaptics(savedHaptics === "true");
+      setHaptics(savedHaptics === 'true');
     }
     if (savedSound !== null) {
-      setSound(savedSound === "true");
+      setSound(savedSound === 'true');
     }
     if (savedBgLocation !== null) {
-      setBgLocation(savedBgLocation === "true");
+      setBgLocation(savedBgLocation === 'true');
     }
     if (savedOrderedStops) {
       try {
         setOrderedStops(JSON.parse(savedOrderedStops));
       } catch (e) {
-        console.error("Failed to parse saved ordered stops:", e);
+        console.error('Failed to parse saved ordered stops:', e);
       }
     }
   }, []);
 
   // Save preferences to localStorage when they change (Goal 3)
   useEffect(() => {
-    localStorage.setItem("routeMode", routeMode);
+    localStorage.setItem('routeMode', routeMode);
   }, [routeMode]);
 
   useEffect(() => {
-    localStorage.setItem("mapTheme", mapTheme);
+    localStorage.setItem('mapTheme', mapTheme);
   }, [mapTheme]);
 
   useEffect(() => {
-    localStorage.setItem("haptics", haptics.toString());
+    localStorage.setItem('haptics', haptics.toString());
   }, [haptics]);
 
   useEffect(() => {
-    localStorage.setItem("sound", sound.toString());
+    localStorage.setItem('sound', sound.toString());
   }, [sound]);
 
   useEffect(() => {
-    localStorage.setItem("bgLocation", bgLocation.toString());
+    localStorage.setItem('bgLocation', bgLocation.toString());
   }, [bgLocation]);
 
   // Smart location tracking with visibility-based cadence (Goal 4)
@@ -1211,7 +1211,7 @@ export default function DriverRoutePage() {
       if (timeSinceLastWrite < requiredInterval) return;
 
       try {
-        await updateDoc(doc(db, "schools", profile.schoolId, "trips", trip.id), {
+        await updateDoc(doc(db, 'schools', profile.schoolId, 'trips', trip.id), {
           currentLocation: {
             lat: driverLatLng.lat,
             lng: driverLatLng.lng,
@@ -1224,7 +1224,7 @@ export default function DriverRoutePage() {
 
         // Every 3rd write, also add to locationHistory and log location update
         if (locationWriteCountRef.current % 3 === 0) {
-          const historyRef = collection(db, "schools", profile.schoolId, "trips", trip.id, "locationHistory");
+          const historyRef = collection(db, 'schools', profile.schoolId, 'trips', trip.id, 'locationHistory');
           await setDoc(doc(historyRef, `location_${now}`), {
             lat: driverLatLng.lat,
             lng: driverLatLng.lng,
@@ -1235,15 +1235,15 @@ export default function DriverRoutePage() {
           await logLocationUpdate(profile.schoolId, trip.id, {
             lat: driverLatLng.lat,
             lng: driverLatLng.lng,
-            source: "watch"
+            source: 'watch',
           });
         }
       } catch (e: any) {
-        console.error("Update driver location failed:", e?.message || e);
+        console.error('Update driver location failed:', e?.message || e);
         toast({
-          variant: "destructive",
-          title: "Location update failed",
-          description: e?.message || "Failed to update location",
+          variant: 'destructive',
+          title: 'Location update failed',
+          description: e?.message || 'Failed to update location',
         });
       }
     };
@@ -1264,7 +1264,7 @@ export default function DriverRoutePage() {
     const checkProximity = async () => {
       // Only check for pending students (not yet boarded/dropped)
       const pendingStudents = passengers.filter(p => {
-        if (p.status !== "pending") return false;
+        if (p.status !== 'pending') return false;
         const pos = asLatLng(p);
         return pos !== null;
       });
@@ -1277,7 +1277,7 @@ export default function DriverRoutePage() {
           driverLatLng.lat,
           driverLatLng.lng,
           studentPos.lat,
-          studentPos.lng
+          studentPos.lng,
         ) * 1000; // Convert km to meters
 
         try {
@@ -1311,7 +1311,7 @@ export default function DriverRoutePage() {
 
   // Auto-restore route on mount (Goal 1)
   useEffect(() => {
-    const restore = localStorage.getItem("routeDrawn") === "true";
+    const restore = localStorage.getItem('routeDrawn') === 'true';
     if (restore && !directions && !routing && !autoDrawRanRef.current && isLoaded) {
       autoDrawRanRef.current = true;
       handleShowRoute();
@@ -1338,23 +1338,23 @@ export default function DriverRoutePage() {
   const handleStartTrip = useCallback(async () => {
     if (!trip || !profile?.schoolId) {
       toast({
-        variant: "destructive",
-        title: "Cannot Start Trip",
-        description: "No trip loaded or school information missing.",
+        variant: 'destructive',
+        title: 'Cannot Start Trip',
+        description: 'No trip loaded or school information missing.',
       });
       return;
     }
     if (!driverLatLng) {
       toast({
-        variant: "destructive",
-        title: "Cannot Start Trip",
-        description: "Driver location unavailable. Please enable location services.",
+        variant: 'destructive',
+        title: 'Cannot Start Trip',
+        description: 'Driver location unavailable. Please enable location services.',
       });
       return;
     }
     try {
-      await updateDoc(doc(db, "schools", profile.schoolId, "trips", trip.id), {
-        status: "active",
+      await updateDoc(doc(db, 'schools', profile.schoolId, 'trips', trip.id), {
+        status: 'active',
         startedAt: serverTimestamp(),
         currentLocation: { lat: driverLatLng.lat, lng: driverLatLng.lng, timestamp: serverTimestamp() },
       });
@@ -1363,27 +1363,27 @@ export default function DriverRoutePage() {
       try {
         await TripEvents.tripStarted(db, profile.schoolId, trip.id);
       } catch (eventError) {
-        console.error("Failed to emit trip started event:", eventError);
+        console.error('Failed to emit trip started event:', eventError);
         // Don't fail the trip start if event emission fails
       }
       
-      toast({ title: "Trip Started", description: "Route is now active. Safe driving!" });
+      toast({ title: 'Trip Started', description: 'Route is now active. Safe driving!' });
     } catch (e: any) {
-      console.error("Start trip error:", e);
+      console.error('Start trip error:', e);
       
-      let errorMessage = "Failed to start trip.";
-      if (e?.code === "permission-denied") {
+      let errorMessage = 'Failed to start trip.';
+      if (e?.code === 'permission-denied') {
         errorMessage = "You don't have permission to start this trip.";
-      } else if (e?.code === "unavailable") {
-        errorMessage = "Network error. Please check your connection and try again.";
-      } else if (e?.code === "not-found") {
-        errorMessage = "Trip not found. Please refresh and try again.";
+      } else if (e?.code === 'unavailable') {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (e?.code === 'not-found') {
+        errorMessage = 'Trip not found. Please refresh and try again.';
       }
       
       toast({ 
-        variant: "destructive", 
-        title: "Start Trip Failed", 
-        description: errorMessage 
+        variant: 'destructive', 
+        title: 'Start Trip Failed', 
+        description: errorMessage, 
       });
     }
   }, [trip, profile?.schoolId, driverLatLng, toast]);
@@ -1391,16 +1391,16 @@ export default function DriverRoutePage() {
   const handleEndTrip = useCallback(async () => {
     if (!trip || !profile?.schoolId) {
       toast({
-        variant: "destructive",
-        title: "Cannot End Trip",
-        description: "No active trip found.",
+        variant: 'destructive',
+        title: 'Cannot End Trip',
+        description: 'No active trip found.',
       });
       return;
     }
     
     try {
-      await updateDoc(doc(db, "schools", profile.schoolId, "trips", trip.id), {
-        status: "ended",
+      await updateDoc(doc(db, 'schools', profile.schoolId, 'trips', trip.id), {
+        status: 'ended',
         endedAt: serverTimestamp(),
       });
       
@@ -1408,92 +1408,92 @@ export default function DriverRoutePage() {
       try {
         await TripEvents.tripEnded(db, profile.schoolId, trip.id);
       } catch (eventError) {
-        console.error("Failed to emit trip ended event:", eventError);
+        console.error('Failed to emit trip ended event:', eventError);
         // Don't fail the trip end if event emission fails
       }
       
-      toast({ title: "Trip Ended", description: "Trip has been successfully ended." });
+      toast({ title: 'Trip Ended', description: 'Trip has been successfully ended.' });
       
       // Navigate back to main driver page
-      router.push("/driver");
+      router.push('/driver');
     } catch (e: any) {
-      console.error("End trip error:", e);
+      console.error('End trip error:', e);
       
-      let errorMessage = "Failed to end trip.";
-      if (e?.code === "permission-denied") {
+      let errorMessage = 'Failed to end trip.';
+      if (e?.code === 'permission-denied') {
         errorMessage = "You don't have permission to end this trip.";
-      } else if (e?.code === "unavailable") {
-        errorMessage = "Network error. Please check your connection and try again.";
-      } else if (e?.code === "not-found") {
-        errorMessage = "Trip not found. Please refresh and try again.";
+      } else if (e?.code === 'unavailable') {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (e?.code === 'not-found') {
+        errorMessage = 'Trip not found. Please refresh and try again.';
       }
       
       toast({ 
-        variant: "destructive", 
-        title: "End Trip Failed", 
-        description: errorMessage 
+        variant: 'destructive', 
+        title: 'End Trip Failed', 
+        description: errorMessage, 
       });
     }
   }, [trip, profile?.schoolId, toast, router]);
 
   const handleStatusUpdate = useCallback(
-    async (studentId: string, action: "board" | "drop") => {
+    async (studentId: string, action: 'board' | 'drop') => {
       if (!trip || !profile?.schoolId) {
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: "No active trip or school information available.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: 'No active trip or school information available.',
         });
         return;
       }
 
       if (!canSupervise) {
         toast({
-          variant: "destructive",
-          title: "Permission Denied",
+          variant: 'destructive',
+          title: 'Permission Denied',
           description: "You don't have permission to update student status.",
         });
         return;
       }
 
       const student = passengers.find(p => p.id === studentId);
-      const studentName = student?.name || "Student";
+      const studentName = student?.name || 'Student';
 
       if (!student) {
         toast({
-          variant: "destructive",
-          title: "Student Not Found",
-          description: "Could not find student information.",
+          variant: 'destructive',
+          title: 'Student Not Found',
+          description: 'Could not find student information.',
         });
         return;
       }
 
       // Direction-specific status transitions
-      let newStatus: PassengerDoc["status"];
+      let newStatus: PassengerDoc['status'];
       let actionDescription: string;
 
-      if (trip.direction === "toSchool") {
+      if (trip.direction === 'toSchool') {
         // To School: Board at home, Drop at school
-        if (action === "board") {
-          if (student.status === "pending") {
-            newStatus = "boarded";
-            actionDescription = "boarded at pickup location";
+        if (action === 'board') {
+          if (student.status === 'pending') {
+            newStatus = 'boarded';
+            actionDescription = 'boarded at pickup location';
           } else {
             toast({
-              variant: "destructive",
-              title: "Invalid Action",
+              variant: 'destructive',
+              title: 'Invalid Action',
               description: `${studentName} is already ${student.status}. Cannot board again.`,
             });
             return;
           }
         } else { // action === "drop"
-          if (student.status === "boarded") {
-            newStatus = "dropped";
-            actionDescription = "dropped at school";
+          if (student.status === 'boarded') {
+            newStatus = 'dropped';
+            actionDescription = 'dropped at school';
           } else {
             toast({
-              variant: "destructive",
-              title: "Invalid Action",
+              variant: 'destructive',
+              title: 'Invalid Action',
               description: `${studentName} must be boarded before being dropped off.`,
             });
             return;
@@ -1501,26 +1501,26 @@ export default function DriverRoutePage() {
         }
       } else { // trip.direction === "fromSchool"
         // From School: Board at school, Drop at home
-        if (action === "board") {
-          if (student.status === "pending") {
-            newStatus = "boarded";
-            actionDescription = "boarded at school";
+        if (action === 'board') {
+          if (student.status === 'pending') {
+            newStatus = 'boarded';
+            actionDescription = 'boarded at school';
           } else {
             toast({
-              variant: "destructive",
-              title: "Invalid Action",
+              variant: 'destructive',
+              title: 'Invalid Action',
               description: `${studentName} is already ${student.status}. Cannot board again.`,
             });
             return;
           }
         } else { // action === "drop"
-          if (student.status === "boarded") {
-            newStatus = "dropped";
-            actionDescription = "dropped at home";
+          if (student.status === 'boarded') {
+            newStatus = 'dropped';
+            actionDescription = 'dropped at home';
           } else {
             toast({
-              variant: "destructive",
-              title: "Invalid Action",
+              variant: 'destructive',
+              title: 'Invalid Action',
               description: `${studentName} must be boarded before being dropped off.`,
             });
             return;
@@ -1529,25 +1529,25 @@ export default function DriverRoutePage() {
       }
 
       try {
-        await updateDoc(doc(db, "schools", profile.schoolId, "trips", trip.id, "passengers", studentId), {
+        await updateDoc(doc(db, 'schools', profile.schoolId, 'trips', trip.id, 'passengers', studentId), {
           status: newStatus,
         });
 
         // Log passenger event
-        const logStatus = newStatus === "boarded" ? "boarded" : newStatus === "dropped" ? "dropped" : "absent";
+        const logStatus = newStatus === 'boarded' ? 'boarded' : newStatus === 'dropped' ? 'dropped' : 'absent';
         await logPassengerEvent(
           profile.schoolId,
           trip.id,
           studentId,
           logStatus,
-          driverLatLng ? { location: driverLatLng } : undefined
+          driverLatLng ? { location: driverLatLng } : undefined,
         );
 
         // Emit board/drop events
         try {
-          if (newStatus === "boarded") {
+          if (newStatus === 'boarded') {
             await TripEvents.boarded(db, profile.schoolId, trip.id, studentId);
-          } else if (newStatus === "dropped") {
+          } else if (newStatus === 'dropped') {
             await TripEvents.dropped(db, profile.schoolId, trip.id, studentId);
           }
         } catch (eventError) {
@@ -1556,11 +1556,11 @@ export default function DriverRoutePage() {
         }
         
         toast({
-          title: "Status Updated",
+          title: 'Status Updated',
           description: `${studentName} ${actionDescription}`,
         });
       } catch (e: any) {
-        console.error("Status update error:", e);
+        console.error('Status update error:', e);
         const code = e?.code || '';
         const isTransient = code === 'internal' || code === 'unavailable' || code === 'deadline-exceeded' || !navigator.onLine;
         if (isTransient) {
@@ -1576,27 +1576,27 @@ export default function DriverRoutePage() {
           });
           scheduleStatusFlush();
           toast({
-            title: "Queued",
+            title: 'Queued',
             description: `${studentName} ${actionDescription} (will sync when online)`,
           });
         } else {
-          let errorMessage = "Failed to update student status.";
-          if (e?.code === "permission-denied") {
+          let errorMessage = 'Failed to update student status.';
+          if (e?.code === 'permission-denied') {
             errorMessage = "You don't have permission to update this student.";
-          } else if (e?.code === "not-found") {
-            errorMessage = "Student record not found.";
-          } else if (e?.code === "invalid-argument") {
-            errorMessage = "Invalid request. Please check your action.";
+          } else if (e?.code === 'not-found') {
+            errorMessage = 'Student record not found.';
+          } else if (e?.code === 'invalid-argument') {
+            errorMessage = 'Invalid request. Please check your action.';
           }
           toast({
-            variant: "destructive",
-            title: "Update Failed",
+            variant: 'destructive',
+            title: 'Update Failed',
             description: errorMessage,
           });
         }
       }
     },
-    [trip, profile?.schoolId, canSupervise, passengers, driverLatLng, toast]
+    [trip, profile?.schoolId, canSupervise, passengers, driverLatLng, toast],
   );
 
   const handleCallParent = useCallback(async (phone?: string, studentId?: string) => {
@@ -1614,9 +1614,9 @@ export default function DriverRoutePage() {
         // Check if there are no linked parents with phone numbers
         if (linkedParents.length === 0) {
           toast({
-            variant: "destructive",
-            title: "No Phone Number",
-            description: "No linked parent phone for this student.",
+            variant: 'destructive',
+            title: 'No Phone Number',
+            description: 'No linked parent phone for this student.',
           });
           return;
         }
@@ -1628,16 +1628,16 @@ export default function DriverRoutePage() {
           
           // Show which parent is being called
           toast({
-            title: "Calling Parent",
+            title: 'Calling Parent',
             description: `Calling ${linkedParents[0].name} at ${parentPhone}`,
           });
         }
       } catch (error) {
         console.error('Error getting parent contacts:', error);
         toast({
-          variant: "destructive",
-          title: "Call Failed",
-          description: "Unable to retrieve parent contact information.",
+          variant: 'destructive',
+          title: 'Call Failed',
+          description: 'Unable to retrieve parent contact information.',
         });
       }
     }
@@ -1645,7 +1645,7 @@ export default function DriverRoutePage() {
 
   const handleNavigateTo = useCallback((target: LatLng) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${target.lat},${target.lng}&travelmode=driving`;
-    window.open(url, "_blank");
+    window.open(url, '_blank');
   }, []);
 
 
@@ -1655,24 +1655,24 @@ export default function DriverRoutePage() {
     if (!isLoaded || !schoolCenter || routing) return;
 
     // Exclude absent students and apply direction-aware eligibility
-    const currentDirection = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
+    const currentDirection = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
     const eligibleStudents = passengers.filter(p => {
       const pos = asLatLng(p);
       if (!pos) return false;
-      if (p.status === "absent") return false;
-      if (currentDirection === "toSchool") {
+      if (p.status === 'absent') return false;
+      if (currentDirection === 'toSchool') {
         // Morning pickups: include pending or already boarded
-        return p.status === "pending" || p.status === "boarded";
+        return p.status === 'pending' || p.status === 'boarded';
       }
       // Afternoon drop-offs: include boarded (on bus now)
-      return p.status === "boarded";
+      return p.status === 'boarded';
     });
 
     if (eligibleStudents.length === 0) {
       toast({
-        variant: "destructive",
-        title: "No Route Available",
-        description: "No eligible students with valid coordinates found.",
+        variant: 'destructive',
+        title: 'No Route Available',
+        description: 'No eligible students with valid coordinates found.',
       });
       return;
     }
@@ -1683,11 +1683,11 @@ export default function DriverRoutePage() {
       const directionsService = new google.maps.DirectionsService();
       
       // Determine origin and destination based on trip direction
-      const tripDirection = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
+      const tripDirection = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
       let origin: LatLng;
       let destination: LatLng;
       
-      if (tripDirection === "toSchool") {
+      if (tripDirection === 'toSchool') {
         // To School: start from driver location, end at school
         origin = driverLatLng || schoolCenter;
         destination = schoolCenter;
@@ -1719,45 +1719,45 @@ export default function DriverRoutePage() {
         
         if (status === google.maps.DirectionsStatus.OK && result) {
           setDirections(result);
-          localStorage.setItem("routeDrawn", "true");
+          localStorage.setItem('routeDrawn', 'true');
           toast({
-            title: "Route Generated",
+            title: 'Route Generated',
             description: `Optimized route with ${waypoints.length} stops created.`,
           });
         } else {
-          console.error("Directions request failed:", status);
+          console.error('Directions request failed:', status);
           
-          let errorMessage = "Unable to generate route. You can still navigate to individual stops.";
-          let errorTitle = "Route Generation Failed";
+          let errorMessage = 'Unable to generate route. You can still navigate to individual stops.';
+          let errorTitle = 'Route Generation Failed';
           
           switch (status) {
-            case google.maps.DirectionsStatus.NOT_FOUND:
-              errorMessage = "No route could be found between the specified locations.";
-              break;
-            case google.maps.DirectionsStatus.ZERO_RESULTS:
-              errorMessage = "No route could be found for the given waypoints.";
-              break;
-            case google.maps.DirectionsStatus.MAX_WAYPOINTS_EXCEEDED:
-              errorMessage = "Too many waypoints in the request. Maximum 23 stops allowed.";
-              break;
-            case google.maps.DirectionsStatus.INVALID_REQUEST:
-              errorMessage = "Invalid route request. Please check student locations.";
-              break;
-            case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
-              errorMessage = "Google Maps quota exceeded. Please try again later.";
-              errorTitle = "Service Temporarily Unavailable";
-              break;
-            case google.maps.DirectionsStatus.REQUEST_DENIED:
-              errorMessage = "Route request denied. Please check API permissions.";
-              errorTitle = "Permission Denied";
-              break;
-            case google.maps.DirectionsStatus.UNKNOWN_ERROR:
-              errorMessage = "Unknown error occurred. Please try again.";
-              break;
+          case google.maps.DirectionsStatus.NOT_FOUND:
+            errorMessage = 'No route could be found between the specified locations.';
+            break;
+          case google.maps.DirectionsStatus.ZERO_RESULTS:
+            errorMessage = 'No route could be found for the given waypoints.';
+            break;
+          case google.maps.DirectionsStatus.MAX_WAYPOINTS_EXCEEDED:
+            errorMessage = 'Too many waypoints in the request. Maximum 23 stops allowed.';
+            break;
+          case google.maps.DirectionsStatus.INVALID_REQUEST:
+            errorMessage = 'Invalid route request. Please check student locations.';
+            break;
+          case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
+            errorMessage = 'Google Maps quota exceeded. Please try again later.';
+            errorTitle = 'Service Temporarily Unavailable';
+            break;
+          case google.maps.DirectionsStatus.REQUEST_DENIED:
+            errorMessage = 'Route request denied. Please check API permissions.';
+            errorTitle = 'Permission Denied';
+            break;
+          case google.maps.DirectionsStatus.UNKNOWN_ERROR:
+            errorMessage = 'Unknown error occurred. Please try again.';
+            break;
           }
           
           toast({
-            variant: "destructive",
+            variant: 'destructive',
             title: errorTitle,
             description: errorMessage,
           });
@@ -1765,26 +1765,26 @@ export default function DriverRoutePage() {
       });
     } catch (error) {
       setRouting(false);
-      console.error("Route generation error:", error);
+      console.error('Route generation error:', error);
       
-      let errorMessage = "Unable to generate route. You can still navigate to individual stops.";
-      let errorTitle = "Route Generation Error";
+      let errorMessage = 'Unable to generate route. You can still navigate to individual stops.';
+      let errorTitle = 'Route Generation Error';
       
       if (error instanceof Error) {
-        if (error.message.includes("network") || error.message.includes("fetch")) {
-          errorMessage = "Network error. Please check your internet connection and try again.";
-          errorTitle = "Network Error";
-        } else if (error.message.includes("quota") || error.message.includes("limit")) {
-          errorMessage = "Google Maps quota exceeded. Please try again later.";
-          errorTitle = "Service Temporarily Unavailable";
-        } else if (error.message.includes("permission") || error.message.includes("denied")) {
-          errorMessage = "Permission denied. Please check API configuration.";
-          errorTitle = "Permission Error";
+        if (error.message.includes('network') || error.message.includes('fetch')) {
+          errorMessage = 'Network error. Please check your internet connection and try again.';
+          errorTitle = 'Network Error';
+        } else if (error.message.includes('quota') || error.message.includes('limit')) {
+          errorMessage = 'Google Maps quota exceeded. Please try again later.';
+          errorTitle = 'Service Temporarily Unavailable';
+        } else if (error.message.includes('permission') || error.message.includes('denied')) {
+          errorMessage = 'Permission denied. Please check API configuration.';
+          errorTitle = 'Permission Error';
         }
       }
       
       toast({
-        variant: "destructive",
+        variant: 'destructive',
         title: errorTitle,
         description: errorMessage,
       });
@@ -1795,37 +1795,37 @@ export default function DriverRoutePage() {
 
   const handleNavigate = useCallback(async () => {
     if (!trip || !school?.schoolGeo || !profile?.schoolId) {
-      toast({ variant:"destructive", title:"Navigation Error", description:"Missing trip or school info." });
+      toast({ variant:'destructive', title:'Navigation Error', description:'Missing trip or school info.' });
       return;
     }
     if (!driverLatLng) {
-      toast({ variant:"destructive", title:"No GPS", description:"Driver location not available yet." });
+      toast({ variant:'destructive', title:'No GPS', description:'Driver location not available yet.' });
       return;
     }
 
     setIsNavigating(true);
     try {
       const active = passengers
-        .filter(s => s.status !== "absent")
-        .filter(s => routeMode === "afternoon" ? s.status !== "dropped" : s.status !== "boarded")
+        .filter(s => s.status !== 'absent')
+        .filter(s => routeMode === 'afternoon' ? s.status !== 'dropped' : s.status !== 'boarded')
         .map(s => ({ id:s.id, name:s.name, ...asLatLng(s)! }))
         .filter(p => p.lat && p.lng);
 
       if (active.length === 0) {
-        toast({ title:"No Active Stops", description:"All done or no valid coordinates." });
+        toast({ title:'No Active Stops', description:'All done or no valid coordinates.' });
         return;
       }
 
       // Use trip direction to determine origin and destination
-      const tripDirection = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
+      const tripDirection = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
       
       // For "fromSchool": origin should be school, destination should be the last student
       // For "toSchool": origin should be driver location, destination should be the school
-      const origin = tripDirection === "fromSchool" 
+      const origin = tripDirection === 'fromSchool' 
         ? school.schoolGeo! 
         : driverLatLng;
         
-      const destination = tripDirection === "fromSchool" 
+      const destination = tripDirection === 'fromSchool' 
         ? active[active.length - 1] || school.schoolGeo! // fallback to school if no students
         : school.schoolGeo!;
 
@@ -1838,7 +1838,7 @@ export default function DriverRoutePage() {
         tripDirection,
         profile?.schoolId,
         trip?.id,
-        profile?.id
+        profile?.id,
       );
 
       setOrderedStops(orderedIds);
@@ -1855,7 +1855,7 @@ export default function DriverRoutePage() {
       window.location.href = url;
     } catch (e:any) {
       console.error(e);
-      toast({ variant:"destructive", title:"Navigation Failed", description:e?.message || "Directions error" });
+      toast({ variant:'destructive', title:'Navigation Failed', description:e?.message || 'Directions error' });
     } finally {
       setIsNavigating(false);
     }
@@ -1863,11 +1863,11 @@ export default function DriverRoutePage() {
 
   const handleResumeNavigation = useCallback(async () => {
     if (!trip || !school?.schoolGeo || !profile?.schoolId) {
-      toast({ variant:"destructive", title:"Navigation Error", description:"Missing trip or school info." });
+      toast({ variant:'destructive', title:'Navigation Error', description:'Missing trip or school info.' });
       return;
     }
     if (!driverLatLng) {
-      toast({ variant:"destructive", title:"No GPS", description:"Driver location not available yet." });
+      toast({ variant:'destructive', title:'No GPS', description:'Driver location not available yet.' });
       return;
     }
 
@@ -1876,7 +1876,7 @@ export default function DriverRoutePage() {
     const stopIds = savedStops ? JSON.parse(savedStops) : orderedStops;
     
     if (!stopIds || stopIds.length === 0) {
-      toast({ variant:"destructive", title:"No Saved Route", description:"No previous route found to resume." });
+      toast({ variant:'destructive', title:'No Saved Route', description:'No previous route found to resume.' });
       return;
     }
 
@@ -1891,10 +1891,10 @@ export default function DriverRoutePage() {
           if (!pos) return false;
           
           // Only include students that still need service
-          if (routeMode === "morning") {
-            return p.status === "pending";
+          if (routeMode === 'morning') {
+            return p.status === 'pending';
           } else {
-            return p.status === "boarded";
+            return p.status === 'boarded';
           }
         })
         .map((p: PassengerDoc) => {
@@ -1903,20 +1903,20 @@ export default function DriverRoutePage() {
         });
 
       if (remaining.length === 0) {
-        toast({ title:"Route Complete", description:"All students have been serviced." });
+        toast({ title:'Route Complete', description:'All students have been serviced.' });
         return;
       }
 
       // Use trip direction to determine origin and destination
-      const tripDirection = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
+      const tripDirection = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
       
       // For "fromSchool": origin should be school, destination should be the last student
       // For "toSchool": origin should be driver location, destination should be the school
-      const origin = tripDirection === "fromSchool" 
+      const origin = tripDirection === 'fromSchool' 
         ? school.schoolGeo! 
         : driverLatLng;
         
-      const destination = tripDirection === "fromSchool" 
+      const destination = tripDirection === 'fromSchool' 
         ? remaining[remaining.length - 1] || school.schoolGeo! // fallback to school if no students
         : school.schoolGeo!;
 
@@ -1929,7 +1929,7 @@ export default function DriverRoutePage() {
         tripDirection,
         profile?.schoolId,
         trip?.id,
-        profile?.id
+        profile?.id,
       );
 
       setOrderedStops(orderedIds);
@@ -1945,10 +1945,10 @@ export default function DriverRoutePage() {
       
       window.location.href = url;
       
-      toast({ title:"Navigation Resumed", description:`Continuing route with ${remaining.length} remaining stops` });
+      toast({ title:'Navigation Resumed', description:`Continuing route with ${remaining.length} remaining stops` });
     } catch (e:any) {
       console.error(e);
-      toast({ variant:"destructive", title:"Resume Failed", description:e?.message || "Directions error" });
+      toast({ variant:'destructive', title:'Resume Failed', description:e?.message || 'Directions error' });
     } finally {
       setIsNavigating(false);
     }
@@ -1961,7 +1961,7 @@ export default function DriverRoutePage() {
       // Pan to driver location
       mapRef.panTo(driverLatLng);
       mapRef.setZoom(14);
-      toast({ title: "Map Recentered", description: "Map centered on your current location." });
+      toast({ title: 'Map Recentered', description: 'Map centered on your current location.' });
     } else {
       // Fit bounds to school + students
       const bounds = new google.maps.LatLngBounds();
@@ -1974,13 +1974,13 @@ export default function DriverRoutePage() {
       
       if (!bounds.isEmpty()) {
         mapRef.fitBounds(bounds);
-        toast({ title: "Map Recentered", description: "Map fitted to show all locations." });
+        toast({ title: 'Map Recentered', description: 'Map fitted to show all locations.' });
       } else {
         // Fallback to default location
         const center = { lat: 32.8872, lng: 13.1913 };
         mapRef.panTo(center);
         mapRef.setZoom(14);
-        toast({ title: "Map Recentered", description: "Map centered on default location." });
+        toast({ title: 'Map Recentered', description: 'Map centered on default location.' });
       }
     }
   }, [driverLatLng, schoolCenter, passengers, toast, mapRef]);
@@ -1993,17 +1993,17 @@ export default function DriverRoutePage() {
     isRoutingRef.current = true;
 
     try {
-      const rawDir = trip?.direction || (routeMode === "morning" ? "toSchool" : "fromSchool");
-      const tripDirection: TripDirection = rawDir === "to_school"
-        ? "toSchool"
-        : rawDir === "from_school"
-          ? "fromSchool"
+      const rawDir = trip?.direction || (routeMode === 'morning' ? 'toSchool' : 'fromSchool');
+      const tripDirection: TripDirection = rawDir === 'to_school'
+        ? 'toSchool'
+        : rawDir === 'from_school'
+          ? 'fromSchool'
           : (rawDir as TripDirection);
 
       // Build the same active set used by Navigate
       const active: StopPoint[] = passengers
-        .filter(s => s.status !== "absent")
-        .filter(s => tripDirection === "fromSchool" ? s.status !== "dropped" : s.status !== "boarded")
+        .filter(s => s.status !== 'absent')
+        .filter(s => tripDirection === 'fromSchool' ? s.status !== 'dropped' : s.status !== 'boarded')
         .map(s => {
           const pos = getPosForDirection(s, tripDirection);
           return pos ? { id: s.id, name: s.name, lat: pos.lat, lng: pos.lng } : null;
@@ -2011,7 +2011,7 @@ export default function DriverRoutePage() {
         .filter(Boolean) as StopPoint[];
 
       if (active.length === 0) {
-        toast({ variant: "destructive", title: "No Route Available", description: "No students with valid coordinates found." });
+        toast({ variant: 'destructive', title: 'No Route Available', description: 'No students with valid coordinates found.' });
         return;
       }
 
@@ -2030,13 +2030,13 @@ export default function DriverRoutePage() {
         tripDirection,
         profile?.schoolId,
         trip?.id,
-        profile?.id
+        profile?.id,
       );
 
       // Persist ordered stops like Navigate does
       if (orderedIds && orderedIds.length > 0) {
         setOrderedStops(orderedIds);
-        localStorage.setItem("orderedStops", JSON.stringify(orderedIds));
+        localStorage.setItem('orderedStops', JSON.stringify(orderedIds));
       }
       if (url) setLastNavUrl(url);
 
@@ -2051,7 +2051,7 @@ export default function DriverRoutePage() {
       let destination: LatLng;
       let waypoints: google.maps.DirectionsWaypoint[] = [];
 
-      if (tripDirection === "toSchool") {
+      if (tripDirection === 'toSchool') {
         // Origin: driver, Destination: school, Waypoints: ordered pickups
         origin = driverLatLng || originForApi;
         destination = schoolForApi;
@@ -2059,14 +2059,14 @@ export default function DriverRoutePage() {
       } else {
         // From School: use mode to decide if we include school hop
         const last = orderedPoints[orderedPoints.length - 1] || null;
-        if (mode === "far") {
+        if (mode === 'far') {
           // Far mode: driver -> school -> homes (ordered)
           origin = driverLatLng || originForApi;
           destination = last ? { lat: last.lat, lng: last.lng } : schoolForApi;
           const homesSliced = orderedPoints.slice(0, -1).slice(0, 22);
           waypoints = [
             { location: schoolForApi, stopover: true },
-            ...homesSliced.map(p => ({ location: { lat: p.lat, lng: p.lng }, stopover: true }))
+            ...homesSliced.map(p => ({ location: { lat: p.lat, lng: p.lng }, stopover: true })),
           ];
         } else {
           // Near/default mode: school -> homes (ordered)
@@ -2089,14 +2089,14 @@ export default function DriverRoutePage() {
         if (status === google.maps.DirectionsStatus.OK && result) {
           setDirections(result);
           setShowRoute(true);
-          localStorage.setItem("routeDrawn", "true");
-          toast({ title: "Route Displayed", description: "Route calculated and displayed on map." });
+          localStorage.setItem('routeDrawn', 'true');
+          toast({ title: 'Route Displayed', description: 'Route calculated and displayed on map.' });
         } else {
-          toast({ variant: "destructive", title: "Route Error", description: `Failed to calculate route: ${status}` });
+          toast({ variant: 'destructive', title: 'Route Error', description: `Failed to calculate route: ${status}` });
         }
       });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Route Error", description: error?.message || "Failed to calculate route" });
+      toast({ variant: 'destructive', title: 'Route Error', description: error?.message || 'Failed to calculate route' });
     } finally {
       setRouting(false);
       isRoutingRef.current = false;
@@ -2106,9 +2106,9 @@ export default function DriverRoutePage() {
   const handleClearRoute = useCallback(() => {
     setDirections(null);
     setShowRoute(false);
-    localStorage.removeItem("routeDrawn");
+    localStorage.removeItem('routeDrawn');
     autoDrawRanRef.current = true;
-    toast({ title: "Route Cleared", description: "Route removed from map." });
+    toast({ title: 'Route Cleared', description: 'Route removed from map.' });
   }, [toast]);
 
   const handleMapLoad = useCallback((map: google.maps.Map) => {
@@ -2123,11 +2123,11 @@ export default function DriverRoutePage() {
       
       // Highlight next stop with green marker
       const isNextStop = p.id === nextStopId;
-      const icon = p.status === "absent"
-        ? "https://maps.google.com/mapfiles/ms/icons/gray-dot.png"
+      const icon = p.status === 'absent'
+        ? 'https://maps.google.com/mapfiles/ms/icons/gray-dot.png'
         : (isNextStop
-            ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
-            : "https://maps.google.com/mapfiles/ms/icons/red-dot.png");
+          ? 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
+          : 'https://maps.google.com/mapfiles/ms/icons/red-dot.png');
       
       return (
         <Marker
@@ -2146,13 +2146,13 @@ export default function DriverRoutePage() {
     if (!isQrOpen || !tripStarted || !canSupervise) return;
     let stop = false;
     let qrScanner: any = null;
-    const el = document.getElementById("qr-area");
+    const el = document.getElementById('qr-area');
     if (!el) return;
 
     const handleScan = async (code: string) => {
       if (stop) return;
       
-      let studentId = "";
+      let studentId = '';
       try {
         const parsed = JSON.parse(code);
         studentId = parsed?.studentId || code;
@@ -2166,37 +2166,37 @@ export default function DriverRoutePage() {
 
       const match = passengers.find(p => p.id === studentId);
       if (!match) {
-        toast({ variant: "destructive", title: "Unknown code", description: studentId });
+        toast({ variant: 'destructive', title: 'Unknown code', description: studentId });
       } else {
         // Direction-specific QR scanning logic
-        let action: "board" | "drop";
-        if (trip?.direction === "to_school") {
+        let action: 'board' | 'drop';
+        if (trip?.direction === 'to_school') {
           // To School: QR scan should board students at pickup locations
-          action = "board";
+          action = 'board';
         } else {
           // From School: QR scan should drop students at home locations
-          action = "drop";
+          action = 'drop';
         }
         
         await handleStatusUpdate(studentId, action);
-        const actionText = action === "board" ? "boarded" : "dropped";
-        toast({ title: "Updated", description: `${match.name} → ${actionText}` });
+        const actionText = action === 'board' ? 'boarded' : 'dropped';
+        toast({ title: 'Updated', description: `${match.name} → ${actionText}` });
       }
     };
 
     // Try BarcodeDetector first (Chrome/Edge)
     if ((window as any).BarcodeDetector) {
-      const detector = new (window as any).BarcodeDetector({ formats: ["qr_code", "code_128"] });
-      const video = document.createElement("video");
+      const detector = new (window as any).BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+      const video = document.createElement('video');
       video.playsInline = true;
       video.autoplay = true;
       video.muted = true;
-      video.style.width = "100%";
-      video.style.maxHeight = "50vh";
-      el.innerHTML = "";
+      video.style.width = '100%';
+      video.style.maxHeight = '50vh';
+      el.innerHTML = '';
       el.appendChild(video);
 
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
         .then(stream => {
           if (stop) { stream.getTracks().forEach(t => t.stop()); return; }
           video.srcObject = stream;
@@ -2213,7 +2213,7 @@ export default function DriverRoutePage() {
           };
           requestAnimationFrame(loop);
         })
-        .catch(() => { el.textContent = "Camera permission denied."; });
+        .catch(() => { el.textContent = 'Camera permission denied.'; });
 
       return () => {
         stop = true;
@@ -2227,13 +2227,13 @@ export default function DriverRoutePage() {
       import('qr-scanner').then(({ default: QrScanner }) => {
         if (stop) return;
         
-        const video = document.createElement("video");
+        const video = document.createElement('video');
         video.playsInline = true;
         video.autoplay = true;
         video.muted = true;
-        video.style.width = "100%";
-        video.style.maxHeight = "50vh";
-        el.innerHTML = "";
+        video.style.width = '100%';
+        video.style.maxHeight = '50vh';
+        el.innerHTML = '';
         el.appendChild(video);
 
         qrScanner = new QrScanner(
@@ -2243,15 +2243,15 @@ export default function DriverRoutePage() {
             preferredCamera: 'environment',
             highlightScanRegion: true,
             highlightCodeOutline: true,
-          }
+          },
         );
 
         qrScanner.start().catch((error: any) => {
           console.error('QR Scanner error:', error);
-          el.textContent = "Camera permission denied or not available.";
+          el.textContent = 'Camera permission denied or not available.';
         });
       }).catch(() => {
-        el.textContent = "QR Scanner not available.";
+        el.textContent = 'QR Scanner not available.';
       });
 
       return () => {
@@ -2277,7 +2277,7 @@ export default function DriverRoutePage() {
     const checkProximity = () => {
       // Find next pending stop
       const nextStudent = passengers.find(p => {
-        if (p.status !== "pending") return false;
+        if (p.status !== 'pending') return false;
         const pos = asLatLng(p);
         if (!pos) return false;
         
@@ -2286,7 +2286,7 @@ export default function DriverRoutePage() {
           driverLatLng.lat,
           driverLatLng.lng,
           pos.lat,
-          pos.lng
+          pos.lng,
         );
         
         return distance <= 60; // 60 meters
@@ -2344,7 +2344,7 @@ export default function DriverRoutePage() {
   const handleProximityBoard = useCallback(async () => {
     if (!proximityStudent) return;
     
-    await handleStatusUpdate(proximityStudent.id, "board");
+    await handleStatusUpdate(proximityStudent.id, 'board');
     handleProximityModalClose();
   }, [proximityStudent, handleStatusUpdate, handleProximityModalClose]);
 
@@ -2379,13 +2379,13 @@ export default function DriverRoutePage() {
             <div className="flex items-center gap-2">
               <Route className="h-4 w-4 opacity-70" />
               <div className="text-sm font-medium">
-                {trip?.routeName || "Route"}
+                {trip?.routeName || 'Route'}
                 {trip?.busNumber ? <span className="ml-2 opacity-70">• Bus {trip.busNumber}</span> : null}
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant={tripStarted ? "default" : "secondary"}>
-                {tripStarted ? "Active" : (trip?.status ?? "—")}
+              <Badge variant={tripStarted ? 'default' : 'secondary'}>
+                {tripStarted ? 'Active' : (trip?.status ?? '—')}
               </Badge>
               {trip?.startedAt && <Badge variant="outline">Started {fmtTime(trip.startedAt)}</Badge>}
             </div>
@@ -2396,12 +2396,12 @@ export default function DriverRoutePage() {
               <Badge 
                 variant="outline" 
                 className={`px-3 py-1 text-xs font-medium ${
-                  trip.direction === "toSchool" 
-                    ? "bg-blue-50 text-blue-700 border-blue-200" 
-                    : "bg-orange-50 text-orange-700 border-orange-200"
+                  trip.direction === 'toSchool' 
+                    ? 'bg-blue-50 text-blue-700 border-blue-200' 
+                    : 'bg-orange-50 text-orange-700 border-orange-200'
                 }`}
               >
-                {trip.direction === "toSchool" ? (
+                {trip.direction === 'toSchool' ? (
                   <>
                     <School className="h-3 w-3 mr-1" />
                     To School
@@ -2414,7 +2414,7 @@ export default function DriverRoutePage() {
                 )}
               </Badge>
               {/* At School Badge for From School trips in near mode */}
-              {trip.direction === "fromSchool" && navigationMode === "near" && (
+              {trip.direction === 'fromSchool' && navigationMode === 'near' && (
                 <Badge 
                   variant="outline" 
                   className="px-3 py-1 text-xs font-medium bg-green-50 text-green-700 border-green-200"
@@ -2487,7 +2487,7 @@ export default function DriverRoutePage() {
             variant="outline"
           >
             <Route className="h-4 w-4 mr-2" />
-            {routing ? "Routing..." : "Show Route"}
+            {routing ? 'Routing...' : 'Show Route'}
           </Button>
         ) : (
           <Button onClick={handleClearRoute} variant="outline">
@@ -2518,12 +2518,12 @@ export default function DriverRoutePage() {
 
         {/* Morning/Afternoon Toggle */}
         <Button 
-          onClick={() => setRouteMode(routeMode === "morning" ? "afternoon" : "morning")}
+          onClick={() => setRouteMode(routeMode === 'morning' ? 'afternoon' : 'morning')}
           variant="outline"
           size="sm"
         >
-          {routeMode === "morning" ? <Sun className="h-4 w-4 mr-1" /> : <Moon className="h-4 w-4 mr-1" />}
-          {routeMode === "morning" ? "Morning" : "Afternoon"}
+          {routeMode === 'morning' ? <Sun className="h-4 w-4 mr-1" /> : <Moon className="h-4 w-4 mr-1" />}
+          {routeMode === 'morning' ? 'Morning' : 'Afternoon'}
         </Button>
       </div>
 
@@ -2575,7 +2575,7 @@ export default function DriverRoutePage() {
         {!directions ? (
           <Button size="sm" onClick={handleShowRoute} disabled={routing || (studentsWithCoords.eligibleWithCoords ?? 0) === 0}>
             <Route className="h-4 w-4 mr-2" />
-            {routing ? "Routing..." : "Show Route"}
+            {routing ? 'Routing...' : 'Show Route'}
           </Button>
         ) : (
           <Button size="sm" variant="secondary" onClick={handleClearRoute}>
@@ -2593,9 +2593,9 @@ export default function DriverRoutePage() {
         <Button className="rounded-full w-14 h-14 shadow" variant="outline" onClick={() => {
           if (!tripStarted || !canSupervise) {
             toast({
-              variant: "destructive",
-              title: "QR Scanner Unavailable",
-              description: "Requires active trip and supervisor permission.",
+              variant: 'destructive',
+              title: 'QR Scanner Unavailable',
+              description: 'Requires active trip and supervisor permission.',
             });
             return;
           }
@@ -2616,14 +2616,14 @@ export default function DriverRoutePage() {
           <div className="p-4 text-sm">Loading map…</div>
         ) : (
           <GoogleMap
-            mapContainerStyle={{ width: "100%", height: "100%" }}
+            mapContainerStyle={{ width: '100%', height: '100%' }}
             center={mapCenter}
             zoom={14}
             onLoad={handleMapLoad}
             options={{
               disableDefaultUI: true,
               zoomControl: true,
-              gestureHandling: "greedy",
+              gestureHandling: 'greedy',
             }}
           >
             {/* Directions Renderer */}
@@ -2633,7 +2633,7 @@ export default function DriverRoutePage() {
                 options={{
                   suppressMarkers: true,
                   polylineOptions: {
-                    strokeColor: "#2563eb",
+                    strokeColor: '#2563eb',
                     strokeWeight: 4,
                     strokeOpacity: 0.8,
                   },
@@ -2645,7 +2645,7 @@ export default function DriverRoutePage() {
             {schoolCenter && (
               <Marker
                 position={schoolCenter}
-                title={school?.name || "School"}
+                title={school?.name || 'School'}
                 icon={{
                   url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
                     <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
@@ -2693,7 +2693,7 @@ export default function DriverRoutePage() {
                     </svg>
                   `)}`,
                   scaledSize: new google.maps.Size(40, 40),
-                  anchor: new google.maps.Point(20, 40)
+                  anchor: new google.maps.Point(20, 40),
                 }}
               />
             )}
@@ -2750,7 +2750,7 @@ export default function DriverRoutePage() {
                     </svg>
                   `)}`,
                   scaledSize: new google.maps.Size(48, 48),
-                  anchor: new google.maps.Point(24, 48)
+                  anchor: new google.maps.Point(24, 48),
                 }}
               />
             )}
@@ -2764,8 +2764,8 @@ export default function DriverRoutePage() {
               const pos = s ? asLatLng(s) : null;
               if (!s || !pos) return null;
               
-              const canBoard = tripStarted && canSupervise && s.status === "pending";
-              const canDrop = tripStarted && canSupervise && s.status === "boarded";
+              const canBoard = tripStarted && canSupervise && s.status === 'pending';
+              const canDrop = tripStarted && canSupervise && s.status === 'boarded';
               
               return (
                 <InfoWindow position={pos} onCloseClick={() => setSelectedStudentId(null)}>
@@ -2786,10 +2786,10 @@ export default function DriverRoutePage() {
                             variant="outline" 
                             className={`text-xs ${
                               s.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
-                              s.status === 'boarded' ? 'bg-green-100 text-green-800 border-green-300' :
-                              s.status === 'dropped' ? 'bg-gray-100 text-gray-800 border-gray-300' :
-                              s.status === 'absent' ? 'bg-red-100 text-red-800 border-red-300' :
-                              'bg-gray-100 text-gray-800 border-gray-300'
+                                s.status === 'boarded' ? 'bg-green-100 text-green-800 border-green-300' :
+                                  s.status === 'dropped' ? 'bg-gray-100 text-gray-800 border-gray-300' :
+                                    s.status === 'absent' ? 'bg-red-100 text-red-800 border-red-300' :
+                                      'bg-gray-100 text-gray-800 border-gray-300'
                             }`}
                           >
                             {s.status.charAt(0).toUpperCase() + s.status.slice(1)}
@@ -2830,7 +2830,7 @@ export default function DriverRoutePage() {
                         <div className="flex gap-2">
                           <Button 
                             size="sm" 
-                            onClick={() => handleStatusUpdate(s.id, "board")}
+                            onClick={() => handleStatusUpdate(s.id, 'board')}
                             disabled={!canBoard}
                             className={`flex items-center gap-1 ${canBoard ? 'bg-green-600 hover:bg-green-700 text-white' : 'opacity-50 cursor-not-allowed'}`}
                           >
@@ -2840,7 +2840,7 @@ export default function DriverRoutePage() {
                           <Button 
                             size="sm" 
                             variant="secondary" 
-                            onClick={() => handleStatusUpdate(s.id, "drop")}
+                            onClick={() => handleStatusUpdate(s.id, 'drop')}
                             disabled={!canDrop}
                             className={`flex items-center gap-1 ${canDrop ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'opacity-50 cursor-not-allowed'}`}
                           >
@@ -2882,27 +2882,27 @@ export default function DriverRoutePage() {
           <div className="mt-4 h-full overflow-auto space-y-2">
             {filteredPassengers.map(p => {
               const pos = asLatLng(p);
-              const canBoard = tripStarted && canSupervise && p.status === "pending";
-              const canDrop = tripStarted && canSupervise && p.status === "boarded";
+              const canBoard = tripStarted && canSupervise && p.status === 'pending';
+              const canDrop = tripStarted && canSupervise && p.status === 'boarded';
               
               // Status color mapping
               const getStatusColor = (status: string) => {
                 switch (status) {
-                  case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-300";
-                  case "boarded": return "bg-green-100 text-green-800 border-green-300";
-                  case "dropped": return "bg-gray-100 text-gray-800 border-gray-300";
-                  case "absent": return "bg-red-100 text-red-800 border-red-300";
-                  default: return "bg-gray-100 text-gray-800 border-gray-300";
+                case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+                case 'boarded': return 'bg-green-100 text-green-800 border-green-300';
+                case 'dropped': return 'bg-gray-100 text-gray-800 border-gray-300';
+                case 'absent': return 'bg-red-100 text-red-800 border-red-300';
+                default: return 'bg-gray-100 text-gray-800 border-gray-300';
                 }
               };
 
               const getStatusIcon = (status: string) => {
                 switch (status) {
-                  case "pending": return <Clock className="h-3 w-3" />;
-                  case "boarded": return <UserCheck className="h-3 w-3" />;
-                  case "dropped": return <UserX className="h-3 w-3" />;
-                  case "absent": return <AlertTriangle className="h-3 w-3" />;
-                  default: return <Clock className="h-3 w-3" />;
+                case 'pending': return <Clock className="h-3 w-3" />;
+                case 'boarded': return <UserCheck className="h-3 w-3" />;
+                case 'dropped': return <UserX className="h-3 w-3" />;
+                case 'absent': return <AlertTriangle className="h-3 w-3" />;
+                default: return <Clock className="h-3 w-3" />;
                 }
               };
 
@@ -2912,13 +2912,13 @@ export default function DriverRoutePage() {
                     {p.photoUrl 
                       ? <img src={p.photoUrl} className="h-12 w-12 rounded-full object-cover border-2 border-gray-200" alt={p.name} /> 
                       : <div className="h-12 w-12 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
-                          <Users className="h-6 w-6 text-gray-500" />
-                        </div>
+                        <Users className="h-6 w-6 text-gray-500" />
+                      </div>
                     }
                     <div>
                       <div className="font-medium text-gray-900">{p.name}</div>
                       <div className="text-sm text-gray-500">
-                        {p.grade ? `Grade ${p.grade}` : ""} {p.address ? `• ${p.address}` : ""}
+                        {p.grade ? `Grade ${p.grade}` : ''} {p.address ? `• ${p.address}` : ''}
                       </div>
                       <Badge 
                         variant="outline" 
@@ -2953,7 +2953,7 @@ export default function DriverRoutePage() {
                     <div className="flex gap-1">
                       <Button 
                         size="sm" 
-                        onClick={() => handleStatusUpdate(p.id, "board")}
+                        onClick={() => handleStatusUpdate(p.id, 'board')}
                         disabled={!canBoard}
                         className={`flex items-center gap-1 ${canBoard ? 'bg-green-600 hover:bg-green-700 text-white' : 'opacity-50 cursor-not-allowed'}`}
                       >
@@ -2963,7 +2963,7 @@ export default function DriverRoutePage() {
                       <Button 
                         size="sm" 
                         variant="secondary" 
-                        onClick={() => handleStatusUpdate(p.id, "drop")}
+                        onClick={() => handleStatusUpdate(p.id, 'drop')}
                         disabled={!canDrop}
                         className={`flex items-center gap-1 ${canDrop ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'opacity-50 cursor-not-allowed'}`}
                       >
@@ -2999,15 +2999,15 @@ export default function DriverRoutePage() {
               <h3 className="text-sm font-medium mb-3">Map Theme</h3>
               <div className="space-y-2">
                 <label className="flex items-center gap-2">
-                  <input type="radio" name="mapTheme" checked={mapTheme==="auto"} onChange={()=>setMapTheme("auto")} />
+                  <input type="radio" name="mapTheme" checked={mapTheme==='auto'} onChange={()=>setMapTheme('auto')} />
                   Auto (system)
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="radio" name="mapTheme" checked={mapTheme==="light"} onChange={()=>setMapTheme("light")} />
+                  <input type="radio" name="mapTheme" checked={mapTheme==='light'} onChange={()=>setMapTheme('light')} />
                   Light
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="radio" name="mapTheme" checked={mapTheme==="dark"} onChange={()=>setMapTheme("dark")} />
+                  <input type="radio" name="mapTheme" checked={mapTheme==='dark'} onChange={()=>setMapTheme('dark')} />
                   Dark
                 </label>
               </div>
@@ -3063,9 +3063,9 @@ export default function DriverRoutePage() {
                   onClick={() => {
                     if (!tripStarted || !canSupervise) {
                       toast({
-                        variant: "destructive",
-                        title: "QR Scanner Unavailable",
-                        description: "Requires active trip and supervisor permission.",
+                        variant: 'destructive',
+                        title: 'QR Scanner Unavailable',
+                        description: 'Requires active trip and supervisor permission.',
                       });
                       return;
                     }

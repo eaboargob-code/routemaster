@@ -15,7 +15,7 @@ import {
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger, 
 } from '@/components/ui/dropdown-menu';
 import { 
   AlertDialog,
@@ -39,7 +39,7 @@ import {
   Phone,
   MessageSquare,
   Trash2,
-  Eye
+  Eye,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { type Absence } from '@/services/admin/AbsenceService';
@@ -76,31 +76,31 @@ export const AbsenceCard: React.FC<AbsenceCardProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'approved':
-        return 'bg-green-100 text-green-800 border-green-200';
-      case 'denied':
-        return 'bg-red-100 text-red-800 border-red-200';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+    case 'approved':
+      return 'bg-green-100 text-green-800 border-green-200';
+    case 'denied':
+      return 'bg-red-100 text-red-800 border-red-200';
+    case 'pending':
+      return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    default:
+      return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
   const getTypeColor = (type: string) => {
     switch (type) {
-      case 'sick':
-        return 'bg-blue-100 text-blue-800';
-      case 'personal':
-        return 'bg-purple-100 text-purple-800';
-      case 'family':
-        return 'bg-orange-100 text-orange-800';
-      case 'medical':
-        return 'bg-red-100 text-red-800';
-      case 'other':
-        return 'bg-gray-100 text-gray-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+    case 'sick':
+      return 'bg-blue-100 text-blue-800';
+    case 'personal':
+      return 'bg-purple-100 text-purple-800';
+    case 'family':
+      return 'bg-orange-100 text-orange-800';
+    case 'medical':
+      return 'bg-red-100 text-red-800';
+    case 'other':
+      return 'bg-gray-100 text-gray-800';
+    default:
+      return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -170,7 +170,7 @@ export const AbsenceCard: React.FC<AbsenceCardProps> = ({
       <Card className={cn(
         'transition-all duration-200 hover:shadow-md',
         isSelected && 'ring-2 ring-blue-500 ring-opacity-50',
-        className
+        className,
       )}>
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">

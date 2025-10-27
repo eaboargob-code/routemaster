@@ -9,11 +9,11 @@
  *   startedAt (desc)
  */
 
-"use client";
+'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from "next/navigation";
-import { useProfile } from "@/lib/useProfileSimple";
+import { useRouter } from 'next/navigation';
+import { useProfile } from '@/lib/useProfileSimple';
 import {
   query,
   where,
@@ -25,9 +25,9 @@ import {
   Timestamp,
   type DocumentData,
   collection,
-} from "firebase/firestore";
-import { scol, sdoc } from "@/lib/schoolPath";
-import { formatRelative } from "@/lib/utils";
+} from 'firebase/firestore';
+import { scol, sdoc } from '@/lib/schoolPath';
+import { formatRelative } from '@/lib/utils';
 
 import {
   Card,
@@ -35,11 +35,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+} from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Users,
   Frown,
@@ -60,16 +60,16 @@ import {
   User,
   AlertTriangle,
   UserX,
-} from "lucide-react";
-import { Notification } from "./layout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
-import { updateDoc } from "firebase/firestore";
-import { parseLocationLink, formatCoordinates, type LocationCoordinates } from "@/lib/locationParser";
-import { PickupLocationPicker } from "@/components/PickupLocationPicker";
-import { AbsenceRequestDialog } from "@/components/AbsenceRequestDialog";
-import { AbsenceService } from "@/services/admin/AbsenceService";
+} from 'lucide-react';
+import { Notification } from './layout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { updateDoc } from 'firebase/firestore';
+import { parseLocationLink, formatCoordinates, type LocationCoordinates } from '@/lib/locationParser';
+import { PickupLocationPicker } from '@/components/PickupLocationPicker';
+import { AbsenceRequestDialog } from '@/components/AbsenceRequestDialog';
+import { AbsenceService } from '@/services/admin/AbsenceService';
 
 /* ---------------- types ---------------- */
 
@@ -97,7 +97,7 @@ type Student = {
 };
 
 type TripPassenger = {
-  status: "boarded" | "absent" | "dropped" | "pending" | string;
+  status: 'boarded' | 'absent' | 'dropped' | 'pending' | string;
   studentId: string;
   studentName?: string;
   boardedAt?: Timestamp | null;
@@ -132,14 +132,14 @@ function PickupLocationManager({ student }: { student: Student }) {
   const handleSave = async (lat: number, lng: number) => {
     setIsSaving(true);
     try {
-      const studentRef = sdoc(student.schoolId, "students", student.id);
+      const studentRef = sdoc(student.schoolId, 'students', student.id);
       await updateDoc(studentRef, {
         pickupLat: lat,
         pickupLng: lng,
       });
 
       toast({
-        title: "Pickup Location Saved",
+        title: 'Pickup Location Saved',
         description: `Location updated for ${student.name}`,
         className: 'bg-green-50 text-green-900 border-green-200',
       });
@@ -147,9 +147,9 @@ function PickupLocationManager({ student }: { student: Student }) {
       setIsEditing(false);
     } catch (error: any) {
       toast({
-        title: "Error Saving Location",
-        description: error.message || "Failed to save pickup location",
-        variant: "destructive",
+        title: 'Error Saving Location',
+        description: error.message || 'Failed to save pickup location',
+        variant: 'destructive',
       });
     } finally {
       setIsSaving(false);
@@ -177,7 +177,7 @@ function PickupLocationManager({ student }: { student: Student }) {
             className="h-9 px-4 gap-2 min-w-[80px] touch-manipulation"
           >
             <Edit className="h-4 w-4" />
-            {hasLocation ? "Edit" : "Set"}
+            {hasLocation ? 'Edit' : 'Set'}
           </Button>
         )}
       </div>
@@ -209,12 +209,12 @@ function PickupLocationManager({ student }: { student: Student }) {
         </div>
       ) : (
         <PickupLocationPicker
-           initialLat={student.pickupLat}
-           initialLng={student.pickupLng}
-           onLocationSelect={handleSave}
-           onCancel={handleCancel}
-           isSaving={isSaving}
-         />
+          initialLat={student.pickupLat}
+          initialLng={student.pickupLng}
+          onLocationSelect={handleSave}
+          onCancel={handleCancel}
+          isSaving={isSaving}
+        />
       )}
     </div>
   );
@@ -234,7 +234,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
     absenceLoading: true,
   });
 
-  const activePassengerSource = useRef<"docId" | "query" | null>(null);
+  const activePassengerSource = useRef<'docId' | 'query' | null>(null);
 
   useEffect(() => {
     if (!student.schoolId || !student.id || !user?.uid) {
@@ -250,8 +250,8 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
     let currentTripId: string | null = null;
 
     const cleanupPassengerSubs = () => {
-        unsubPassenger?.();
-        unsubPassenger = null;
+      unsubPassenger?.();
+      unsubPassenger = null;
     };
 
     const cleanupAll = () => {
@@ -272,11 +272,11 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
     const todayTimestamp = Timestamp.fromDate(today);
     
     const qAbsence = query(
-      scol(student.schoolId, "absences"),
-      where("parentId", "==", user.uid),
-      where("studentId", "==", student.id),
-      where("status", "==", "approved"),
-      where("date", "==", todayTimestamp)
+      scol(student.schoolId, 'absences'),
+      where('parentId', '==', user.uid),
+      where('studentId', '==', student.id),
+      where('status', '==', 'approved'),
+      where('date', '==', todayTimestamp),
     );
 
     unsubAbsence = onSnapshot(
@@ -290,17 +290,17 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         setState((prev) => ({ ...prev, absence, absenceLoading: false }));
       },
       (err) => {
-        console.error("[Parent] Absence query listener error:", err);
+        console.error('[Parent] Absence query listener error:', err);
         setState((prev) => ({ ...prev, absence: null, absenceLoading: false }));
-      }
+      },
     );
 
     // LIVE: today's active trip that contains this student
     const qActiveCandidates = query(
-      scol(student.schoolId, "trips"),
-      where("status", "==", "active"),
-      where("startedAt", ">=", startOfToday()),
-      orderBy("startedAt", "desc")
+      scol(student.schoolId, 'trips'),
+      where('status', '==', 'active'),
+      where('startedAt', '>=', startOfToday()),
+      orderBy('startedAt', 'desc'),
     );
 
     unsubActiveTrip = onSnapshot(
@@ -312,8 +312,8 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         let foundTripId: string | null = null;
         for (const d of qsnap.docs) {
           const tripIdCandidate = d.id;
-          const passColl = collection(sdoc(student.schoolId, "trips", tripIdCandidate), "passengers");
-          const qOne = query(passColl, where("studentId", "==", student.id), limit(1));
+          const passColl = collection(sdoc(student.schoolId, 'trips', tripIdCandidate), 'passengers');
+          const qOne = query(passColl, where('studentId', '==', student.id), limit(1));
           const qs = await getDocs(qOne);
           if (!qs.empty) {
             foundTripId = tripIdCandidate;
@@ -336,16 +336,16 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
           setState((prev) => ({ ...prev, tripId, passenger: null, loading: true }));
 
           // Trip document listener (for lastLocation + end)
-          const tripRef = sdoc(student.schoolId, "trips", tripId);
+          const tripRef = sdoc(student.schoolId, 'trips', tripId);
           unsubTripDoc = onSnapshot(
             tripRef,
             (t) => {
               if (cancelled) return;
               const td = t.data() as DocumentData | undefined;
               const lastAt = td?.lastLocation?.at ?? null;
-              const status = (td?.status as string) || "active";
+              const status = (td?.status as string) || 'active';
               setState((prev) => ({ ...prev, lastLocationAt: lastAt }));
-              if (status !== "active") {
+              if (status !== 'active') {
                 // trip ended: clear until a new active one appears
                 currentTripId = null;
                 cleanupPassengerSubs();
@@ -354,16 +354,16 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
             },
             (err) => {
               console.error(`[Parent] Trip listener ${tripId} error:`, err);
-            }
+            },
           );
           
           // Passenger listener: keep up-to-date passenger details
-          const passColl = collection(sdoc(student.schoolId, "trips", tripId), "passengers");
-          const qOne = query(passColl, where("studentId", "==", student.id), limit(1));
+          const passColl = collection(sdoc(student.schoolId, 'trips', tripId), 'passengers');
+          const qOne = query(passColl, where('studentId', '==', student.id), limit(1));
           unsubPassenger = onSnapshot(qOne, (qs) => {
             const d = qs.docs[0];
             setState(prev => ({ ...prev, passenger: d?.data() as TripPassenger ?? null, loading: false }));
-          }, (err) => console.error("[Parent] passenger query error:", err));
+          }, (err) => console.error('[Parent] passenger query error:', err));
 
 
         } else {
@@ -372,9 +372,9 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         }
       },
       (err) => {
-        console.error("[Parent] Active trip query listener error:", err);
+        console.error('[Parent] Active trip query listener error:', err);
         setState((prev) => ({ ...prev, tripId: null, passenger: null, lastLocationAt: null, loading: false }));
-      }
+      },
     );
 
     return () => {
@@ -388,12 +388,12 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
   const derived = useMemo(() => {
     // Find the most recent, relevant notification from the inbox
     const notification = notifications
-        .filter(n => n.data?.studentId === student.id && n.data?.status)
-        .sort((a,b) => b.createdAt.toMillis() - a.createdAt.toMillis())[0];
+      .filter(n => n.data?.studentId === student.id && n.data?.status)
+      .sort((a,b) => b.createdAt.toMillis() - a.createdAt.toMillis())[0];
     
     // Combine live passenger data with notification data
     const p = state.passenger;
-    const normStatus = (notification?.data?.status || p?.status || "").toLowerCase().trim();
+    const normStatus = (notification?.data?.status || p?.status || '').toLowerCase().trim();
     
     const isDropped = normStatus === 'dropped' || !!p?.droppedAt;
     const isBoarded = normStatus === 'boarded' || !!p?.boardedAt;
@@ -401,7 +401,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
     
     let badge: JSX.Element;
     let time: Timestamp | null = null;
-    let label = "Updated ";
+    let label = 'Updated ';
 
     // Priority 1: Check for approved absence first
     if (state.absenceLoading) {
@@ -442,7 +442,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         );
       }
       time = state.absence.createdAt || state.absence.updatedAt;
-      label = "Marked absent ";
+      label = 'Marked absent ';
     } else if (state.loading) {
       badge = <Skeleton className="h-6 w-24" />;
     } else if (!state.tripId) {
@@ -460,7 +460,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         </Badge>
       );
       time = p?.droppedAt || notification?.createdAt || p?.updatedAt || state.lastLocationAt;
-      label = "Dropped ";
+      label = 'Dropped ';
     } else if (isBoarded) {
       badge = (
         <Badge className="bg-blue-100 text-blue-800 border-blue-200">
@@ -469,7 +469,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         </Badge>
       );
       time = p?.boardedAt || notification?.createdAt || p?.updatedAt || state.lastLocationAt;
-      label = "Boarded ";
+      label = 'Boarded ';
     } else if (isAbsent) {
       badge = (
         <Badge variant="destructive">
@@ -478,14 +478,14 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
         </Badge>
       );
       time = notification?.createdAt || p?.updatedAt || state.lastLocationAt;
-      label = "Marked ";
+      label = 'Marked ';
     } else if (!p) {
-        badge = (
-          <Badge variant="outline" className="flex items-center">
-            <HelpCircle className="mr-1 h-3 w-3" />
+      badge = (
+        <Badge variant="outline" className="flex items-center">
+          <HelpCircle className="mr-1 h-3 w-3" />
             No trip data
-          </Badge>
-        );
+        </Badge>
+      );
     } else {
       badge = (
         <Badge variant="secondary">
@@ -551,7 +551,7 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
                 if (start) {
                   return `This student is absent on ${start.toLocaleDateString()}.`;
                 }
-                return `This student is marked absent today.`;
+                return 'This student is marked absent today.';
               })()}
             </AlertDescription>
           </Alert>
@@ -629,10 +629,10 @@ function StudentCard({ student, notifications, user }: { student: Student, notif
                 try {
                   if (!state.absence?.id) return;
                   await AbsenceService.deleteAbsence(student.schoolId, state.absence.id);
-                  toast({ title: "Absence Cancelled", description: `${student.name} is set back to normal for today.` });
+                  toast({ title: 'Absence Cancelled', description: `${student.name} is set back to normal for today.` });
                 } catch (error: any) {
-                  console.error("Failed to cancel absence:", error);
-                  toast({ variant: "destructive", title: "Error", description: error?.message || "Failed to cancel absence" });
+                  console.error('Failed to cancel absence:', error);
+                  toast({ variant: 'destructive', title: 'Error', description: error?.message || 'Failed to cancel absence' });
                 }
               }}
             >
@@ -698,7 +698,7 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
 
       try {
         // parentStudents/{parentUid}.studentIds = [studentId,...]
-        const linkRef = sdoc(profile.schoolId, "parentStudents", user.uid);
+        const linkRef = sdoc(profile.schoolId, 'parentStudents', user.uid);
         const linkSnap = await getDoc(linkRef);
         const studentIds: string[] = (linkSnap.exists() && linkSnap.data().studentIds) || [];
 
@@ -709,12 +709,12 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
         }
 
         const studentsQ = query(
-          scol(profile.schoolId, "students"),
-          where("__name__", "in", studentIds.slice(0, 30))
+          scol(profile.schoolId, 'students'),
+          where('__name__', 'in', studentIds.slice(0, 30)),
         );
         const studentsSnap = await getDocs(studentsQ);
         const students = studentsSnap.docs.map(
-          (d) => ({ id: d.id, ...d.data(), schoolId: profile.schoolId } as Student)
+          (d) => ({ id: d.id, ...d.data(), schoolId: profile.schoolId } as Student),
         );
 
         // Fetch bus details for students with assigned buses
@@ -724,7 +724,7 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
 
             try {
               // Fetch bus information
-              const busRef = sdoc(profile.schoolId, "buses", student.assignedBusId);
+              const busRef = sdoc(profile.schoolId, 'buses', student.assignedBusId);
               const busSnap = await getDoc(busRef);
               
               if (!busSnap.exists()) return student;
@@ -736,10 +736,10 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
               // Fetch driver and supervisor details
               const userPromises = [];
               if (driverId) {
-                userPromises.push(getDoc(sdoc(profile.schoolId, "users", driverId)));
+                userPromises.push(getDoc(sdoc(profile.schoolId, 'users', driverId)));
               }
               if (supervisorId) {
-                userPromises.push(getDoc(sdoc(profile.schoolId, "users", supervisorId)));
+                userPromises.push(getDoc(sdoc(profile.schoolId, 'users', supervisorId)));
               }
 
               const userSnaps = await Promise.all(userPromises);
@@ -767,19 +767,19 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
                   supervisorPhotoUrl: supervisorData?.photoUrl,
                   driverPhoneNumber: driverData?.phoneNumber,
                   supervisorPhoneNumber: supervisorData?.phoneNumber,
-                }
+                },
               };
             } catch (error) {
               console.error(`Error fetching bus details for student ${student.id}:`, error);
               return student;
             }
-          })
+          }),
         );
 
         setStudents(studentsWithBusDetails);
       } catch (e: any) {
-        console.error("Failed to fetch parent data:", e);
-        setError(e.message || "An unknown error occurred.");
+        console.error('Failed to fetch parent data:', e);
+        setError(e.message || 'An unknown error occurred.');
       } finally {
         setLoading(false);
       }
@@ -792,7 +792,7 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
 
   // Check for students without pickup locations
   const studentsWithoutPickup = students.filter(student => 
-    student.pickupLat == null || student.pickupLng == null
+    student.pickupLat == null || student.pickupLng == null,
   );
 
   return (
@@ -803,7 +803,7 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
             <CardHeader className="pb-4">
               <CardTitle className="text-xl sm:text-2xl">Parent Dashboard</CardTitle>
               <CardDescription className="text-base">
-                Welcome, {profile?.displayName || "Parent"}. Real-time status for your children.
+                Welcome, {profile?.displayName || 'Parent'}. Real-time status for your children.
               </CardDescription>
             </CardHeader>
 
@@ -849,10 +849,10 @@ export default function ParentDashboardPage({ notifications = [] }: { notificati
                   </>
                 ) : (
                   <>
-                    <strong>{studentsWithoutPickup.length} students</strong> need pickup locations set: {studentsWithoutPickup.map(s => s.name).join(", ")}.
+                    <strong>{studentsWithoutPickup.length} students</strong> need pickup locations set: {studentsWithoutPickup.map(s => s.name).join(', ')}.
                   </>
                 )}
-                {" "}Please scroll down to set pickup locations for each student.
+                {' '}Please scroll down to set pickup locations for each student.
               </AlertDescription>
             </Alert>
           )}

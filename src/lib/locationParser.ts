@@ -29,7 +29,7 @@ export function parseLocationLink(url: string): LocationParseResult {
     if (!cleanUrl || !isValidUrl(cleanUrl)) {
       return {
         success: false,
-        error: "Invalid URL format"
+        error: 'Invalid URL format',
       };
     }
 
@@ -39,7 +39,7 @@ export function parseLocationLink(url: string): LocationParseResult {
     if (!isGoogleMapsUrl(urlObj.hostname)) {
       return {
         success: false,
-        error: "URL must be from Google Maps (maps.google.com, goo.gl, or maps.app.goo.gl)"
+        error: 'URL must be from Google Maps (maps.google.com, goo.gl, or maps.app.goo.gl)',
       };
     }
 
@@ -47,7 +47,7 @@ export function parseLocationLink(url: string): LocationParseResult {
     if (urlObj.hostname.includes('goo.gl')) {
       return {
         success: false,
-        error: "Shortened URLs are not supported yet. Please use the full Google Maps URL."
+        error: 'Shortened URLs are not supported yet. Please use the full Google Maps URL.',
       };
     }
 
@@ -59,25 +59,25 @@ export function parseLocationLink(url: string): LocationParseResult {
       if (isValidCoordinates(coordinates)) {
         return {
           success: true,
-          coordinates
+          coordinates,
         };
       } else {
         return {
           success: false,
-          error: "Invalid coordinate values. Latitude must be between -90 and 90, longitude between -180 and 180."
+          error: 'Invalid coordinate values. Latitude must be between -90 and 90, longitude between -180 and 180.',
         };
       }
     }
 
     return {
       success: false,
-      error: "Could not extract coordinates from the URL. Make sure it's a direct location link from Google Maps."
+      error: "Could not extract coordinates from the URL. Make sure it's a direct location link from Google Maps.",
     };
 
   } catch (error) {
     return {
       success: false,
-      error: `Failed to parse URL: ${error instanceof Error ? error.message : 'Unknown error'}`
+      error: `Failed to parse URL: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
 }
@@ -103,11 +103,11 @@ function isGoogleMapsUrl(hostname: string): boolean {
     'www.google.com',
     'google.com',
     'goo.gl',
-    'maps.app.goo.gl'
+    'maps.app.goo.gl',
   ];
   
   return validDomains.some(domain => 
-    hostname === domain || hostname.endsWith('.' + domain)
+    hostname === domain || hostname.endsWith('.' + domain),
   );
 }
 

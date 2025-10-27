@@ -58,7 +58,7 @@ class GoogleMapsLoader {
         key: options.apiKey,
         libraries: (options.libraries || ['geometry', 'places']).join(','),
         v: options.version || 'weekly',
-        callback: 'initGoogleMaps'
+        callback: 'initGoogleMaps',
       });
 
       if (options.language) {
@@ -128,7 +128,7 @@ export async function loadGoogleMaps(apiKey: string, libraries?: string[]): Prom
 
   return googleMapsLoader.load({
     apiKey,
-    libraries: libraries || ['geometry', 'places']
+    libraries: libraries || ['geometry', 'places'],
   });
 }
 

@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
 import React, { useState } from 'react';
-import { PageErrorBoundary } from "@/components/ErrorBoundary";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PageErrorBoundary } from '@/components/ErrorBoundary';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { 
   Settings, 
   Flag, 
@@ -22,11 +22,11 @@ import {
   Shield,
   Globe,
   Zap,
-  Monitor
-} from "lucide-react";
-import { featureFlags, isFeatureEnabled } from "@/config/featureFlags";
-import { canPerformSuperAdminWrites } from "@/lib/roles";
-import { useProfile } from "@/lib/useProfileSimple";
+  Monitor,
+} from 'lucide-react';
+import { featureFlags, isFeatureEnabled } from '@/config/featureFlags';
+import { canPerformSuperAdminWrites } from '@/lib/roles';
+import { useProfile } from '@/lib/useProfileSimple';
 
 export default function SystemManagement(): JSX.Element {
   const { profile } = useProfile();
@@ -41,19 +41,19 @@ export default function SystemManagement(): JSX.Element {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'healthy': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'warning': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'error': return <XCircle className="h-4 w-4 text-red-500" />;
-      default: return <Monitor className="h-4 w-4 text-gray-500" />;
+    case 'healthy': return <CheckCircle className="h-4 w-4 text-green-500" />;
+    case 'warning': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+    case 'error': return <XCircle className="h-4 w-4 text-red-500" />;
+    default: return <Monitor className="h-4 w-4 text-gray-500" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'healthy': return 'text-green-600';
-      case 'warning': return 'text-yellow-600';
-      case 'error': return 'text-red-600';
-      default: return 'text-gray-600';
+    case 'healthy': return 'text-green-600';
+    case 'warning': return 'text-yellow-600';
+    case 'error': return 'text-red-600';
+    default: return 'text-gray-600';
     }
   };
 
@@ -177,8 +177,8 @@ export default function SystemManagement(): JSX.Element {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge variant={value ? "default" : "secondary"}>
-                          {value ? "Enabled" : "Disabled"}
+                        <Badge variant={value ? 'default' : 'secondary'}>
+                          {value ? 'Enabled' : 'Disabled'}
                         </Badge>
                         <Switch 
                           checked={value} 
@@ -364,20 +364,20 @@ export default function SystemManagement(): JSX.Element {
           </TabsContent>
         </Tabs>
       </div>
-      </PageErrorBoundary>
+    </PageErrorBoundary>
   );
 }
 
 function getFeatureDescription(key: string): string {
   const descriptions: Record<string, string> = {
-    superAdmin: "Enable SuperAdmin functionality and access",
-    superAdminWrites: "Allow SuperAdmin to perform write operations",
-    offlineMode: "Enable offline functionality and data caching",
-    bulkOperations: "Allow bulk operations on multiple records",
-    optimisticUpdates: "Enable optimistic UI updates for better performance",
-    debugMode: "Development debugging features and logging",
-    performanceMonitoring: "System performance tracking and analytics",
+    superAdmin: 'Enable SuperAdmin functionality and access',
+    superAdminWrites: 'Allow SuperAdmin to perform write operations',
+    offlineMode: 'Enable offline functionality and data caching',
+    bulkOperations: 'Allow bulk operations on multiple records',
+    optimisticUpdates: 'Enable optimistic UI updates for better performance',
+    debugMode: 'Development debugging features and logging',
+    performanceMonitoring: 'System performance tracking and analytics',
   };
   
-  return descriptions[key] || "Feature flag configuration";
+  return descriptions[key] || 'Feature flag configuration';
 }

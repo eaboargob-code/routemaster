@@ -41,7 +41,7 @@ export class GeolocationService {
       if (!this.isSupported()) {
         reject({
           code: 0,
-          message: 'Geolocation is not supported by this browser'
+          message: 'Geolocation is not supported by this browser',
         });
         return;
       }
@@ -52,7 +52,7 @@ export class GeolocationService {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
             accuracy: position.coords.accuracy,
-            timestamp: position.timestamp
+            timestamp: position.timestamp,
           };
           this.currentPosition = geoPosition;
           resolve(geoPosition);
@@ -60,15 +60,15 @@ export class GeolocationService {
         (error) => {
           const geoError: GeolocationError = {
             code: error.code,
-            message: this.getErrorMessage(error.code)
+            message: this.getErrorMessage(error.code),
           };
           reject(geoError);
         },
         {
           enableHighAccuracy: true,
           timeout: 10000,
-          maximumAge: 60000 // 1 minute
-        }
+          maximumAge: 60000, // 1 minute
+        },
       );
     });
   }
@@ -80,7 +80,7 @@ export class GeolocationService {
     if (!this.isSupported()) {
       this.notifyError({
         code: 0,
-        message: 'Geolocation is not supported by this browser'
+        message: 'Geolocation is not supported by this browser',
       });
       return;
     }
@@ -95,7 +95,7 @@ export class GeolocationService {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy,
-          timestamp: position.timestamp
+          timestamp: position.timestamp,
         };
         this.currentPosition = geoPosition;
         this.notifyCallbacks(geoPosition);
@@ -103,15 +103,15 @@ export class GeolocationService {
       (error) => {
         const geoError: GeolocationError = {
           code: error.code,
-          message: this.getErrorMessage(error.code)
+          message: this.getErrorMessage(error.code),
         };
         this.notifyError(geoError);
       },
       {
         enableHighAccuracy: true,
         timeout: 10000,
-        maximumAge: 30000 // 30 seconds
-      }
+        maximumAge: 30000, // 30 seconds
+      },
     );
   }
 
@@ -192,14 +192,14 @@ export class GeolocationService {
 
   private getErrorMessage(code: number): string {
     switch (code) {
-      case 1:
-        return 'Location access denied by user';
-      case 2:
-        return 'Location information unavailable';
-      case 3:
-        return 'Location request timeout';
-      default:
-        return 'Unknown geolocation error';
+    case 1:
+      return 'Location access denied by user';
+    case 2:
+      return 'Location information unavailable';
+    case 3:
+      return 'Location request timeout';
+    default:
+      return 'Unknown geolocation error';
     }
   }
 }

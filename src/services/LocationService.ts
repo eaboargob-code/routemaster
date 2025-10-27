@@ -68,7 +68,7 @@ export class LocationService {
     const defaultOptions = {
       enableHighAccuracy: true,
       timeout: 15000, // Increased timeout
-      maximumAge: 60000 // 1 minute
+      maximumAge: 60000, // 1 minute
     };
 
     const finalOptions = { ...defaultOptions, ...options };
@@ -77,7 +77,7 @@ export class LocationService {
       if (!this.isSupported()) {
         reject({
           code: 0,
-          message: 'Geolocation is not supported by this browser'
+          message: 'Geolocation is not supported by this browser',
         });
         return;
       }
@@ -92,7 +92,7 @@ export class LocationService {
               latitude: position.coords.latitude,
               longitude: position.coords.longitude,
               accuracy: position.coords.accuracy,
-              timestamp: position.timestamp
+              timestamp: position.timestamp,
             };
             this.currentPosition = geoPosition;
             resolve(geoPosition);
@@ -105,12 +105,12 @@ export class LocationService {
             } else {
               const geoError: GeolocationError = {
                 code: error.code,
-                message: this.getErrorMessage(error.code)
+                message: this.getErrorMessage(error.code),
               };
               reject(geoError);
             }
           },
-          opts
+          opts,
         );
       };
 
@@ -125,7 +125,7 @@ export class LocationService {
     const defaultOptions = {
       enableHighAccuracy: true,
       timeout: 10000,
-      maximumAge: 30000 // 30 seconds
+      maximumAge: 30000, // 30 seconds
     };
 
     const finalOptions = { ...defaultOptions, ...options };
@@ -133,7 +133,7 @@ export class LocationService {
     if (!this.isSupported()) {
       this.notifyError({
         code: 0,
-        message: 'Geolocation is not supported by this browser'
+        message: 'Geolocation is not supported by this browser',
       });
       return;
     }
@@ -148,7 +148,7 @@ export class LocationService {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy,
-          timestamp: position.timestamp
+          timestamp: position.timestamp,
         };
         this.currentPosition = geoPosition;
         this.notifyCallbacks(geoPosition);
@@ -156,11 +156,11 @@ export class LocationService {
       (error) => {
         const geoError: GeolocationError = {
           code: error.code,
-          message: this.getErrorMessage(error.code)
+          message: this.getErrorMessage(error.code),
         };
         this.notifyError(geoError);
       },
-      finalOptions
+      finalOptions,
     );
   }
 
@@ -216,7 +216,7 @@ export class LocationService {
     schoolId: string,
     tripId: string,
     driverId: string,
-    position?: GeolocationPosition
+    position?: GeolocationPosition,
   ): Promise<void> {
     try {
       const currentPos = position || this.currentPosition;
@@ -230,7 +230,7 @@ export class LocationService {
         accuracy: currentPos.accuracy,
         timestamp: serverTimestamp(),
         tripId,
-        driverId
+        driverId,
       };
 
       // Update current location in trip document
@@ -241,10 +241,10 @@ export class LocationService {
             latitude: currentPos.latitude,
             longitude: currentPos.longitude,
             accuracy: currentPos.accuracy,
-            timestamp: serverTimestamp()
+            timestamp: serverTimestamp(),
           },
-          lastLocationUpdate: serverTimestamp()
-        }
+          lastLocationUpdate: serverTimestamp(),
+        },
       );
 
       // Also update driver's last known location
@@ -255,9 +255,9 @@ export class LocationService {
             latitude: currentPos.latitude,
             longitude: currentPos.longitude,
             accuracy: currentPos.accuracy,
-            timestamp: serverTimestamp()
-          }
-        }
+            timestamp: serverTimestamp(),
+          },
+        },
       );
 
     } catch (error) {
@@ -273,13 +273,13 @@ export class LocationService {
     schoolId: string,
     tripId: string,
     driverId: string,
-    updateInterval: number = 30000 // 30 seconds
+    updateInterval: number = 30000, // 30 seconds
   ): number {
     // Start watching position
     this.startWatching({
       enableHighAccuracy: true,
       timeout: 10000,
-      maximumAge: 30000
+      maximumAge: 30000,
     });
 
     // Set up automatic updates
@@ -309,7 +309,7 @@ export class LocationService {
     lat1: number,
     lon1: number,
     lat2: number,
-    lon2: number
+    lon2: number,
   ): number {
     const R = 6371; // Earth's radius in kilometers
     const dLat = this.toRadians(lat2 - lat1);
@@ -332,7 +332,7 @@ export class LocationService {
     currentLon: number,
     targetLat: number,
     targetLon: number,
-    radiusKm: number
+    radiusKm: number,
   ): boolean {
     const distance = this.calculateDistance(currentLat, currentLon, targetLat, targetLon);
     return distance <= radiusKm;
@@ -370,14 +370,14 @@ export class LocationService {
 
   private getErrorMessage(code: number): string {
     switch (code) {
-      case 1:
-        return 'Location access denied by user';
-      case 2:
-        return 'Location information unavailable';
-      case 3:
-        return 'Location request timeout';
-      default:
-        return 'Unknown geolocation error';
+    case 1:
+      return 'Location access denied by user';
+    case 2:
+      return 'Location information unavailable';
+    case 3:
+      return 'Location request timeout';
+    default:
+      return 'Unknown geolocation error';
     }
   }
 

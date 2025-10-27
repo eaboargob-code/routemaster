@@ -23,7 +23,7 @@ import {
   QueryConstraint,
   serverTimestamp,
   runTransaction,
-  Transaction
+  Transaction,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { featureFlags } from '@/config/featureFlags';
@@ -32,7 +32,7 @@ import type {
   RealtimeSubscription, 
   CacheEntry, 
   PerformanceMetrics,
-  AppError 
+  AppError, 
 } from '@/types/shared';
 
 /**
@@ -65,17 +65,17 @@ export class FirebaseService {
         const docRef = doc(db, operation.collection, operation.docId);
         
         switch (operation.type) {
-          case 'create':
-          case 'update':
-            batch.set(docRef, {
-              ...operation.data,
-              updatedAt: serverTimestamp(),
-            }, { merge: operation.type === 'update' });
-            break;
+        case 'create':
+        case 'update':
+          batch.set(docRef, {
+            ...operation.data,
+            updatedAt: serverTimestamp(),
+          }, { merge: operation.type === 'update' });
+          break;
             
-          case 'delete':
-            batch.delete(docRef);
-            break;
+        case 'delete':
+          batch.delete(docRef);
+          break;
         }
       });
 
@@ -101,7 +101,7 @@ export class FirebaseService {
   static async optimisticUpdate<T>(
     path: string, 
     data: Partial<T>,
-    optimisticData?: T
+    optimisticData?: T,
   ): Promise<void> {
     if (!featureFlags.optimisticUpdates) {
       return this.regularUpdate(path, data);
@@ -167,7 +167,7 @@ export class FirebaseService {
     path: string,
     constraints: QueryConstraint[] = [],
     callback: (data: any) => void,
-    errorCallback?: (error: Error) => void
+    errorCallback?: (error: Error) => void,
   ): string {
     const subscriptionId = `${path}_${Date.now()}_${Math.random()}`;
     
@@ -194,7 +194,7 @@ export class FirebaseService {
           if (errorCallback) {
             errorCallback(error);
           }
-        }
+        },
       );
 
       // Store subscription for cleanup

@@ -19,7 +19,7 @@ import {
   Bug,
   Zap,
   Clock,
-  Users
+  Users,
 } from 'lucide-react';
 
 import { errorHandler, ErrorCategory, ErrorSeverity } from '@/lib/errorHandler';
@@ -66,8 +66,8 @@ const SystemIntegration: React.FC = () => {
         performance: {
           pageLoadTime: performance.now(),
           memoryUsage: (performance as any).memory?.usedJSHeapSize || 0,
-          cacheHitRate: Object.values(cacheStats).reduce((acc, stat) => acc + stat.hitRate, 0) / Object.keys(cacheStats).length
-        }
+          cacheHitRate: Object.values(cacheStats).reduce((acc, stat) => acc + stat.hitRate, 0) / Object.keys(cacheStats).length,
+        },
       };
       
       setStats(stats);
@@ -77,7 +77,7 @@ const SystemIntegration: React.FC = () => {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.MEDIUM,
-        { component: 'SystemIntegration', action: 'load_stats' }
+        { component: 'SystemIntegration', action: 'load_stats' },
       );
     } finally {
       setIsLoading(false);
@@ -109,7 +109,7 @@ const SystemIntegration: React.FC = () => {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { component: 'SystemIntegration', action: 'test_cache' }
+        { component: 'SystemIntegration', action: 'test_cache' },
       );
       setTestResults(prev => ({ ...prev, cache: false }));
       return false;
@@ -123,7 +123,7 @@ const SystemIntegration: React.FC = () => {
         new Error('Test error for system integration'),
         ErrorCategory.VALIDATION,
         ErrorSeverity.LOW,
-        { component: 'SystemIntegration', action: 'test_error', isTest: true }
+        { component: 'SystemIntegration', action: 'test_error', isTest: true },
       );
       
       const success = !!errorId;
@@ -145,8 +145,8 @@ const SystemIntegration: React.FC = () => {
         name: 'system_integration_test',
         parameters: {
           test_type: 'monitoring',
-          timestamp: Date.now()
-        }
+          timestamp: Date.now(),
+        },
       });
       
       monitoring.trackPerformanceMetric('test_metric', 123.45, 'ms', { test: true });
@@ -170,7 +170,7 @@ const SystemIntegration: React.FC = () => {
       const results = await Promise.all([
         testCacheSystem(),
         testErrorSystem(),
-        testMonitoringSystem()
+        testMonitoringSystem(),
       ]);
       
       const allPassed = results.every(result => result);
@@ -224,7 +224,7 @@ const SystemIntegration: React.FC = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Cache System</CardTitle>
-                <HardDrive className="h-4 w-4 text-blue-600" />
+            <HardDrive className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">
@@ -336,7 +336,7 @@ const SystemIntegration: React.FC = () => {
                         </div>
                         <div className="flex justify-between">
                           <span>Hit Rate:</span>
-                          <Badge variant={cacheStats.hitRate > 0.7 ? "default" : "destructive"}>
+                          <Badge variant={cacheStats.hitRate > 0.7 ? 'default' : 'destructive'}>
                             {(cacheStats.hitRate * 100).toFixed(1)}%
                           </Badge>
                         </div>

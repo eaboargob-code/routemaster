@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import type { School } from "./types";
-import { getSchoolsSummary } from "./functions";
+import { useEffect, useState } from 'react';
+import type { School } from './types';
+import { getSchoolsSummary } from './functions';
 
 interface UseSchoolsResult {
   data: School[];
@@ -23,7 +23,7 @@ export function useSchools(): UseSchoolsResult {
           setData(list);
           setLoading(false);
         } else {
-          setError(new Error(res.error || "Failed to load schools"));
+          setError(new Error(res.error || 'Failed to load schools'));
           setData([]);
           setLoading(false);
         }

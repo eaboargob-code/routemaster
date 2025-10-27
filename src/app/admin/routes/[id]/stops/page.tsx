@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import {
   Card,
@@ -7,25 +7,25 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Pin, ArrowLeft, PlusCircle, Trash2, Pencil } from "lucide-react";
-import { useProfile } from "@/lib/useProfileSimple";
-import { useState, useEffect, useMemo, use } from "react";
-import { getRouteById, listStopsForRoute, addStopToRoute, updateStop, deleteStop } from "@/lib/firestoreQueries";
-import { Skeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import type { DocumentData } from "firebase/firestore";
+} from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Pin, ArrowLeft, PlusCircle, Trash2, Pencil } from 'lucide-react';
+import { useProfile } from '@/lib/useProfileSimple';
+import { useState, useEffect, useMemo, use } from 'react';
+import { getRouteById, listStopsForRoute, addStopToRoute, updateStop, deleteStop } from '@/lib/firestoreQueries';
+import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import type { DocumentData } from 'firebase/firestore';
 
 interface Stop extends DocumentData {
   id: string;
@@ -37,10 +37,10 @@ interface Stop extends DocumentData {
 }
 
 const stopSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  order: z.coerce.number().int("Order must be a whole number"),
-  lat: z.coerce.number().min(-90).max(90, "Invalid latitude"),
-  lng: z.coerce.number().min(-180).max(180, "Invalid longitude"),
+  name: z.string().min(1, 'Name is required'),
+  order: z.coerce.number().int('Order must be a whole number'),
+  lat: z.coerce.number().min(-90).max(90, 'Invalid latitude'),
+  lng: z.coerce.number().min(-180).max(180, 'Invalid longitude'),
   scheduledTime: z.string().optional(),
 });
 
@@ -54,12 +54,12 @@ function StopForm({ routeId, schoolId, stop, onComplete }: { routeId: string, sc
   const form = useForm<StopFormValues>({
     resolver: zodResolver(stopSchema),
     defaultValues: {
-      name: stop?.name || "",
+      name: stop?.name || '',
       order: stop?.order || 0,
       lat: stop?.lat || 0,
       lng: stop?.lng || 0,
-      scheduledTime: stop?.scheduledTime || "",
-    }
+      scheduledTime: stop?.scheduledTime || '',
+    },
   });
 
   const onSubmit = async (values: StopFormValues) => {
@@ -67,14 +67,14 @@ function StopForm({ routeId, schoolId, stop, onComplete }: { routeId: string, sc
     try {
       if (isEditMode) {
         await updateStop(schoolId, routeId, stop.id, values);
-        toast({ title: "Stop updated!" });
+        toast({ title: 'Stop updated!' });
       } else {
         await addStopToRoute(schoolId, routeId, values);
-        toast({ title: "Stop added!" });
+        toast({ title: 'Stop added!' });
       }
       onComplete();
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Save failed", description: e.message });
+      toast({ variant: 'destructive', title: 'Save failed', description: e.message });
     } finally {
       setIsSubmitting(false);
     }
@@ -100,7 +100,7 @@ function StopForm({ routeId, schoolId, stop, onComplete }: { routeId: string, sc
         )} />
         <DialogFooter>
           <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
-          <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving..." : "Save Stop"}</Button>
+          <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Saving...' : 'Save Stop'}</Button>
         </DialogFooter>
       </form>
     </Form>
@@ -127,9 +127,9 @@ function RouteStopsClientPage({ routeId }: { routeId: string }) {
       try {
         const [routeData, stopsData] = await Promise.all([
           getRouteById(schoolId, routeId),
-          listStopsForRoute(schoolId, routeId)
+          listStopsForRoute(schoolId, routeId),
         ]);
-        if (!routeData) throw new Error("Route not found");
+        if (!routeData) throw new Error('Route not found');
         setRoute(routeData);
         setStops(stopsData as Stop[]);
       } catch (e: any) {
@@ -152,30 +152,30 @@ function RouteStopsClientPage({ routeId }: { routeId: string }) {
     if (!schoolId || !routeId) return;
     try {
       await deleteStop(schoolId, routeId, stopId);
-      toast({ title: "Stop deleted" });
+      toast({ title: 'Stop deleted' });
       onActionComplete();
     } catch(e: any) {
-      toast({ variant: "destructive", title: "Delete failed", description: e.message });
+      toast({ variant: 'destructive', title: 'Delete failed', description: e.message });
     }
-  }
+  };
 
   if (profileLoading || loading) {
-    return <Skeleton className="h-96 w-full" />
+    return <Skeleton className="h-96 w-full" />;
   }
 
   if (error) {
-    return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
+    return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>;
   }
   
   if (!route) {
-    return <Alert><AlertTitle>Not Found</AlertTitle><AlertDescription>The requested route could not be found.</AlertDescription></Alert>
+    return <Alert><AlertTitle>Not Found</AlertTitle><AlertDescription>The requested route could not be found.</AlertDescription></Alert>;
   }
 
   return (
     <Card>
       <CardHeader>
         <Link href="/admin/routes" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-2">
-            <ArrowLeft className="h-4 w-4" /> Back to Routes
+          <ArrowLeft className="h-4 w-4" /> Back to Routes
         </Link>
         <div className="flex justify-between items-start">
           <div>
@@ -223,7 +223,7 @@ function RouteStopsClientPage({ routeId }: { routeId: string }) {
                 <TableCell className="font-medium">{stop.name}</TableCell>
                 <TableCell>{stop.lat}</TableCell>
                 <TableCell>{stop.lng}</TableCell>
-                <TableCell>{stop.scheduledTime || "N/A"}</TableCell>
+                <TableCell>{stop.scheduledTime || 'N/A'}</TableCell>
                 <TableCell className="text-right flex items-center justify-end gap-2">
                   <Dialog>
                     <DialogTrigger asChild><Button variant="ghost" size="icon"><Pencil className="h-4 w-4"/></Button></DialogTrigger>
@@ -256,6 +256,6 @@ function RouteStopsClientPage({ routeId }: { routeId: string }) {
 
 // This is a server component wrapper to handle the params promise
 export default async function RouteStopsPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
-    return <RouteStopsClientPage routeId={id} />;
+  const { id } = await params;
+  return <RouteStopsClientPage routeId={id} />;
 }

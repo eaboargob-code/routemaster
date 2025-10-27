@@ -33,7 +33,7 @@ export { ErrorBoundary, ComponentErrorBoundary, PageErrorBoundary, CriticalError
 export const createCachedFunction = <T extends any[], R>(
   fn: (...args: T) => Promise<R>,
   keyGenerator: (...args: T) => string,
-  ttl?: number
+  ttl?: number,
 ) => {
   return async (...args: T): Promise<R> => {
     const cacheKey = keyGenerator(...args);
@@ -53,7 +53,7 @@ export const createCachedFunction = <T extends any[], R>(
 
 export const createMonitoredFunction = <T extends any[], R>(
   fn: (...args: T) => Promise<R>,
-  eventName: string
+  eventName: string,
 ) => {
   return measurePerformance(eventName, fn);
 };
@@ -61,7 +61,7 @@ export const createMonitoredFunction = <T extends any[], R>(
 export const createSafeFunction = <T extends any[], R>(
   fn: (...args: T) => Promise<R>,
   category: ErrorCategory = ErrorCategory.UNKNOWN,
-  defaultValue?: R
+  defaultValue?: R,
 ) => {
   return async (...args: T): Promise<R | typeof defaultValue> => {
     try {
@@ -71,7 +71,7 @@ export const createSafeFunction = <T extends any[], R>(
         error as Error,
         category,
         ErrorSeverity.MEDIUM,
-        { functionName: fn.name, args }
+        { functionName: fn.name, args },
       );
       return defaultValue as R;
     }
@@ -112,9 +112,9 @@ export const performSystemHealthCheck = async (): Promise<{
       health,
       cacheStats,
       errorStats,
-      avgHitRate
+      avgHitRate,
     },
-    recommendations
+    recommendations,
   };
 };
 
@@ -123,7 +123,7 @@ export const setupComponentSystems = (componentName: string) => {
   // Track component initialization
   monitoring.trackEvent({ 
     name: 'component_setup', 
-    parameters: { component: componentName } 
+    parameters: { component: componentName }, 
   });
   
   return {
@@ -133,7 +133,7 @@ export const setupComponentSystems = (componentName: string) => {
         error,
         ErrorCategory.UI,
         ErrorSeverity.MEDIUM,
-        { component: componentName, ...context }
+        { component: componentName, ...context },
       ),
     
     // Pre-configured cache key generator
@@ -146,6 +146,6 @@ export const setupComponentSystems = (componentName: string) => {
     
     // Performance measurement
     measurePerformance: <T>(name: string, fn: () => Promise<T>) =>
-      measurePerformance(`${componentName}_${name}`, fn)
+      measurePerformance(`${componentName}_${name}`, fn),
   };
 };

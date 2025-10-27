@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useProfile } from "@/lib/useProfileSimple";
-import { Timestamp, collection, query, where, onSnapshot, getDocs } from "firebase/firestore";
-import { scol } from "@/lib/schoolPath";
-import { useToast } from "@/hooks/use-toast";
-import { db, auth } from "@/lib/firebase";
+import { useState, useEffect } from 'react';
+import { useProfile } from '@/lib/useProfileSimple';
+import { Timestamp, collection, query, where, onSnapshot, getDocs } from 'firebase/firestore';
+import { scol } from '@/lib/schoolPath';
+import { useToast } from '@/hooks/use-toast';
+import { db, auth } from '@/lib/firebase';
 import {
   Dialog,
   DialogContent,
@@ -14,16 +14,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Calendar, UserX, Clock, AlertTriangle, Phone, CheckCircle } from "lucide-react";
-import { TripEvents } from "@/lib/events";
-import { AbsenceService } from "@/services/admin/AbsenceService";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Calendar, UserX, Clock, AlertTriangle, Phone, CheckCircle } from 'lucide-react';
+import { TripEvents } from '@/lib/events';
+import { AbsenceService } from '@/services/admin/AbsenceService';
 
 // Parent requests are always auto-approved; trip marking handled by AbsenceService.
 
@@ -40,7 +40,7 @@ interface AbsenceRequestDialogProps {
 
 interface Trip {
   id: string;
-  status: "active" | "ended";
+  status: 'active' | 'ended';
   startedAt?: any;
   endedAt?: any;
   students: string[];
@@ -49,9 +49,9 @@ interface Trip {
 export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [reason, setReason] = useState("");
+  const [selectedDate, setSelectedDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [reason, setReason] = useState('');
   const [isMultiDay, setIsMultiDay] = useState(false);
   const [hasActiveTripToday, setHasActiveTripToday] = useState(false);
   const [activeTripStarted, setActiveTripStarted] = useState(false);
@@ -87,7 +87,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
     // Query for active trips today that include this student
     const tripsQuery = query(
       collection(db, `schools/${profile.schoolId}/trips`),
-      where("startedAt", ">=", startOfToday())
+      where('startedAt', '>=', startOfToday()),
     );
 
     const unsubscribe = onSnapshot(tripsQuery, async (snapshot) => {
@@ -98,10 +98,10 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
         const tripData = tripDoc.data() as Trip;
         
         // Check if trip is active and not ended
-        if (tripData.status === "active" && !tripData.endedAt) {
+        if (tripData.status === 'active' && !tripData.endedAt) {
           // Check if this student is in the trip's passengers
           const passengersRef = collection(db, `schools/${profile.schoolId}/trips/${tripDoc.id}/passengers`);
-          const passengerQuery = query(passengersRef, where("studentId", "==", student.id));
+          const passengerQuery = query(passengersRef, where('studentId', '==', student.id));
           const passengerSnap = await getDocs(passengerQuery);
           
           if (!passengerSnap.empty) {
@@ -135,7 +135,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
   }, [selectedDate, hasActiveTripToday, activeTripStarted]);
 
   const getAbsenceType = () => {
-    if (!selectedDate) return "advance";
+    if (!selectedDate) return 'advance';
     
     const selectedDateObj = new Date(selectedDate);
     const isToday = selectedDateObj.toDateString() === today.toDateString();
@@ -143,18 +143,18 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
     if (isToday && hasActiveTripToday) {
       // Check if trip has actually started (has startedAt timestamp)
       if (activeTripStarted) {
-        return "same_day_active_trip_started"; // Trip already started, needs approval
+        return 'same_day_active_trip_started'; // Trip already started, needs approval
       } else {
-        return "same_day_active_trip_before_start"; // Trip not started yet, auto-approve
+        return 'same_day_active_trip_before_start'; // Trip not started yet, auto-approve
       }
     } else if (isToday) {
-      return "same_day_no_trip";
+      return 'same_day_no_trip';
     } else {
-      return "advance";
+      return 'advance';
     }
   };
 
-  const getStatusForAbsenceType = (_type: string) => "approved";
+  const getStatusForAbsenceType = (_type: string) => 'approved';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,17 +164,17 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
       selectedDate,
       reason,
       acknowledgeCall,
-      student: student?.name || student?.id
+      student: student?.name || student?.id,
     });
 
     if (!selectedDate) {
-      toast({ variant: "destructive", title: "Error", description: "Please select a date" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Please select a date' });
       console.log('❌ [AbsenceRequest] No date selected');
       return;
     }
 
     if (!reason.trim()) {
-      toast({ variant: "destructive", title: "Error", description: "Please provide a reason for the absence" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Please provide a reason for the absence' });
       console.log('❌ [AbsenceRequest] No reason provided');
       return;
     }
@@ -182,19 +182,19 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
     // No approval gating; requests are auto-approved
 
     if (!auth.currentUser) {
-      toast({ variant: "destructive", title: "Error", description: "You must be logged in to request an absence" });
+      toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to request an absence' });
       console.log('❌ [AbsenceRequest] User not authenticated');
       return;
     }
 
     if (!student?.id) {
-      toast({ variant: "destructive", title: "Error", description: "Student information is missing" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Student information is missing' });
       console.log('❌ [AbsenceRequest] Student ID missing');
       return;
     }
 
     if (!profile?.schoolId) {
-      toast({ variant: "destructive", title: "Error", description: "School information is missing" });
+      toast({ variant: 'destructive', title: 'Error', description: 'School information is missing' });
       console.log('❌ [AbsenceRequest] School ID missing');
       return;
     }
@@ -211,7 +211,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
         status,
         selectedDate,
         hasActiveTripToday,
-        activeTripStarted
+        activeTripStarted,
       });
 
       const absenceData = {
@@ -223,7 +223,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
         reason: reason.trim(),
         status,
         requestedBy: auth.currentUser.uid,
-        requestedAt: new Date()
+        requestedAt: new Date(),
       };
 
       console.log('📝 [AbsenceRequest] Submitting absence data:', absenceData);
@@ -246,7 +246,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
           const dayAbsenceData = {
             ...absenceData,
             date: new Date(currentDate),
-            status: dayStatus
+            status: dayStatus,
           };
           
           console.log(`📝 [AbsenceRequest] Creating absence for ${currentDate.toDateString()}:`, dayAbsenceData);
@@ -265,30 +265,30 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
 
       console.log('🎉 [AbsenceRequest] All processing completed successfully');
       
-      toast({ title: "Success", description: "Absence request submitted successfully" });
+      toast({ title: 'Success', description: 'Absence request submitted successfully' });
       setIsOpen(false);
       
     } catch (error) {
       console.error('❌ [AbsenceRequest] Error submitting absence request:', error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to submit absence request. Please try again." });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to submit absence request. Please try again.' });
     } finally {
-        setIsSubmitting(false);
-        console.log('🔄 [AbsenceRequest] Setting isSubmitting to false');
-      }
+      setIsSubmitting(false);
+      console.log('🔄 [AbsenceRequest] Setting isSubmitting to false');
+    }
   };
 
   const getDialogDescription = () => {
     const absenceType = getAbsenceType();
     
     switch (absenceType) {
-      case "same_day_active_trip":
-        return "Same-day absence request. This will be automatically approved and reflected in trip status.";
-      case "same_day_no_trip":
-        return "Same-day absence request. This will be automatically approved.";
-      case "advance":
-        return "Advance absence request. This will be automatically approved and drivers will be notified.";
-      default:
-        return "Submit an absence request for your child.";
+    case 'same_day_active_trip':
+      return 'Same-day absence request. This will be automatically approved and reflected in trip status.';
+    case 'same_day_no_trip':
+      return 'Same-day absence request. This will be automatically approved.';
+    case 'advance':
+      return 'Advance absence request. This will be automatically approved and drivers will be notified.';
+    default:
+      return 'Submit an absence request for your child.';
     }
   };
 
@@ -325,7 +325,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
           <div className="space-y-2">
             <Label htmlFor="absence-date" className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
-              {isMultiDay ? "Start Date" : "Absence Date"}
+              {isMultiDay ? 'Start Date' : 'Absence Date'}
             </Label>
             <Input
               id="absence-date"
@@ -339,8 +339,8 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
             />
             <p className="text-xs text-muted-foreground">
               {isMultiDay 
-                ? "Select the first day of absence. Multi-day requests are automatically approved."
-                : "You can request absences for today (if trip is active, requires call) or future dates (auto-approved)."
+                ? 'Select the first day of absence. Multi-day requests are automatically approved.'
+                : 'You can request absences for today (if trip is active, requires call) or future dates (auto-approved).'
               }
             </p>
           </div>
@@ -420,7 +420,7 @@ export function AbsenceRequestDialog({ student, children }: AbsenceRequestDialog
               type="submit"
               disabled={isSubmitting || !selectedDate || !reason.trim() || (isMultiDay && !endDate)}
             >
-              {isSubmitting ? "Submitting..." : "Submit Request"}
+              {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </Button>
           </DialogFooter>
         </form>

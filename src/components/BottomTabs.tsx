@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { Home, Users, Bell, User } from "lucide-react";
+import Link from 'next/link';
+import { Home, Users, Bell, User } from 'lucide-react';
 
 interface BottomTabsProps {
   onNotifications?: () => void;

@@ -44,15 +44,15 @@ const deleteTripsFlow = ai.defineFlow(
     const snapshot = await tripsRef.get();
 
     if (snapshot.empty) {
-        return { success: true, deletedCount: 0, message: "No trips found to delete." };
+      return { success: true, deletedCount: 0, message: 'No trips found to delete.' };
     }
 
     const bulkWriter = db.bulkWriter();
     let deletedCount = 0;
     
     snapshot.docs.forEach(doc => {
-        db.recursiveDelete(doc.ref, bulkWriter);
-        deletedCount++;
+      db.recursiveDelete(doc.ref, bulkWriter);
+      deletedCount++;
     });
 
     await bulkWriter.close();
@@ -62,7 +62,7 @@ const deleteTripsFlow = ai.defineFlow(
       deletedCount: deletedCount,
       message: `Successfully deleted ${deletedCount} trips and their subcollections.`,
     };
-  }
+  },
 );
 
 export { deleteTrips };

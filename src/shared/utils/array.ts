@@ -33,7 +33,7 @@ export function unique<T>(arr: T[]): T[] {
  */
 export function groupBy<T, K extends string | number | symbol>(
   arr: T[],
-  keyFn: (item: T) => K
+  keyFn: (item: T) => K,
 ): Record<K, T[]> {
   return arr.reduce((groups, item) => {
     const key = keyFn(item);
@@ -64,7 +64,7 @@ export function compact<T>(arr: (T | null | undefined)[]): T[] {
 export function sortBy<T>(
   arr: T[],
   keyFn: (item: T) => string | number | Date,
-  direction: 'asc' | 'desc' = 'asc'
+  direction: 'asc' | 'desc' = 'asc',
 ): T[] {
   return [...arr].sort((a, b) => {
     const aVal = keyFn(a);

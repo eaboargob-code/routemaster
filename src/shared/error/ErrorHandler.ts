@@ -194,7 +194,7 @@ export class RetryService {
    */
   static async withRetry<T>(
     fn: () => Promise<T>,
-    options: RetryOptions = {}
+    options: RetryOptions = {},
   ): Promise<T> {
     const {
       maxRetries = 3,
@@ -222,7 +222,7 @@ export class RetryService {
         // Calculate delay with exponential backoff
         const delay = Math.min(
           baseDelay * Math.pow(backoffFactor, attempt),
-          maxDelay
+          maxDelay,
         );
 
         // Add jitter to prevent thundering herd
@@ -277,7 +277,7 @@ export class ErrorHandler {
    */
   static createAppError(
     error: any,
-    context?: AppError['context']
+    context?: AppError['context'],
   ): AppError {
     const classification = ErrorClassifier.classify(error);
     
@@ -303,7 +303,7 @@ export class ErrorHandler {
    */
   async handleError(
     error: any,
-    context?: AppError['context']
+    context?: AppError['context'],
   ): Promise<AppError> {
     const appError = ErrorHandler.createAppError(error, context);
 
@@ -336,7 +336,7 @@ export class ErrorHandler {
   async executeWithHandling<T>(
     fn: () => Promise<T>,
     context?: AppError['context'],
-    retryOptions?: RetryOptions
+    retryOptions?: RetryOptions,
   ): Promise<T> {
     const options = { ...this.options.defaultRetryOptions, ...retryOptions };
     
@@ -381,20 +381,20 @@ export class ErrorHandler {
 
   private static generateUserMessage(type: ErrorType, error: any): string {
     switch (type) {
-      case ErrorType.NETWORK:
-        return 'Network connection issue. Please check your internet connection and try again.';
-      case ErrorType.AUTHENTICATION:
-        return 'Authentication failed. Please log in again.';
-      case ErrorType.AUTHORIZATION:
-        return 'You do not have permission to perform this action.';
-      case ErrorType.VALIDATION:
-        return 'Please check your input and try again.';
-      case ErrorType.DATABASE:
-        return 'Database temporarily unavailable. Please try again in a moment.';
-      case ErrorType.EXTERNAL_API:
-        return 'External service temporarily unavailable. Please try again later.';
-      default:
-        return 'An unexpected error occurred. Please try again or contact support.';
+    case ErrorType.NETWORK:
+      return 'Network connection issue. Please check your internet connection and try again.';
+    case ErrorType.AUTHENTICATION:
+      return 'Authentication failed. Please log in again.';
+    case ErrorType.AUTHORIZATION:
+      return 'You do not have permission to perform this action.';
+    case ErrorType.VALIDATION:
+      return 'Please check your input and try again.';
+    case ErrorType.DATABASE:
+      return 'Database temporarily unavailable. Please try again in a moment.';
+    case ErrorType.EXTERNAL_API:
+      return 'External service temporarily unavailable. Please try again later.';
+    default:
+      return 'An unexpected error occurred. Please try again or contact support.';
     }
   }
 
@@ -413,15 +413,15 @@ export class ErrorHandler {
 
   private getLogLevel(severity: ErrorSeverity): 'error' | 'warn' | 'info' {
     switch (severity) {
-      case ErrorSeverity.CRITICAL:
-      case ErrorSeverity.HIGH:
-        return 'error';
-      case ErrorSeverity.MEDIUM:
-        return 'warn';
-      case ErrorSeverity.LOW:
-        return 'info';
-      default:
-        return 'error';
+    case ErrorSeverity.CRITICAL:
+    case ErrorSeverity.HIGH:
+      return 'error';
+    case ErrorSeverity.MEDIUM:
+      return 'warn';
+    case ErrorSeverity.LOW:
+      return 'info';
+    default:
+      return 'error';
     }
   }
 
@@ -471,7 +471,7 @@ export const errorHandler = {
   execute: <T>(
     fn: () => Promise<T>,
     context?: AppError['context'],
-    retryOptions?: RetryOptions
+    retryOptions?: RetryOptions,
   ) => globalErrorHandler.executeWithHandling(fn, context, retryOptions),
   
   retry: <T>(fn: () => Promise<T>, options?: RetryOptions) =>

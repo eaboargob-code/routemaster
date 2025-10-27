@@ -52,7 +52,7 @@ export class QueryCache {
     this.cache.set(key, {
       data,
       timestamp: Date.now(),
-      ttl: ttl || this.defaultTTL
+      ttl: ttl || this.defaultTTL,
     });
   }
 
@@ -91,7 +91,7 @@ export class QueryCache {
       validEntries,
       expiredEntries,
       maxSize: this.maxSize,
-      defaultTTL: this.defaultTTL
+      defaultTTL: this.defaultTTL,
     };
   }
 
@@ -117,7 +117,7 @@ export class QueryCache {
   async cachedQuery<T>(
     key: string,
     queryFn: () => Promise<T>,
-    ttl?: number
+    ttl?: number,
   ): Promise<T> {
     // Check cache first
     const cached = this.get<T>(key);
@@ -156,23 +156,23 @@ export class QueryCache {
 // Global query cache instance
 export const queryCache = new QueryCache({
   defaultTTL: 5 * 60 * 1000, // 5 minutes
-  maxSize: 200 // 200 entries
+  maxSize: 200, // 200 entries
 });
 
 // Specialized caches for different data types
 export const studentCache = new QueryCache({
   defaultTTL: 10 * 60 * 1000, // 10 minutes for student data
-  maxSize: 50
+  maxSize: 50,
 });
 
 export const tripCache = new QueryCache({
   defaultTTL: 2 * 60 * 1000, // 2 minutes for trip data (more dynamic)
-  maxSize: 30
+  maxSize: 30,
 });
 
 export const schoolCache = new QueryCache({
   defaultTTL: 30 * 60 * 1000, // 30 minutes for school data (rarely changes)
-  maxSize: 10
+  maxSize: 10,
 });
 
 // Cleanup function to run periodically

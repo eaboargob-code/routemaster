@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useToast } from "@/hooks/use-toast";
-import { getSchools, getSchoolSubscription, getSchoolUsage, setSchoolSubscription, setSchoolUsage } from "@/lib/superadmin/firestore";
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
+import { getSchools, getSchoolSubscription, getSchoolUsage, setSchoolSubscription, setSchoolUsage } from '@/lib/superadmin/firestore';
 import { 
   CreditCard, 
   Calendar, 
@@ -24,8 +24,8 @@ import {
   Search,
   Filter,
   Wallet,
-  TrendingUp
-} from "lucide-react";
+  TrendingUp,
+} from 'lucide-react';
 
 interface Subscription {
   id: string;
@@ -55,15 +55,15 @@ interface ExtendSubscriptionData {
 export function SubscriptionStatus() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [planFilter, setPlanFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState('');
+  const [planFilter, setPlanFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
   const [extendData, setExtendData] = useState<ExtendSubscriptionData>({
     subscriptionId: '',
     months: 1,
     amount: 0,
-    paymentMethod: 'manual'
+    paymentMethod: 'manual',
   });
   const { toast } = useToast();
 
@@ -77,8 +77,8 @@ export function SubscriptionStatus() {
             getSchoolSubscription(school.id),
             getSchoolUsage(school.id),
           ]);
-          const plan = (sub?.plan as any) || "free";
-          const status = (sub?.status as any) || "trial";
+          const plan = (sub?.plan as any) || 'free';
+          const status = (sub?.status as any) || 'trial';
           const monthlyPrice = sub?.pricePerSeat ?? 0;
           const maxStudents = sub?.seats ?? 0;
           const expirationDate = sub?.renewalDate ? new Date(sub.renewalDate) : new Date();
@@ -99,12 +99,12 @@ export function SubscriptionStatus() {
             lastPayment: undefined,
             nextBilling: undefined,
           } as Subscription;
-        })
+        }),
       );
       setSubscriptions(data);
     } catch (err: any) {
-      console.error("Failed to load subscriptions", err);
-      toast({ title: "Failed to load subscriptions", description: err?.message || "Unexpected error", variant: "destructive" });
+      console.error('Failed to load subscriptions', err);
+      toast({ title: 'Failed to load subscriptions', description: err?.message || 'Unexpected error', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -118,68 +118,68 @@ export function SubscriptionStatus() {
     // Mock data for demonstration
     const mockSubscriptions: Subscription[] = [
       {
-        id: "sub1",
-        schoolId: "school1",
-        schoolName: "Lincoln Elementary School",
-        plan: "premium",
-        status: "active",
+        id: 'sub1',
+        schoolId: 'school1',
+        schoolName: 'Lincoln Elementary School',
+        plan: 'premium',
+        status: 'active',
         startDate: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
         expirationDate: new Date(Date.now() + 275 * 24 * 60 * 60 * 1000),
         remainingBalance: 450.00,
         monthlyPrice: 150.00,
         maxBuses: 10,
         maxStudents: 500,
-        features: ["Real-time tracking", "Parent app", "Route optimization", "Analytics"],
-        paymentMethod: "Credit Card",
+        features: ['Real-time tracking', 'Parent app', 'Route optimization', 'Analytics'],
+        paymentMethod: 'Credit Card',
         lastPayment: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-        nextBilling: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        nextBilling: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       },
       {
-        id: "sub2",
-        schoolId: "school2",
-        schoolName: "Washington High School",
-        plan: "enterprise",
-        status: "active",
+        id: 'sub2',
+        schoolId: 'school2',
+        schoolName: 'Washington High School',
+        plan: 'enterprise',
+        status: 'active',
         startDate: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000),
         expirationDate: new Date(Date.now() + 185 * 24 * 60 * 60 * 1000),
         remainingBalance: 1200.00,
         monthlyPrice: 300.00,
         maxBuses: 25,
         maxStudents: 1500,
-        features: ["All Premium features", "Custom branding", "API access", "Priority support"],
-        paymentMethod: "Bank Transfer",
+        features: ['All Premium features', 'Custom branding', 'API access', 'Priority support'],
+        paymentMethod: 'Bank Transfer',
         lastPayment: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-        nextBilling: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000)
+        nextBilling: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
       },
       {
-        id: "sub3",
-        schoolId: "school3",
-        schoolName: "Roosevelt Middle School",
-        plan: "basic",
-        status: "expired",
+        id: 'sub3',
+        schoolId: 'school3',
+        schoolName: 'Roosevelt Middle School',
+        plan: 'basic',
+        status: 'expired',
         startDate: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000),
         expirationDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
         remainingBalance: 0,
         monthlyPrice: 75.00,
         maxBuses: 5,
         maxStudents: 200,
-        features: ["Basic tracking", "Parent notifications"],
-        paymentMethod: "Credit Card",
-        lastPayment: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000)
+        features: ['Basic tracking', 'Parent notifications'],
+        paymentMethod: 'Credit Card',
+        lastPayment: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
       },
       {
-        id: "sub4",
-        schoolId: "school4",
-        schoolName: "Jefferson Elementary",
-        plan: "free",
-        status: "trial",
+        id: 'sub4',
+        schoolId: 'school4',
+        schoolName: 'Jefferson Elementary',
+        plan: 'free',
+        status: 'trial',
         startDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
         expirationDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
         monthlyPrice: 0,
         maxBuses: 2,
         maxStudents: 50,
-        features: ["Basic tracking (limited)"]
-      }
+        features: ['Basic tracking (limited)'],
+      },
     ];
 
     setSubscriptions(mockSubscriptions);
@@ -191,8 +191,8 @@ export function SubscriptionStatus() {
       sub.schoolName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       sub.schoolId.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesPlan = planFilter === "all" || sub.plan === planFilter;
-    const matchesStatus = statusFilter === "all" || sub.status === statusFilter;
+    const matchesPlan = planFilter === 'all' || sub.plan === planFilter;
+    const matchesStatus = statusFilter === 'all' || sub.status === statusFilter;
     
     return matchesSearch && matchesPlan && matchesStatus;
   });
@@ -216,12 +216,12 @@ export function SubscriptionStatus() {
       setSubscriptions(subscriptions.map(s => 
         s.id === extendData.subscriptionId 
           ? { 
-              ...s, 
-              expirationDate: newExpirationDate,
-              status: 'active' as const,
-              remainingBalance: (s.remainingBalance || 0) + extendData.amount
-            }
-          : s
+            ...s, 
+            expirationDate: newExpirationDate,
+            status: 'active' as const,
+            remainingBalance: (s.remainingBalance || 0) + extendData.amount,
+          }
+          : s,
       ));
     }
     
@@ -230,7 +230,7 @@ export function SubscriptionStatus() {
       subscriptionId: '',
       months: 1,
       amount: 0,
-      paymentMethod: 'manual'
+      paymentMethod: 'manual',
     });
   };
 
@@ -238,37 +238,37 @@ export function SubscriptionStatus() {
     setSubscriptions(subscriptions.map(s => 
       s.id === subscriptionId 
         ? { ...s, status: 'cancelled' as const }
-        : s
+        : s,
     ));
   };
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case "active": return "default";
-      case "expired": return "destructive";
-      case "cancelled": return "secondary";
-      case "trial": return "outline";
-      default: return "outline";
+    case 'active': return 'default';
+    case 'expired': return 'destructive';
+    case 'cancelled': return 'secondary';
+    case 'trial': return 'outline';
+    default: return 'outline';
     }
   };
 
   const getPlanBadgeVariant = (plan: string) => {
     switch (plan) {
-      case "free": return "secondary";
-      case "basic": return "outline";
-      case "premium": return "default";
-      case "enterprise": return "destructive";
-      default: return "outline";
+    case 'free': return 'secondary';
+    case 'basic': return 'outline';
+    case 'premium': return 'default';
+    case 'enterprise': return 'destructive';
+    default: return 'outline';
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "active": return <CheckCircle className="h-4 w-4 text-green-600" />;
-      case "expired": return <AlertTriangle className="h-4 w-4 text-red-600" />;
-      case "cancelled": return <AlertTriangle className="h-4 w-4 text-gray-600" />;
-      case "trial": return <Clock className="h-4 w-4 text-blue-600" />;
-      default: return <Clock className="h-4 w-4" />;
+    case 'active': return <CheckCircle className="h-4 w-4 text-green-600" />;
+    case 'expired': return <AlertTriangle className="h-4 w-4 text-red-600" />;
+    case 'cancelled': return <AlertTriangle className="h-4 w-4 text-gray-600" />;
+    case 'trial': return <Clock className="h-4 w-4 text-blue-600" />;
+    default: return <Clock className="h-4 w-4" />;
     }
   };
 
@@ -488,7 +488,7 @@ export function SubscriptionStatus() {
                                 setExtendData({
                                   ...extendData,
                                   subscriptionId: subscription.id,
-                                  amount: subscription.monthlyPrice
+                                  amount: subscription.monthlyPrice,
                                 });
                                 setIsExtendModalOpen(true);
                               }}

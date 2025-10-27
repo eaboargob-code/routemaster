@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     if (!origin?.lat || !origin?.lng || !destination?.lat || !destination?.lng) {
       return NextResponse.json(
         { error: 'Invalid origin or destination coordinates' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     if (!apiKey) {
       return NextResponse.json(
         { error: 'Google Maps API key not configured' },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
 
         const result: ETAResponse = {
           etaMins: Math.max(2, etaMins), // Minimum 2 minutes for realistic school bus timing
-          distanceM: Math.round(actualRoadDistanceM)
+          distanceM: Math.round(actualRoadDistanceM),
         };
 
         return NextResponse.json(result);
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
       
       return NextResponse.json(
         { error: 'Failed to calculate distance and time' },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
       console.error('Distance Matrix element error:', element);
       return NextResponse.json(
         { error: 'No route found between origin and destination' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -140,7 +140,7 @@ export async function POST(request: NextRequest) {
     if (!duration || !distance) {
       return NextResponse.json(
         { error: 'Invalid response from Distance Matrix API' },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
 
     const result: ETAResponse = {
       etaMins,
-      distanceM
+      distanceM,
     };
 
     return NextResponse.json(result);
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
     console.error('ETA API error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

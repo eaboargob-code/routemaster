@@ -9,7 +9,7 @@ import {
   CollectionReference,
   Timestamp,
   serverTimestamp,
-  FieldValue
+  FieldValue,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
@@ -33,7 +33,7 @@ export function schoolCollection(schoolId: string, collectionName: string): Coll
 export function schoolDocument(
   schoolId: string, 
   collectionName: string, 
-  docId: string
+  docId: string,
 ): DocumentReference {
   return doc(db, 'schools', schoolId, collectionName, docId);
 }
@@ -63,7 +63,7 @@ export function globalDocument(collectionName: string, docId: string): DocumentR
  * @returns Date object or null if invalid
  */
 export function timestampToDate(
-  timestamp: Timestamp | Date | number | string | null | undefined
+  timestamp: Timestamp | Date | number | string | null | undefined,
 ): Date | null {
   if (!timestamp) return null;
 
@@ -121,7 +121,7 @@ export function getServerTimestamp(): FieldValue {
  * @returns Array of document references
  */
 export function createBatchRefs(
-  refs: (DocumentReference | { collection: string; id: string })[]
+  refs: (DocumentReference | { collection: string; id: string })[],
 ): DocumentReference[] {
   return refs.map(ref => {
     if ('collection' in ref) {
@@ -224,7 +224,7 @@ export function isSameDocument(ref1: DocumentReference, ref2: DocumentReference)
  */
 export function subcollection(
   docRef: DocumentReference, 
-  subcollectionName: string
+  subcollectionName: string,
 ): CollectionReference {
   return collection(docRef, subcollectionName);
 }
@@ -239,7 +239,7 @@ export function subcollection(
 export function subdocument(
   docRef: DocumentReference,
   subcollectionName: string,
-  subdocId: string
+  subdocId: string,
 ): DocumentReference {
   return doc(docRef, subcollectionName, subdocId);
 }

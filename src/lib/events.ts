@@ -8,21 +8,21 @@ import {
   where,
   getDocs,
   Timestamp,
-  type Firestore 
-} from "firebase/firestore";
-import { auth } from "./firebase";
-import { AbsenceService } from "@/services/admin/AbsenceService";
+  type Firestore, 
+} from 'firebase/firestore';
+import { auth } from './firebase';
+import { AbsenceService } from '@/services/admin/AbsenceService';
 
 /**
  * Event types for trip tracking
  */
 export type TripEventType = 
-  | "trip_started" 
-  | "approaching" 
-  | "arrived" 
-  | "boarded" 
-  | "dropped" 
-  | "trip_ended";
+  | 'trip_started' 
+  | 'approaching' 
+  | 'arrived' 
+  | 'boarded' 
+  | 'dropped' 
+  | 'trip_ended';
 
 /**
  * Event payload interface
@@ -55,20 +55,20 @@ export async function emitTripEvent(
   sid: string, 
   tripId: string, 
   type: TripEventType, 
-  payload: TripEventPayload = {}
+  payload: TripEventPayload = {},
 ): Promise<void> {
   if (!auth.currentUser) {
-    throw new Error("User must be authenticated to emit events");
+    throw new Error('User must be authenticated to emit events');
   }
 
-  const eventsCollection = collection(db, "schools", sid, "trips", tripId, "events");
+  const eventsCollection = collection(db, 'schools', sid, 'trips', tripId, 'events');
   const eventRef = doc(eventsCollection);
   
   const eventData: TripEvent = {
     type,
     actorUid: auth.currentUser.uid,
     createdAt: serverTimestamp(),
-    ...payload
+    ...payload,
   };
 
   await setDoc(eventRef, eventData);
@@ -79,7 +79,7 @@ export async function emitTripEvent(
  * Prevents duplicate events for the same student within 15 minutes
  */
 class EventDeduplicator {
-  private static STORAGE_KEY = "routemaster_event_dedup";
+  private static STORAGE_KEY = 'routemaster_event_dedup';
   private static DEDUP_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
   private static getStoredEvents(): Record<string, number> {
@@ -150,7 +150,7 @@ export async function emitTripEventDeduped(
   sid: string,
   tripId: string,
   type: TripEventType,
-  payload: TripEventPayload = {}
+  payload: TripEventPayload = {},
 ): Promise<boolean> {
   const shouldEmit = EventDeduplicator.shouldEmit(tripId, type, payload.studentId);
   
@@ -181,7 +181,7 @@ export const TripEvents = {
       console.log(`🚌 Trip started for school ${sid}, trip ${tripId}`);
       
       // First emit the trip started event
-      const eventEmitted = await emitTripEventDeduped(db, sid, tripId, "trip_started");
+      const eventEmitted = await emitTripEventDeduped(db, sid, tripId, 'trip_started');
       console.log(`📡 Trip started event emitted: ${eventEmitted}`);
       
       // Auto-process pending same-day absences
@@ -191,7 +191,7 @@ export const TripEvents = {
       
       return eventEmitted;
     } catch (error) {
-      console.error("❌ Error in tripStarted:", error);
+      console.error('❌ Error in tripStarted:', error);
       throw error;
     }
   },
@@ -201,9 +201,9 @@ export const TripEvents = {
    */
   async autoProcessPendingAbsences(db: Firestore, schoolId: string): Promise<void> {
     try {
-      console.log(`🔍 Checking authentication for auto-processing absences...`);
+      console.log('🔍 Checking authentication for auto-processing absences...');
       if (!auth.currentUser) {
-        console.warn("⚠️ No authenticated user for auto-processing absences");
+        console.warn('⚠️ No authenticated user for auto-processing absences');
         return;
       }
       console.log(`👤 Authenticated user: ${auth.currentUser.uid}`);
@@ -224,7 +224,7 @@ export const TripEvents = {
         absencesRef,
         where('status', '==', 'pending'),
         where('date', '>=', Timestamp.fromDate(startOfDay)),
-        where('date', '<=', Timestamp.fromDate(endOfDay))
+        where('date', '<=', Timestamp.fromDate(endOfDay)),
       );
 
       console.log(`🔎 Executing query for pending absences in school ${schoolId}...`);
@@ -244,7 +244,7 @@ export const TripEvents = {
               docSnap.id,
               'approved',
               auth.currentUser.uid,
-              'Auto-approved: Trip started'
+              'Auto-approved: Trip started',
             );
             console.log(`✅ Auto-approved absence ${docSnap.id} for student ${absenceData.studentName || absenceData.studentId}`);
           } catch (error) {
@@ -252,7 +252,7 @@ export const TripEvents = {
           }
         }
       } else {
-        console.log("📭 No pending same-day absences to process");
+        console.log('📭 No pending same-day absences to process');
       }
 
       // Process approved advance absences for today (mark students absent in active trips)
@@ -260,7 +260,7 @@ export const TripEvents = {
         absencesRef,
         where('status', '==', 'approved'),
         where('date', '>=', Timestamp.fromDate(startOfDay)),
-        where('date', '<=', Timestamp.fromDate(endOfDay))
+        where('date', '<=', Timestamp.fromDate(endOfDay)),
       );
 
       console.log(`🔎 Executing query for approved absences in school ${schoolId}...`);
@@ -286,7 +286,7 @@ export const TripEvents = {
                 absenceData.studentId,
                 startDate,
                 endDate,
-                auth.currentUser.uid
+                auth.currentUser.uid,
               );
               console.log(`✅ Marked student ${absenceData.studentName || absenceData.studentId} absent in active trips`);
             }
@@ -295,13 +295,13 @@ export const TripEvents = {
           }
         }
       } else {
-        console.log("📭 No approved absences for today to process");
+        console.log('📭 No approved absences for today to process');
       }
 
       const totalProcessed = pendingSnapshot.docs.length + approvedSnapshot.docs.length;
       console.log(`🎉 Completed auto-processing of ${totalProcessed} absences (${pendingSnapshot.docs.length} pending, ${approvedSnapshot.docs.length} approved)`);
     } catch (error) {
-      console.error("❌ Error auto-processing absences:", error);
+      console.error('❌ Error auto-processing absences:', error);
       // Don't throw here to avoid breaking trip start
     }
   },
@@ -315,13 +315,13 @@ export const TripEvents = {
     studentId: string,
     startDate: Date,
     endDate: Date,
-    reviewedBy: string
+    reviewedBy: string,
   ): Promise<void> {
     try {
       // Query for active trips that overlap with the absence period
       const tripsQuery = query(
         collection(db, `schools/${schoolId}/trips`),
-        where("status", "==", "active")
+        where('status', '==', 'active'),
       );
 
       const tripsSnapshot = await getDocs(tripsQuery);
@@ -348,7 +348,7 @@ export const TripEvents = {
         if (tripOverlaps) {
           // Check if student is in this trip's passengers
           const passengersRef = collection(db, `schools/${schoolId}/trips/${tripDoc.id}/passengers`);
-          const passengerQuery = query(passengersRef, where("studentId", "==", studentId));
+          const passengerQuery = query(passengersRef, where('studentId', '==', studentId));
           const passengerSnapshot = await getDocs(passengerQuery);
           
           if (!passengerSnapshot.empty) {
@@ -356,8 +356,8 @@ export const TripEvents = {
             for (const passengerDoc of passengerSnapshot.docs) {
               await setDoc(doc(db, `schools/${schoolId}/trips/${tripDoc.id}/passengers`, passengerDoc.id), {
                 ...passengerDoc.data(),
-                status: "absent",
-                absentReason: "Pre-approved absence",
+                status: 'absent',
+                absentReason: 'Pre-approved absence',
                 markedAbsentBy: reviewedBy,
                 markedAbsentAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
@@ -387,7 +387,7 @@ export const TripEvents = {
       const isToday = absenceDate.toDateString() === today.toDateString();
       
       if (!isToday) {
-        console.log(`[TripEvents] Absence is not for today, skipping auto-processing`);
+        console.log('[TripEvents] Absence is not for today, skipping auto-processing');
         return;
       }
 
@@ -396,7 +396,7 @@ export const TripEvents = {
       const activeTripQuery = query(
         tripsRef,
         where('status', '==', 'active'),
-        where('students', 'array-contains', studentId)
+        where('students', 'array-contains', studentId),
       );
 
       const activeTripSnapshot = await getDocs(activeTripQuery);
@@ -420,7 +420,7 @@ export const TripEvents = {
         where('studentId', '==', studentId),
         where('status', '==', 'pending'),
         where('date', '>=', Timestamp.fromDate(startOfDay)),
-        where('date', '<=', Timestamp.fromDate(endOfDay))
+        where('date', '<=', Timestamp.fromDate(endOfDay)),
       );
 
       const pendingAbsencesSnapshot = await getDocs(pendingAbsencesQuery);
@@ -444,7 +444,7 @@ export const TripEvents = {
             schoolId,
             absenceId,
             'approved',
-            'Auto-approved: Absence submitted during active trip'
+            'Auto-approved: Absence submitted during active trip',
           );
           
           console.log(`[TripEvents] Successfully auto-approved absence ${absenceId}`);
@@ -455,7 +455,7 @@ export const TripEvents = {
 
       console.log(`[TripEvents] Completed auto-processing for student ${studentId}`);
     } catch (error) {
-      console.error(`[TripEvents] Error in autoProcessActiveTripAbsences:`, error);
+      console.error('[TripEvents] Error in autoProcessActiveTripAbsences:', error);
     }
   },
 
@@ -468,12 +468,12 @@ export const TripEvents = {
     tripId: string, 
     studentId: string, 
     etaMins?: number, 
-    distanceM?: number
+    distanceM?: number,
   ): Promise<boolean> {
-    return emitTripEventDeduped(db, sid, tripId, "approaching", {
+    return emitTripEventDeduped(db, sid, tripId, 'approaching', {
       studentId,
       etaMins,
-      distanceM
+      distanceM,
     });
   },
 
@@ -485,11 +485,11 @@ export const TripEvents = {
     sid: string, 
     tripId: string, 
     studentId: string, 
-    distanceM?: number
+    distanceM?: number,
   ): Promise<boolean> {
-    return emitTripEventDeduped(db, sid, tripId, "arrived", {
+    return emitTripEventDeduped(db, sid, tripId, 'arrived', {
       studentId,
-      distanceM
+      distanceM,
     });
   },
 
@@ -500,9 +500,9 @@ export const TripEvents = {
     db: Firestore, 
     sid: string, 
     tripId: string, 
-    studentId: string
+    studentId: string,
   ): Promise<boolean> {
-    return emitTripEventDeduped(db, sid, tripId, "boarded", { studentId });
+    return emitTripEventDeduped(db, sid, tripId, 'boarded', { studentId });
   },
 
   /**
@@ -512,17 +512,17 @@ export const TripEvents = {
     db: Firestore, 
     sid: string, 
     tripId: string, 
-    studentId: string
+    studentId: string,
   ): Promise<boolean> {
-    return emitTripEventDeduped(db, sid, tripId, "dropped", { studentId });
+    return emitTripEventDeduped(db, sid, tripId, 'dropped', { studentId });
   },
 
   /**
    * Emit trip ended event
    */
   async tripEnded(db: Firestore, sid: string, tripId: string): Promise<boolean> {
-    return emitTripEventDeduped(db, sid, tripId, "trip_ended");
-  }
+    return emitTripEventDeduped(db, sid, tripId, 'trip_ended');
+  },
 };
 
 /**

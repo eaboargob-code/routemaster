@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Bus, Users, MapPin, Route, Clock, Navigation } from "lucide-react";
-import Link from "next/link";
-import { useProfile } from "@/lib/useProfileSimple";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { User, Bus, Users, MapPin, Route, Clock, Navigation } from 'lucide-react';
+import Link from 'next/link';
+import { useProfile } from '@/lib/useProfileSimple';
 import { 
   listBusesForSchool, 
   listStudentsForSchool, 
-  getUsersByIds 
-} from "@/lib/firestoreQueries";
+  getUsersByIds, 
+} from '@/lib/firestoreQueries';
 import { 
   optimizeRoute, 
   getRouteStatistics, 
   type StudentLocation, 
   type OptimizedStop, 
-  type SchoolLocation 
-} from "@/lib/routeOptimization";
-import { getSchoolProfile } from "@/lib/firestoreQueries";
-import type { DocumentData } from "firebase/firestore";
+  type SchoolLocation, 
+} from '@/lib/routeOptimization';
+import { getSchoolProfile } from '@/lib/firestoreQueries';
+import type { DocumentData } from 'firebase/firestore';
 
 interface RouteDetailsProps {
   routeId: string;
@@ -90,7 +90,7 @@ export default function RouteDetails({ routeId, routeName }: RouteDetailsProps):
       if (schoolProfile?.latitude && schoolProfile?.longitude) {
         currentSchoolLocation = {
           latitude: schoolProfile.latitude,
-          longitude: schoolProfile.longitude
+          longitude: schoolProfile.longitude,
         };
         setSchoolLocation(currentSchoolLocation);
       }
@@ -103,7 +103,7 @@ export default function RouteDetails({ routeId, routeName }: RouteDetailsProps):
       // Load students assigned to this route
       const allStudents = await listStudentsForSchool(profile.schoolId);
       const routeStudents = allStudents.filter((student: Student) => 
-        student.assignedRouteId === routeId
+        student.assignedRouteId === routeId,
       );
       setStudents(routeStudents);
 
@@ -113,14 +113,14 @@ export default function RouteDetails({ routeId, routeName }: RouteDetailsProps):
           student.pickupLat != null && 
           student.pickupLng != null && 
           !isNaN(student.pickupLat) && 
-          !isNaN(student.pickupLng)
+          !isNaN(student.pickupLng),
         )
         .map(student => ({
           id: student.id,
           name: student.name,
           latitude: student.pickupLat!,
           longitude: student.pickupLng!,
-          status: 'pending' as const
+          status: 'pending' as const,
         }));
 
       if (studentsWithLocations.length > 0 && currentSchoolLocation) {
@@ -148,8 +148,8 @@ export default function RouteDetails({ routeId, routeName }: RouteDetailsProps):
         }
       }
     } catch (err) {
-      console.error("Error loading route details:", err);
-      setError("Failed to load route details");
+      console.error('Error loading route details:', err);
+      setError('Failed to load route details');
     } finally {
       setLoading(false);
     }
@@ -231,15 +231,15 @@ export default function RouteDetails({ routeId, routeName }: RouteDetailsProps):
                 {assignedBus.capacity && (
                   <div className="flex justify-between">
                     <span className="text-sm text-gray-600">Available Seats:</span>
-                    <Badge variant={assignedBus.capacity - students.length > 0 ? "default" : "destructive"}>
+                    <Badge variant={assignedBus.capacity - students.length > 0 ? 'default' : 'destructive'}>
                       {assignedBus.capacity - students.length} seats
                     </Badge>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Status:</span>
-                  <Badge variant={assignedBus.active ? "default" : "secondary"}>
-                    {assignedBus.active ? "Active" : "Inactive"}
+                  <Badge variant={assignedBus.active ? 'default' : 'secondary'}>
+                    {assignedBus.active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
               </div>

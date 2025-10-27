@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { DriverGuard } from "./DriverGuard";
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { DriverGuard } from './DriverGuard';
 
 export default function DriverLayout({ children }: { children: ReactNode }): JSX.Element {
   const pathname = usePathname();

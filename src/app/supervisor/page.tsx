@@ -1,20 +1,20 @@
 
 // src/app/supervisor/page.tsx
-"use client";
+'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import Link from "next/link";
-import { format } from "date-fns";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfileSimple";
-import { registerDriverFcmToken } from "@/lib/notifications";
+import Link from 'next/link';
+import { format } from 'date-fns';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useProfile } from '@/lib/useProfileSimple';
+import { registerDriverFcmToken } from '@/lib/notifications';
 import {
   getSupervisorTrips,
   getSchoolUsersByIds,
   startOfToday,
-} from "@/lib/firestoreQueries";
-import { scol } from "@/lib/schoolPath";
+} from '@/lib/firestoreQueries';
+import { scol } from '@/lib/schoolPath';
 
 import {
   Card,
@@ -22,7 +22,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -30,13 +30,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Frown, Eye, UserCheck, AlertTriangle, User } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Frown, Eye, UserCheck, AlertTriangle, User } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 type Trip = {
   id: string;
@@ -45,7 +45,7 @@ type Trip = {
   routeId?: string | null;
   supervisorId?: string | null;
   allowDriverAsSupervisor?: boolean;
-  status: "active" | "ended";
+  status: 'active' | 'ended';
   startedAt: any; // Timestamp
   endedAt?: any; // Timestamp
   schoolId: string;
@@ -58,10 +58,10 @@ type UserDoc = {
 };
 
 type UiState =
-  | { status: "loading" }
-  | { status: "ready" }
-  | { status: "empty" }
-  | { status: "error"; errorMessage: string };
+  | { status: 'loading' }
+  | { status: 'ready' }
+  | { status: 'empty' }
+  | { status: 'error'; errorMessage: string };
 
 export default function SupervisorPage(): JSX.Element {
   const { user, profile, loading: profileLoading, error: profileError } = useProfile();
@@ -71,7 +71,7 @@ export default function SupervisorPage(): JSX.Element {
   const [busMap, setBusMap] = useState<Map<string, any>>(new Map());
   const [routeMap, setRouteMap] = useState<Map<string, any>>(new Map());
   const [userMap, setUserMap] = useState<Record<string, UserDoc>>({});
-  const [ui, setUi] = useState<UiState>({ status: "loading" });
+  const [ui, setUi] = useState<UiState>({ status: 'loading' });
 
   // Register FCM for the supervisor account
   useEffect(() => {
@@ -82,13 +82,13 @@ export default function SupervisorPage(): JSX.Element {
 
   const load = useCallback(async () => {
     if (!user || !profile) return;
-    setUi({ status: "loading" });
+    setUi({ status: 'loading' });
 
     try {
       // 1) Preload buses and routes for this school
       const [busesSnap, routesSnap] = await Promise.all([
-        getDocs(scol(profile.schoolId, "buses")),
-        getDocs(scol(profile.schoolId, "routes")),
+        getDocs(scol(profile.schoolId, 'buses')),
+        getDocs(scol(profile.schoolId, 'routes')),
       ]);
       const bMap = new Map(busesSnap.docs.map((d) => [d.id, d.data()]));
       const rMap = new Map(routesSnap.docs.map((d) => [d.id, d.data()]));
@@ -112,14 +112,14 @@ export default function SupervisorPage(): JSX.Element {
         setUserMap({});
       }
 
-      setUi(todaysTrips.length ? { status: "ready" } : { status: "empty" });
+      setUi(todaysTrips.length ? { status: 'ready' } : { status: 'empty' });
     } catch (err: any) {
-      console.error("[supervisor] load failed", err);
-      setUi({ status: "error", errorMessage: "Could not load trip data. This may be due to a permissions issue." });
+      console.error('[supervisor] load failed', err);
+      setUi({ status: 'error', errorMessage: 'Could not load trip data. This may be due to a permissions issue.' });
       toast({
-        variant: "destructive",
-        title: "Data Loading Error",
-        description: err?.message || "Failed to fetch trip information.",
+        variant: 'destructive',
+        title: 'Data Loading Error',
+        description: err?.message || 'Failed to fetch trip information.',
       });
     }
   }, [user, profile, toast]);
@@ -132,7 +132,7 @@ export default function SupervisorPage(): JSX.Element {
 
   /* ------------------ Render guards ------------------ */
 
-  if (profileLoading || ui.status === "loading") {
+  if (profileLoading || ui.status === 'loading') {
     return <Skeleton className="h-96 w-full" />;
   }
 
@@ -168,14 +168,14 @@ export default function SupervisorPage(): JSX.Element {
       );
     }
     if (trip.supervisorId === user.uid) {
-      return profile.displayName || profile.email || "—";
+      return profile.displayName || profile.email || '—';
     }
     return <span className="text-muted-foreground">No supervisor</span>;
   };
 
   const driverLabel = (trip: Trip) => {
     const u = userMap[trip.driverId];
-    return u?.displayName || u?.email || trip.driverId || "—";
+    return u?.displayName || u?.email || trip.driverId || '—';
     // If you want strictly name-or-dash, use: return u?.displayName ?? "—";
   };
 
@@ -195,98 +195,98 @@ export default function SupervisorPage(): JSX.Element {
       </div>
 
       <Card>
-      <CardHeader>
-        <CardTitle>Today's Trips</CardTitle>
-        <CardDescription>
+        <CardHeader>
+          <CardTitle>Today's Trips</CardTitle>
+          <CardDescription>
           A real-time log of trips you supervise for school <span className="font-mono">{profile.schoolId}</span>.
-        </CardDescription>
-      </CardHeader>
+          </CardDescription>
+        </CardHeader>
 
-      <CardContent>
-        {ui.status === "error" && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{ui.errorMessage}</AlertDescription>
-          </Alert>
-        )}
+        <CardContent>
+          {ui.status === 'error' && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{ui.errorMessage}</AlertDescription>
+            </Alert>
+          )}
 
-        <div className="rounded-md border overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Driver</TableHead>
-                <TableHead>Bus</TableHead>
-                <TableHead>Route</TableHead>
-                <TableHead>Supervisor</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Started</TableHead>
-                <TableHead>Ended</TableHead>
-                <TableHead>Last Update</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {ui.status !== "ready" || trips.length === 0 ? (
+          <div className="rounded-md border overflow-x-auto">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
-                    <div className="flex flex-col items-center gap-2">
-                      <Frown className="h-8 w-8" />
-                      <span className="font-medium">
-                        {ui.status === "empty" ? "No trips to supervise" : "No trips found"}
-                      </span>
-                      <span>No trips have been assigned to you for today.</span>
-                    </div>
-                  </TableCell>
+                  <TableHead>Driver</TableHead>
+                  <TableHead>Bus</TableHead>
+                  <TableHead>Route</TableHead>
+                  <TableHead>Supervisor</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Started</TableHead>
+                  <TableHead>Ended</TableHead>
+                  <TableHead>Last Update</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : (
-                trips.map((trip) => {
-                  const bus = busMap.get(trip.busId);
-                  const route = trip.routeId ? routeMap.get(trip.routeId) : null;
+              </TableHeader>
 
-                  return (
-                    <TableRow key={trip.id}>
-                      <TableCell>{driverLabel(trip)}</TableCell>
-                      <TableCell>{bus?.busCode ?? "—"}</TableCell>
-                      <TableCell>{route?.name ?? "—"}</TableCell>
-                      <TableCell>{renderSupervisorCol(trip)}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={trip.status === "active" ? "default" : "secondary"}
-                          className={
-                            trip.status === "active"
-                              ? "bg-green-100 text-green-800 border-green-200"
-                              : undefined
-                          }
-                        >
-                          {trip.status.charAt(0).toUpperCase() + trip.status.slice(1)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{format(trip.startedAt.toDate(), "HH:mm")}</TableCell>
-                      <TableCell>
-                        {trip.endedAt ? format(trip.endedAt.toDate(), "HH:mm") : <span className="text-muted-foreground">In Progress</span>}
-                      </TableCell>
-                      <TableCell>
-                        {trip.lastLocation?.at ? format(trip.lastLocation.at.toDate(), "HH:mm:ss") : "—"}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/supervisor/trips/${trip.id}`}> 
-                            <Eye className="mr-2 h-4 w-4" />
+              <TableBody>
+                {ui.status !== 'ready' || trips.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
+                      <div className="flex flex-col items-center gap-2">
+                        <Frown className="h-8 w-8" />
+                        <span className="font-medium">
+                          {ui.status === 'empty' ? 'No trips to supervise' : 'No trips found'}
+                        </span>
+                        <span>No trips have been assigned to you for today.</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  trips.map((trip) => {
+                    const bus = busMap.get(trip.busId);
+                    const route = trip.routeId ? routeMap.get(trip.routeId) : null;
+
+                    return (
+                      <TableRow key={trip.id}>
+                        <TableCell>{driverLabel(trip)}</TableCell>
+                        <TableCell>{bus?.busCode ?? '—'}</TableCell>
+                        <TableCell>{route?.name ?? '—'}</TableCell>
+                        <TableCell>{renderSupervisorCol(trip)}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={trip.status === 'active' ? 'default' : 'secondary'}
+                            className={
+                              trip.status === 'active'
+                                ? 'bg-green-100 text-green-800 border-green-200'
+                                : undefined
+                            }
+                          >
+                            {trip.status.charAt(0).toUpperCase() + trip.status.slice(1)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{format(trip.startedAt.toDate(), 'HH:mm')}</TableCell>
+                        <TableCell>
+                          {trip.endedAt ? format(trip.endedAt.toDate(), 'HH:mm') : <span className="text-muted-foreground">In Progress</span>}
+                        </TableCell>
+                        <TableCell>
+                          {trip.lastLocation?.at ? format(trip.lastLocation.at.toDate(), 'HH:mm:ss') : '—'}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button asChild variant="outline" size="sm">
+                            <Link href={`/supervisor/trips/${trip.id}`}> 
+                              <Eye className="mr-2 h-4 w-4" />
                             View Roster
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

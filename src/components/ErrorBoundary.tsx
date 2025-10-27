@@ -31,14 +31,14 @@ export class ErrorBoundary extends Component<Props, State> {
       hasError: false,
       error: null,
       errorId: null,
-      retryCount: 0
+      retryCount: 0,
     };
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return {
       hasError: true,
-      error
+      error,
     };
   }
 
@@ -54,14 +54,14 @@ export class ErrorBoundary extends Component<Props, State> {
         component: 'ErrorBoundary',
         level,
         componentStack: errorInfo.componentStack,
-        errorBoundary: true
-      }
+        errorBoundary: true,
+      },
     );
 
     // Track error in monitoring
     monitoring.trackError(errorId, 'react_error_boundary', level, {
       component_stack: errorInfo.componentStack,
-      retry_count: this.state.retryCount
+      retry_count: this.state.retryCount,
     });
 
     this.setState({ errorId });
@@ -76,14 +76,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private getSeverityFromLevel(level: string): ErrorSeverity {
     switch (level) {
-      case 'critical':
-        return ErrorSeverity.CRITICAL;
-      case 'page':
-        return ErrorSeverity.HIGH;
-      case 'component':
-        return ErrorSeverity.MEDIUM;
-      default:
-        return ErrorSeverity.MEDIUM;
+    case 'critical':
+      return ErrorSeverity.CRITICAL;
+    case 'page':
+      return ErrorSeverity.HIGH;
+    case 'component':
+      return ErrorSeverity.MEDIUM;
+    default:
+      return ErrorSeverity.MEDIUM;
     }
   }
 
@@ -97,7 +97,7 @@ export class ErrorBoundary extends Component<Props, State> {
         hasError: false,
         error: null,
         errorId: null,
-        retryCount: retryCount + 1
+        retryCount: retryCount + 1,
       });
     }
   };
@@ -253,7 +253,7 @@ export class ErrorBoundary extends Component<Props, State> {
 // Higher-order component for easy wrapping
 export function withErrorBoundary<P extends object>(
   Component: React.ComponentType<P>,
-  errorBoundaryProps?: Omit<Props, 'children'>
+  errorBoundaryProps?: Omit<Props, 'children'>,
 ) {
   const WrappedComponent = (props: P) => (
     <ErrorBoundary {...errorBoundaryProps}>

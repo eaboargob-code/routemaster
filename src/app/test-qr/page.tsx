@@ -27,7 +27,7 @@ export default function TestQRPage(): JSX.Element {
       schoolId: 'SCH001',
       signature: btoa('STU001-SCH001-default-secret'),
       grade: '5th',
-      busRoute: 'Route A'
+      busRoute: 'Route A',
     },
     {
       studentId: 'STU002',
@@ -35,7 +35,7 @@ export default function TestQRPage(): JSX.Element {
       schoolId: 'SCH001',
       signature: btoa('STU002-SCH001-default-secret'),
       grade: '4th',
-      busRoute: 'Route A'
+      busRoute: 'Route A',
     },
     {
       studentId: 'STU003',
@@ -43,8 +43,8 @@ export default function TestQRPage(): JSX.Element {
       schoolId: 'SCH001',
       signature: btoa('STU003-SCH001-default-secret'),
       grade: '6th',
-      busRoute: 'Route A'
-    }
+      busRoute: 'Route A',
+    },
   ];
 
   const handleScanSuccess = (result: ScanResult) => {
@@ -79,7 +79,7 @@ export default function TestQRPage(): JSX.Element {
       studentName: student.studentName,
       action: Math.random() > 0.5 ? 'boarding' : 'dropping',
       timestamp: Date.now(),
-      auditId: `audit-${Date.now()}`
+      auditId: `audit-${Date.now()}`,
     };
     handleScanSuccess(mockResult);
   };
@@ -100,7 +100,7 @@ export default function TestQRPage(): JSX.Element {
               <Button
                 onClick={() => setShowQRScanner(!showQRScanner)}
                 className="flex items-center gap-2"
-                variant={showQRScanner ? "default" : "outline"}
+                variant={showQRScanner ? 'default' : 'outline'}
               >
                 <QrCode className="h-4 w-4" />
                 QR Scanner
@@ -109,7 +109,7 @@ export default function TestQRPage(): JSX.Element {
               <Button
                 onClick={() => setShowSupervisorPanel(!showSupervisorPanel)}
                 className="flex items-center gap-2"
-                variant={showSupervisorPanel ? "default" : "outline"}
+                variant={showSupervisorPanel ? 'default' : 'outline'}
               >
                 <Shield className="h-4 w-4" />
                 Supervisor Panel
@@ -118,7 +118,7 @@ export default function TestQRPage(): JSX.Element {
               <Button
                 onClick={() => setShowBulkOperations(!showBulkOperations)}
                 className="flex items-center gap-2"
-                variant={showBulkOperations ? "default" : "outline"}
+                variant={showBulkOperations ? 'default' : 'outline'}
               >
                 <Users className="h-4 w-4" />
                 Bulk Operations

@@ -402,7 +402,7 @@ export class OfflineManager {
 
   async executeOfflineCapable<T>(
     operation: () => Promise<T>,
-    offlineAction?: Omit<OfflineData, 'id' | 'timestamp' | 'synced' | 'retryCount'>
+    offlineAction?: Omit<OfflineData, 'id' | 'timestamp' | 'synced' | 'retryCount'>,
   ): Promise<T> {
     if (this.networkMonitor.isOnline()) {
       try {

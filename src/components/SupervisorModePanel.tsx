@@ -21,7 +21,7 @@ import {
   Users,
   AlertTriangle,
   CheckCircle,
-  XCircle
+  XCircle,
 } from 'lucide-react';
 import {
   supervisorModeService,
@@ -31,7 +31,7 @@ import {
   initializeSupervisorMode,
   startDriverSupervisorSession,
   endDriverSupervisorSession,
-  isDriverSupervisorActive
+  isDriverSupervisorActive,
 } from '@/lib/supervisorMode';
 
 interface SupervisorModePanelProps {
@@ -154,16 +154,16 @@ export const SupervisorModePanel: React.FC<SupervisorModePanelProps> = ({
   // Get action icon
   const getActionIcon = (action: string) => {
     switch (action) {
-      case 'boarding':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'dropping':
-        return <XCircle className="h-4 w-4 text-red-500" />;
-      case 'bulk_operation':
-        return <Users className="h-4 w-4 text-blue-500" />;
-      case 'manual_override':
-        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      default:
-        return <QrCode className="h-4 w-4 text-gray-500" />;
+    case 'boarding':
+      return <CheckCircle className="h-4 w-4 text-green-500" />;
+    case 'dropping':
+      return <XCircle className="h-4 w-4 text-red-500" />;
+    case 'bulk_operation':
+      return <Users className="h-4 w-4 text-blue-500" />;
+    case 'manual_override':
+      return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+    default:
+      return <QrCode className="h-4 w-4 text-gray-500" />;
     }
   };
 

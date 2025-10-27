@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useState, useEffect } from 'react';
+import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { 
   Users, 
   Plus, 
@@ -23,8 +23,8 @@ import {
   Mail,
   UserPlus,
   Search,
-  Filter
-} from "lucide-react";
+  Filter,
+} from 'lucide-react';
 
 interface SchoolAdmin {
   id: string;
@@ -53,16 +53,16 @@ interface SchoolAdminsManagerProps {
 export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
   const [admins, setAdmins] = useState<SchoolAdmin[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [schoolFilter, setSchoolFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState('');
+  const [schoolFilter, setSchoolFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAdmin, setNewAdmin] = useState({
     email: '',
     displayName: '',
     role: 'admin' as 'admin' | 'supervisor',
     schoolId: '',
-    password: ''
+    password: '',
   });
 
   useEffect(() => {
@@ -74,9 +74,9 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
         // Fetch admins and supervisors from all schools
         for (const school of schools) {
           const usersQuery = query(
-            collection(db, "schools", school.id, "users"),
-            where("role", "in", ["admin", "supervisor"]),
-            orderBy("createdAt", "desc")
+            collection(db, 'schools', school.id, 'users'),
+            where('role', 'in', ['admin', 'supervisor']),
+            orderBy('createdAt', 'desc'),
           );
           
           const usersSnapshot = await getDocs(usersQuery);
@@ -85,15 +85,15 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
             const userData = userDoc.data();
             const admin: SchoolAdmin = {
               id: userDoc.id,
-              email: userData.email || "",
-              displayName: userData.name || userData.displayName || "Unknown",
+              email: userData.email || '',
+              displayName: userData.name || userData.displayName || 'Unknown',
               role: userData.role as 'admin' | 'supervisor',
               schoolId: school.id,
               schoolName: school.name,
-              status: userData.status || "active",
+              status: userData.status || 'active',
               lastLogin: userData.lastLogin?.toDate(),
               createdAt: userData.createdAt?.toDate() || new Date(),
-              permissions: userData.permissions || []
+              permissions: userData.permissions || [],
             };
             allAdmins.push(admin);
           });
@@ -101,7 +101,7 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
         
         setAdmins(allAdmins);
       } catch (error) {
-        console.error("Error fetching admins:", error);
+        console.error('Error fetching admins:', error);
         setAdmins([]);
       } finally {
         setLoading(false);
@@ -119,8 +119,8 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
       admin.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       admin.schoolName.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesSchool = schoolFilter === "all" || admin.schoolId === schoolFilter;
-    const matchesStatus = statusFilter === "all" || admin.status === statusFilter;
+    const matchesSchool = schoolFilter === 'all' || admin.schoolId === schoolFilter;
+    const matchesStatus = statusFilter === 'all' || admin.status === statusFilter;
     
     return matchesSearch && matchesSchool && matchesStatus;
   });
@@ -139,8 +139,8 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
       status: 'pending',
       createdAt: new Date(),
       permissions: newAdmin.role === 'admin' 
-        ? ["manage_buses", "manage_routes", "manage_students"]
-        : ["view_routes", "manage_students"]
+        ? ['manage_buses', 'manage_routes', 'manage_students']
+        : ['view_routes', 'manage_students'],
     };
 
     setAdmins([...admins, newAdminRecord]);
@@ -150,7 +150,7 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
       displayName: '',
       role: 'admin',
       schoolId: '',
-      password: ''
+      password: '',
     });
   };
 
@@ -164,24 +164,24 @@ export function SchoolAdminsManager({ schools }: SchoolAdminsManagerProps) {
     setAdmins(admins.map(admin => 
       admin.id === adminId 
         ? { ...admin, status: admin.status === 'active' ? 'inactive' : 'active' }
-        : admin
+        : admin,
     ));
   };
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case "active": return "default";
-      case "inactive": return "secondary";
-      case "pending": return "outline";
-      default: return "outline";
+    case 'active': return 'default';
+    case 'inactive': return 'secondary';
+    case 'pending': return 'outline';
+    default: return 'outline';
     }
   };
 
   const getRoleBadgeVariant = (role: string) => {
     switch (role) {
-      case "admin": return "default";
-      case "supervisor": return "secondary";
-      default: return "outline";
+    case 'admin': return 'default';
+    case 'supervisor': return 'secondary';
+    default: return 'outline';
     }
   };
 

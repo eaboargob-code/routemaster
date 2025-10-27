@@ -7,17 +7,17 @@ import { OpenStreetMapAdapter } from './OpenStreetMapAdapter';
 export class DefaultMapAdapterFactory implements MapAdapterFactory {
   createAdapter(provider: MapProvider, apiKey?: string): MapAdapter {
     switch (provider) {
-      case 'google':
-        if (!apiKey) {
-          throw new Error('Google Maps API key is required');
-        }
-        return new GoogleMapsAdapter(apiKey);
+    case 'google':
+      if (!apiKey) {
+        throw new Error('Google Maps API key is required');
+      }
+      return new GoogleMapsAdapter(apiKey);
       
-      case 'openstreet':
-        return new OpenStreetMapAdapter();
+    case 'openstreet':
+      return new OpenStreetMapAdapter();
       
-      default:
-        throw new Error(`Unsupported map provider: ${provider}`);
+    default:
+      throw new Error(`Unsupported map provider: ${provider}`);
     }
   }
 }

@@ -305,15 +305,15 @@ export class ContextualPermissionChecker extends PermissionChecker {
   private checkParentContextualPermission(permission: Permission): boolean {
     // Parents can only access data related to their linked children
     switch (permission) {
-      case Permission.VIEW_STUDENTS:
-      case Permission.VIEW_TRIPS:
-      case Permission.VIEW_LIVE_TRACKING:
-      case Permission.VIEW_TRIP_HISTORY:
-        // Would need to check if the student/trip is linked to this parent
-        // This would require additional database queries in practice
-        return true; // Simplified for now
-      default:
-        return false;
+    case Permission.VIEW_STUDENTS:
+    case Permission.VIEW_TRIPS:
+    case Permission.VIEW_LIVE_TRACKING:
+    case Permission.VIEW_TRIP_HISTORY:
+      // Would need to check if the student/trip is linked to this parent
+      // This would require additional database queries in practice
+      return true; // Simplified for now
+    default:
+      return false;
     }
   }
 }
@@ -322,7 +322,7 @@ export class ContextualPermissionChecker extends PermissionChecker {
 export function createPermissionChecker(
   userRole: UserRole, 
   userProfile?: any, 
-  context?: PermissionContext
+  context?: PermissionContext,
 ): PermissionChecker | ContextualPermissionChecker {
   if (userProfile && context) {
     return new ContextualPermissionChecker(userRole, userProfile, context);

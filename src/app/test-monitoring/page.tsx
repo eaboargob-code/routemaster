@@ -18,7 +18,7 @@ import {
   trackSync,
   usePerformanceMonitor,
   type PerformanceMetric,
-  type PerformanceStats 
+  type PerformanceStats, 
 } from '@/shared/monitoring/PerformanceMonitor';
 
 export default function TestMonitoringPage(): JSX.Element {
@@ -102,7 +102,7 @@ export default function TestMonitoringPage(): JSX.Element {
           () => op.category === 'database' 
             ? mockDatabaseQuery(op.name, op.delay)
             : mockNetworkRequest(op.name, op.delay),
-          { testOperation: true, expectedDelay: op.delay }
+          { testOperation: true, expectedDelay: op.delay },
         );
         addResult(`✅ ${op.name}: ${result.substring(0, 30)}...`);
       } catch (error) {
@@ -127,7 +127,7 @@ export default function TestMonitoringPage(): JSX.Element {
         op.name,
         'component',
         () => mockComponentRender(op.name, op.complexity),
-        { complexity: op.complexity }
+        { complexity: op.complexity },
       );
       addResult(`✅ ${op.name}: ${result}`);
     }
@@ -151,14 +151,14 @@ export default function TestMonitoringPage(): JSX.Element {
       'slow-database-query',
       'database',
       () => mockDatabaseQuery('slow-query', 1000), // Exceeds 500ms threshold
-      { intentionallySlow: true }
+      { intentionallySlow: true },
     );
 
     await trackOperation(
       'slow-network-request',
       'network',
       () => mockNetworkRequest('slow-api', 1500), // Exceeds 1000ms threshold
-      { intentionallySlow: true }
+      { intentionallySlow: true },
     );
 
     // Clean up listener
@@ -175,7 +175,7 @@ export default function TestMonitoringPage(): JSX.Element {
       'form-submit',
       'page-navigation',
       'modal-open',
-      'search-query'
+      'search-query',
     ];
 
     for (const interaction of interactions) {
@@ -191,7 +191,7 @@ export default function TestMonitoringPage(): JSX.Element {
           }
           return `Processed ${interaction}`;
         },
-        { userAgent: 'test-browser', timestamp: Date.now() }
+        { userAgent: 'test-browser', timestamp: Date.now() },
       );
       addResult(`✅ Tracked interaction: ${interaction}`);
     }
@@ -207,8 +207,8 @@ export default function TestMonitoringPage(): JSX.Element {
         `concurrent-op-${i + 1}`,
         'network',
         () => mockNetworkRequest(`endpoint-${i + 1}`, Math.random() * 500 + 200),
-        { concurrent: true, operationId: i + 1 }
-      )
+        { concurrent: true, operationId: i + 1 },
+      ),
     );
 
     const results = await Promise.all(concurrentOps);
@@ -239,12 +239,12 @@ export default function TestMonitoringPage(): JSX.Element {
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'database': return 'bg-blue-100 text-blue-800';
-      case 'component': return 'bg-green-100 text-green-800';
-      case 'route': return 'bg-purple-100 text-purple-800';
-      case 'network': return 'bg-orange-100 text-orange-800';
-      case 'user_interaction': return 'bg-pink-100 text-pink-800';
-      default: return 'bg-gray-100 text-gray-800';
+    case 'database': return 'bg-blue-100 text-blue-800';
+    case 'component': return 'bg-green-100 text-green-800';
+    case 'route': return 'bg-purple-100 text-purple-800';
+    case 'network': return 'bg-orange-100 text-orange-800';
+    case 'user_interaction': return 'bg-pink-100 text-pink-800';
+    default: return 'bg-gray-100 text-gray-800';
     }
   };
 

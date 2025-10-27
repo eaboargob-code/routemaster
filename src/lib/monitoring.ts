@@ -44,7 +44,7 @@ class MonitoringService {
     enablePerformanceTracking: true,
     enableUserTracking: true,
     sampleRate: 1.0,
-    environment: 'development'
+    environment: 'development',
   };
 
   private constructor() {
@@ -91,7 +91,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'set_user', userId }
+        { action: 'set_user', userId },
       );
     }
   }
@@ -109,7 +109,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'track_event', eventName: event.name }
+        { action: 'track_event', eventName: event.name },
       );
     }
   }
@@ -120,7 +120,7 @@ class MonitoringService {
     category: string,
     label?: string,
     value?: number,
-    context?: Record<string, any>
+    context?: Record<string, any>,
   ): void {
     try {
       if (!this.isInitialized || !featureFlags.performanceMonitoring || !this.analytics) {
@@ -134,7 +134,7 @@ class MonitoringService {
         event_category: category,
         event_label: label,
         value: value,
-        ...context
+        ...context,
       };
 
       logEvent(this.analytics, action, eventParams);
@@ -143,7 +143,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'track_user_action', userAction: action }
+        { action: 'track_user_action', userAction: action },
       );
     }
   }
@@ -153,7 +153,7 @@ class MonitoringService {
     name: string,
     value: number,
     unit: string = 'ms',
-    context?: Record<string, any>
+    context?: Record<string, any>,
   ): void {
     try {
       if (!this.isInitialized) {
@@ -166,7 +166,7 @@ class MonitoringService {
         metric_name: name,
         metric_value: value,
         metric_unit: unit,
-        ...context
+        ...context,
       });
 
       // Also log to console in development
@@ -178,7 +178,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'track_performance', metricName: name }
+        { action: 'track_performance', metricName: name },
       );
     }
   }
@@ -191,7 +191,7 @@ class MonitoringService {
           start: () => {},
           stop: () => {},
           putAttribute: () => {},
-          putMetric: () => {}
+          putMetric: () => {},
         };
       }
 
@@ -201,7 +201,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.LOW,
-        { action: 'create_trace', traceName: name }
+        { action: 'create_trace', traceName: name },
       );
       
       // Return mock trace object
@@ -209,7 +209,7 @@ class MonitoringService {
         start: () => {},
         stop: () => {},
         putAttribute: () => {},
-        putMetric: () => {}
+        putMetric: () => {},
       };
     }
   }
@@ -221,8 +221,8 @@ class MonitoringService {
       parameters: {
         page_title: pageName,
         page_location: window.location.href,
-        ...additionalParams
-      }
+        ...additionalParams,
+      },
     });
   }
 
@@ -239,8 +239,8 @@ class MonitoringService {
         error_id: errorId,
         error_category: category,
         error_severity: severity,
-        ...context
-      }
+        ...context,
+      },
     });
   }
 
@@ -251,8 +251,8 @@ class MonitoringService {
       parameters: {
         metric_name: metric,
         metric_value: value,
-        ...context
-      }
+        ...context,
+      },
     });
   }
 
@@ -260,14 +260,14 @@ class MonitoringService {
   trackTripEvent(eventType: string, tripId: string, context?: Record<string, any>): void {
     this.trackUserAction('trip_event', 'trip_management', eventType, 1, {
       trip_id: tripId,
-      ...context
+      ...context,
     });
   }
 
   trackQRScan(success: boolean, studentId?: string, context?: Record<string, any>): void {
     this.trackUserAction('qr_scan', 'scanning', success ? 'success' : 'failure', 1, {
       student_id: studentId,
-      ...context
+      ...context,
     });
   }
 
@@ -277,13 +277,13 @@ class MonitoringService {
 
   trackRouteOptimization(duration: number, studentCount: number): void {
     this.trackPerformanceMetric('route_optimization_duration', duration, 'ms', {
-      student_count: studentCount
+      student_count: studentCount,
     });
   }
 
   trackCachePerformance(cacheType: string, hitRate: number): void {
     this.trackPerformanceMetric('cache_hit_rate', hitRate * 100, 'percent', {
-      cache_type: cacheType
+      cache_type: cacheType,
     });
   }
 
@@ -291,7 +291,7 @@ class MonitoringService {
   trackNetworkRequest(url: string, duration: number, success: boolean): void {
     this.trackPerformanceMetric('network_request_duration', duration, 'ms', {
       url: url,
-      success: success
+      success: success,
     });
   }
 
@@ -309,8 +309,8 @@ class MonitoringService {
     this.trackEvent({
       name: 'session_start',
       parameters: {
-        timestamp: Date.now()
-      }
+        timestamp: Date.now(),
+      },
     });
   }
 
@@ -319,8 +319,8 @@ class MonitoringService {
       name: 'session_end',
       parameters: {
         session_duration: duration,
-        timestamp: Date.now()
-      }
+        timestamp: Date.now(),
+      },
     });
   }
 
@@ -362,7 +362,7 @@ class MonitoringService {
         error as Error,
         ErrorCategory.UNKNOWN,
         ErrorSeverity.HIGH,
-        { action: 'initialize_monitoring' }
+        { action: 'initialize_monitoring' },
       );
     }
   }
@@ -388,7 +388,7 @@ export const monitoring = MonitoringService.getInstance();
 // Performance measurement decorator
 export function measurePerformance<T extends (...args: any[]) => any>(
   name: string,
-  fn: T
+  fn: T,
 ): T {
   return ((...args: any[]) => {
     const start = performance.now();
@@ -420,7 +420,7 @@ export function traced(traceName: string) {
   return function <T extends (...args: any[]) => Promise<any>>(
     target: any,
     propertyName: string,
-    descriptor: TypedPropertyDescriptor<T>
+    descriptor: TypedPropertyDescriptor<T>,
   ) {
     const method = descriptor.value!;
     

@@ -17,7 +17,7 @@ import {
   useRealtimeCollection,
   useRealtimeDocument,
   type OptimisticUpdate,
-  type RealtimeConfig
+  type RealtimeConfig,
 } from '@/shared/realtime/RealtimeManager';
 
 interface TestData {
@@ -41,11 +41,11 @@ export default function TestRealtimePage(): JSX.Element {
     data: collectionData,
     loading: collectionLoading,
     error: collectionError,
-    optimisticState: collectionOptimisticState
+    optimisticState: collectionOptimisticState,
   } = useRealtimeCollection<TestData>(testCollection, {
     orderBy: { field: 'timestamp', direction: 'desc' },
     limit: 10,
-    enableOptimistic: true
+    enableOptimistic: true,
   });
 
   // Test real-time document subscription
@@ -53,7 +53,7 @@ export default function TestRealtimePage(): JSX.Element {
     data: documentData,
     loading: documentLoading,
     error: documentError,
-    optimisticState: documentOptimisticState
+    optimisticState: documentOptimisticState,
   } = useRealtimeDocument<TestData>(testCollection, testDocumentId, true);
 
   const addResult = useCallback((result: string) => {
@@ -106,7 +106,7 @@ export default function TestRealtimePage(): JSX.Element {
           } else {
             addResult(`✅ Collection subscription received ${data.length} items`);
           }
-        }
+        },
       });
 
       addResult(`✅ Collection subscription created: ${subscriptionId}`);
@@ -149,12 +149,12 @@ export default function TestRealtimePage(): JSX.Element {
           name: 'Optimistic Test Item',
           value: Math.floor(Math.random() * 100),
           timestamp: Date.now(),
-          status: 'active'
+          status: 'active',
         },
         collection: testCollection,
         rollback: () => {
           addResult('🔄 Optimistic update rolled back');
-        }
+        },
       });
 
       setOptimisticUpdateId(updateId);
@@ -201,7 +201,7 @@ export default function TestRealtimePage(): JSX.Element {
         retryAttempts: 2,
         retryDelay: 500,
         batchUpdates: true,
-        batchDelay: 200
+        batchDelay: 200,
       };
 
       const manager = getRealtimeManager(customConfig);
@@ -271,16 +271,16 @@ export default function TestRealtimePage(): JSX.Element {
             <div>
               <Label>Collection Loading</Label>
               <div>
-                <Badge variant={collectionLoading ? "secondary" : "outline"}>
-                  {collectionLoading ? "Loading..." : "Ready"}
+                <Badge variant={collectionLoading ? 'secondary' : 'outline'}>
+                  {collectionLoading ? 'Loading...' : 'Ready'}
                 </Badge>
               </div>
             </div>
             <div>
               <Label>Document Loading</Label>
               <div>
-                <Badge variant={documentLoading ? "secondary" : "outline"}>
-                  {documentLoading ? "Loading..." : "Ready"}
+                <Badge variant={documentLoading ? 'secondary' : 'outline'}>
+                  {documentLoading ? 'Loading...' : 'Ready'}
                 </Badge>
               </div>
             </div>
@@ -371,7 +371,7 @@ export default function TestRealtimePage(): JSX.Element {
               disabled={isTestingInProgress}
               className="flex-1"
             >
-              {isTestingInProgress ? "Testing..." : "Run Comprehensive Test"}
+              {isTestingInProgress ? 'Testing...' : 'Run Comprehensive Test'}
             </Button>
           </div>
         </CardContent>

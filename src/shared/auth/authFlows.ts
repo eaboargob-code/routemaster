@@ -5,7 +5,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   User as FirebaseUser,
-  AuthError
+  AuthError,
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';

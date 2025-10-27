@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { User as FirebaseUser, onIdTokenChanged, getIdTokenResult } from 'firebase/auth';
 import { auth } from '@/lib/firebase';

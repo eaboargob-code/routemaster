@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { ReactNode, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
@@ -65,7 +65,7 @@ function UnauthorizedScreen({
   message, 
   details, 
   redirectPath,
-  onSignOut 
+  onSignOut, 
 }: { 
   message: string; 
   details?: string; 
@@ -129,7 +129,7 @@ function DebugInfo({
   user, 
   profile, 
   currentPath, 
-  matchedRoute 
+  matchedRoute, 
 }: {
   user: any;
   profile: any;
@@ -165,7 +165,7 @@ export function AuthMiddleware({
     error, 
     isAuthenticated, 
     canAccess, 
-    signOut 
+    signOut, 
   } = useAuth();
   
   const pathname = usePathname();

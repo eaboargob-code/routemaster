@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   Shield,
   CheckCircle,
@@ -14,20 +14,20 @@ import {
   Server,
   Users,
   ExternalLink,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface HealthCheck {
   id: string;
   name: string;
-  status: "healthy" | "warning" | "error";
+  status: 'healthy' | 'warning' | 'error';
   message: string;
   lastChecked: Date;
 }
 
 interface SystemAlert {
   id: string;
-  type: "info" | "warning" | "error";
+  type: 'info' | 'warning' | 'error';
   title: string;
   message: string;
   actionLabel?: string;
@@ -41,22 +41,22 @@ interface SystemHealthProps {
 }
 
 export function SystemHealth({ healthChecks, alerts, loading = false }: SystemHealthProps) {
-  const getStatusIcon = (status: HealthCheck["status"]) => {
+  const getStatusIcon = (status: HealthCheck['status']) => {
     switch (status) {
-      case "healthy":
-        return <CheckCircle className="h-4 w-4 text-green-600" />;
-      case "warning":
-        return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
-      case "error":
-        return <XCircle className="h-4 w-4 text-red-600" />;
+    case 'healthy':
+      return <CheckCircle className="h-4 w-4 text-green-600" />;
+    case 'warning':
+      return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
+    case 'error':
+      return <XCircle className="h-4 w-4 text-red-600" />;
     }
   };
 
-  const getStatusBadge = (status: HealthCheck["status"]) => {
+  const getStatusBadge = (status: HealthCheck['status']) => {
     const variants = {
-      healthy: "bg-green-100 text-green-800 border-green-200",
-      warning: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      error: "bg-red-100 text-red-800 border-red-200",
+      healthy: 'bg-green-100 text-green-800 border-green-200',
+      warning: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+      error: 'bg-red-100 text-red-800 border-red-200',
     };
 
     return (
@@ -66,22 +66,22 @@ export function SystemHealth({ healthChecks, alerts, loading = false }: SystemHe
     );
   };
 
-  const getAlertVariant = (type: SystemAlert["type"]) => {
+  const getAlertVariant = (type: SystemAlert['type']) => {
     switch (type) {
-      case "error":
-        return "destructive";
-      case "warning":
-        return "default";
-      default:
-        return "default";
+    case 'error':
+      return 'destructive';
+    case 'warning':
+      return 'default';
+    default:
+      return 'default';
     }
   };
 
-  const overallHealth = healthChecks.every(check => check.status === "healthy") 
-    ? "healthy" 
-    : healthChecks.some(check => check.status === "error") 
-    ? "error" 
-    : "warning";
+  const overallHealth = healthChecks.every(check => check.status === 'healthy') 
+    ? 'healthy' 
+    : healthChecks.some(check => check.status === 'error') 
+      ? 'error' 
+      : 'warning';
 
   return (
     <div className="space-y-4">
@@ -100,10 +100,10 @@ export function SystemHealth({ healthChecks, alerts, loading = false }: SystemHe
               <div
                 key={check.id}
                 className={cn(
-                  "flex items-center justify-between p-3 rounded-lg border",
-                  check.status === "healthy" && "bg-green-50 border-green-200",
-                  check.status === "warning" && "bg-yellow-50 border-yellow-200",
-                  check.status === "error" && "bg-red-50 border-red-200"
+                  'flex items-center justify-between p-3 rounded-lg border',
+                  check.status === 'healthy' && 'bg-green-50 border-green-200',
+                  check.status === 'warning' && 'bg-yellow-50 border-yellow-200',
+                  check.status === 'error' && 'bg-red-50 border-red-200',
                 )}
               >
                 <div className="flex items-center gap-3">
@@ -164,31 +164,31 @@ export function SystemHealth({ healthChecks, alerts, loading = false }: SystemHe
 // Default health checks for demo purposes
 export const defaultHealthChecks: HealthCheck[] = [
   {
-    id: "database",
-    name: "Database Connection",
-    status: "healthy",
-    message: "All database connections are stable",
+    id: 'database',
+    name: 'Database Connection',
+    status: 'healthy',
+    message: 'All database connections are stable',
     lastChecked: new Date(),
   },
   {
-    id: "firebase",
-    name: "Firebase Services",
-    status: "healthy",
-    message: "Authentication and Firestore are operational",
+    id: 'firebase',
+    name: 'Firebase Services',
+    status: 'healthy',
+    message: 'Authentication and Firestore are operational',
     lastChecked: new Date(),
   },
   {
-    id: "api",
-    name: "API Endpoints",
-    status: "healthy",
-    message: "All API endpoints responding normally",
+    id: 'api',
+    name: 'API Endpoints',
+    status: 'healthy',
+    message: 'All API endpoints responding normally',
     lastChecked: new Date(),
   },
   {
-    id: "storage",
-    name: "File Storage",
-    status: "healthy",
-    message: "File uploads and downloads working",
+    id: 'storage',
+    name: 'File Storage',
+    status: 'healthy',
+    message: 'File uploads and downloads working',
     lastChecked: new Date(),
   },
 ];

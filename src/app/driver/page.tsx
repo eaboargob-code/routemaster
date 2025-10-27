@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
@@ -18,19 +18,19 @@ import {
   serverTimestamp,
   onSnapshot,
   type DocumentData,
-} from "firebase/firestore";
-import { app, db } from "@/lib/firebase";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { useProfile } from "@/lib/useProfileSimple";
-import { useToast } from "@/hooks/use-toast";
-import { registerDriverFcmToken } from "@/lib/notifications";
-import { seedPassengersForTrip } from "@/lib/roster";
-import { getRouteById, startOfToday, getSchoolUsersByIds, listStudentsForSchool } from "@/lib/firestoreQueries";
-import { sdoc, scol } from "@/lib/schoolPath";
-import { TripEvents } from "@/lib/events";
-import { logLocationUpdate } from "@/lib/tripLogger";
-import { useTodayTrip } from "@/lib/useTodayTrip";
-import { canSuperviseTrip } from "@/lib/roles";
+} from 'firebase/firestore';
+import { app, db } from '@/lib/firebase';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { useProfile } from '@/lib/useProfileSimple';
+import { useToast } from '@/hooks/use-toast';
+import { registerDriverFcmToken } from '@/lib/notifications';
+import { seedPassengersForTrip } from '@/lib/roster';
+import { getRouteById, startOfToday, getSchoolUsersByIds, listStudentsForSchool } from '@/lib/firestoreQueries';
+import { sdoc, scol } from '@/lib/schoolPath';
+import { TripEvents } from '@/lib/events';
+import { logLocationUpdate } from '@/lib/tripLogger';
+import { useTodayTrip } from '@/lib/useTodayTrip';
+import { canSuperviseTrip } from '@/lib/roles';
 
 import {
   Card,
@@ -39,10 +39,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Bus,
   Route as RouteIcon,
@@ -62,20 +62,20 @@ import {
   Navigation,
   QrCode,
   Menu,
-} from "lucide-react";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { format, formatDistanceToNow } from "date-fns";
-import { PassengerList } from "@/components/PassengerList";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+} from 'lucide-react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { format, formatDistanceToNow } from 'date-fns';
+import { PassengerList } from '@/components/PassengerList';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -83,19 +83,25 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
-import { DriverAppBar } from "@/components/DriverAppBar";
-import { DriverDrawer } from "@/components/DriverDrawer";
-import RosterSheet from "@/components/RosterSheet";
-import { BottomTabs } from "@/components/BottomTabs";
-import OnlineIndicator from "@/components/OnlineIndicator";
-import { TripFAB } from "@/components/TripFAB";
-import { ConfirmModal } from "@/components/ConfirmModal";
-import { ToastAction } from "@/components/ui/toast";
-import { useNotifications } from "@/hooks/useNotifications";
-import { onForegroundNotification, logBell } from "@/lib/notifications";
+} from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DriverAppBar } from '@/components/DriverAppBar';
+import { DriverDrawer } from '@/components/DriverDrawer';
+import RosterSheet from '@/components/RosterSheet';
+import { BottomTabs } from '@/components/BottomTabs';
+import OnlineIndicator from '@/components/OnlineIndicator';
+import { TripFAB } from '@/components/TripFAB';
+import { ConfirmModal } from '@/components/ConfirmModal';
+import { ToastAction } from '@/components/ui/toast';
+import { useNotifications } from '@/hooks/useNotifications';
+import { onForegroundNotification, logBell } from '@/lib/notifications';
+
+// Tab content components
+import TripControls from './route/components/TripControls';
+import PassengerRoster from './route/components/PassengerRoster';
+import RouteMap from './route/components/RouteMap';
 
 /* -------------------- Utilities -------------------- */
 
@@ -142,11 +148,11 @@ interface Trip extends DocumentData {
   driverId: string;
   startedAt: Timestamp;
   endedAt?: Timestamp;
-  status: "active" | "ended";
+  status: 'active' | 'ended';
   supervisorId?: string | null;
   allowDriverAsSupervisor?: boolean;
   driverSupervisionLocked?: boolean;
-  direction?: "toSchool" | "fromSchool";
+  direction?: 'toSchool' | 'fromSchool';
   schoolId: string;
   passengers: string[];
   counts?: {
@@ -164,10 +170,10 @@ interface Supervisor extends DocumentData {
 }
 
 type UiState =
-  | { status: "loading" }
-  | { status: "ready" }
-  | { status: "empty" }
-  | { status: "error"; errorMessage: string };
+  | { status: 'loading' }
+  | { status: 'ready' }
+  | { status: 'empty' }
+  | { status: 'error'; errorMessage: string };
 
 /* -------------------- Skeleton -------------------- */
 
@@ -204,51 +210,52 @@ export default function DriverPage(): JSX.Element {
   // Debug: Track activeTrip state changes (dev-only)
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
-      console.log("[DriverPage] ActiveTrip state changed:", activeTrip ? {
+      console.log('[DriverPage] ActiveTrip state changed:', activeTrip ? {
         id: activeTrip.id,
         status: activeTrip.status,
         endedAt: activeTrip.endedAt,
-        startedAt: activeTrip.startedAt
-      } : "null");
+        startedAt: activeTrip.startedAt,
+      } : 'null');
     }
   }, [activeTrip]);
-  const [uiState, setUiState] = useState<UiState>({ status: "loading" });
-const [isSubmitting, setIsSubmitting] = useState(false);
-const [navOpen, setNavOpen] = useState(false);
-const [notifOpen, setNotifOpen] = useState(false);
-const [rosterOpen, setRosterOpen] = useState(false);
-const [rosterPreview, setRosterPreview] = useState<{ id: string; name: string; photoURL?: string | null; grade?: string | null }[]>([]);
-const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
-const [tripProgressPct, setTripProgressPct] = useState(0);
-useEffect(() => {
-  const onOnline = () => setIsOnline(true);
-  const onOffline = () => setIsOnline(false);
-  window.addEventListener("online", onOnline);
-  window.addEventListener("offline", onOffline);
-  return () => {
-    window.removeEventListener("online", onOnline);
-    window.removeEventListener("offline", onOffline);
-  };
-}, []);
+  const [uiState, setUiState] = useState<UiState>({ status: 'loading' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const [rosterPreview, setRosterPreview] = useState<{ id: string; name: string; photoURL?: string | null; grade?: string | null }[]>([]);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [tripProgressPct, setTripProgressPct] = useState(0);
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
   
   // Direction selector state with default based on time
   const getDefaultDirection = () => {
     const currentHour = new Date().getHours();
-    return currentHour < 12 ? "toSchool" : "fromSchool";
+    return currentHour < 12 ? 'toSchool' : 'fromSchool';
   };
-  const [tripDirection, setTripDirection] = useState<"toSchool" | "fromSchool">(getDefaultDirection());
-const [showDirectionModal, setShowDirectionModal] = useState(false);
-const [tripDuration, setTripDuration] = useState<string>("");
-const [showTripSummary, setShowTripSummary] = useState(false);
-const [showConfirmStart, setShowConfirmStart] = useState(false);
-const [showConfirmEnd, setShowConfirmEnd] = useState(false);
-const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; studentId?: string } | null>(null);
+  const [tripDirection, setTripDirection] = useState<'toSchool' | 'fromSchool'>(getDefaultDirection());
+  const [showDirectionModal, setShowDirectionModal] = useState(false);
+  const [tripDuration, setTripDuration] = useState<string>('');
+  const [showTripSummary, setShowTripSummary] = useState(false);
+  const [showConfirmStart, setShowConfirmStart] = useState(false);
+  const [showConfirmEnd, setShowConfirmEnd] = useState(false);
+  const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; studentId?: string } | null>(null);
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'map' | 'roster'>('dashboard');
   
   // Scan event dispatcher for opening scanner with student context
   const handleOpenScanner = useCallback((studentId?: string) => {
     // Dispatch custom event to open scanner in PassengerList
     const event = new CustomEvent('rm_open_scanner', { 
-      detail: { studentId } 
+      detail: { studentId }, 
     });
     window.dispatchEvent(event);
   }, []);
@@ -304,14 +311,14 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       }
       if (profile?.schoolId) {
         logBell(profile.schoolId, user.uid, {
-          title: notification.title || "New Notification",
-          body: notification.body || "",
+          title: notification.title || 'New Notification',
+          body: notification.body || '',
           data: notification.data,
         });
       }
     });
     return () => {
-      if (typeof unsubscribe === "function") {
+      if (typeof unsubscribe === 'function') {
         unsubscribe();
       }
     };
@@ -319,37 +326,37 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
 
   const fetchInitialData = useCallback(async () => {
     if (!user || !profile) {
-      console.log("[DriverPage] fetchInitialData: Missing user or profile", { user: !!user, profile: !!profile });
+      console.log('[DriverPage] fetchInitialData: Missing user or profile', { user: !!user, profile: !!profile });
       return;
     }
     
-    console.log("[DriverPage] fetchInitialData: Starting with", {
+    console.log('[DriverPage] fetchInitialData: Starting with', {
       userId: user.uid,
       userEmail: user.email,
       profileRole: profile.role,
-      schoolId: profile.schoolId
+      schoolId: profile.schoolId,
     });
     
-    setUiState({ status: "loading" });
+    setUiState({ status: 'loading' });
 
     try {
       // 1) Find the bus assigned to this driver (scoped to school)
-      console.log("[DriverPage] Step 1: Querying buses for driver", user.uid, "in school", profile.schoolId);
+      console.log('[DriverPage] Step 1: Querying buses for driver', user.uid, 'in school', profile.schoolId);
       const busQ = query(
-        collection(db, "schools", profile.schoolId, "buses"),
-        where("driverId", "==", user.uid),
-        limit(1)
+        collection(db, 'schools', profile.schoolId, 'buses'),
+        where('driverId', '==', user.uid),
+        limit(1),
       );
       const busSnap = await getDocs(busQ);
-      console.log("[DriverPage] Step 1 complete: Found", busSnap.size, "buses");
+      console.log('[DriverPage] Step 1 complete: Found', busSnap.size, 'buses');
 
       if (busSnap.empty) {
-        console.log("[DriverPage] No buses found for driver, setting empty state");
+        console.log('[DriverPage] No buses found for driver, setting empty state');
         setBus(null);
         setRoute(null);
         setSupervisor(null);
         setActiveTrip(null);
-        setUiState({ status: "empty" });
+        setUiState({ status: 'empty' });
         return;
       }
       const foundBus = {
@@ -357,39 +364,39 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
         ...busSnap.docs[0].data(),
       } as BusDoc;
       setBus(foundBus);
-      console.log("[DriverPage] Found bus:", { id: foundBus.id, busCode: foundBus.busCode });
+      console.log('[DriverPage] Found bus:', { id: foundBus.id, busCode: foundBus.busCode });
 
       // 2) Related route + supervisor (parallel). Both must be school-scoped.
-      console.log("[DriverPage] Step 2: Fetching route and supervisor data");
+      console.log('[DriverPage] Step 2: Fetching route and supervisor data');
       const [routeData, supervisorData] = await Promise.all([
         foundBus.assignedRouteId
           ? getRouteById(profile.schoolId, foundBus.assignedRouteId)
           : Promise.resolve(null),
         foundBus.supervisorId
-          ? getDoc(sdoc(profile.schoolId, "users", foundBus.supervisorId))
+          ? getDoc(sdoc(profile.schoolId, 'users', foundBus.supervisorId))
           : Promise.resolve(null),
       ]);
-      console.log("[DriverPage] Step 2 complete: Route data:", !!routeData, "Supervisor data:", !!supervisorData);
+      console.log('[DriverPage] Step 2 complete: Route data:', !!routeData, 'Supervisor data:', !!supervisorData);
 
       setRoute(routeData ? (routeData as RouteInfo) : null);
       setSupervisor(
         supervisorData && supervisorData.exists()
           ? ({ id: foundBus.supervisorId, ...supervisorData.data() } as Supervisor)
-          : null
+          : null,
       );
 
-      console.log("[DriverPage] fetchInitialData completed successfully");
-      setUiState({ status: "ready" });
+      console.log('[DriverPage] fetchInitialData completed successfully');
+      setUiState({ status: 'ready' });
     } catch (e: any) {
-      console.error("[DriverPage] Fetch initial data error:", e);
-      console.error("[DriverPage] Error details:", {
+      console.error('[DriverPage] Fetch initial data error:', e);
+      console.error('[DriverPage] Error details:', {
         code: e.code,
         message: e.message,
-        stack: e.stack
+        stack: e.stack,
       });
       setUiState({
-        status: "error",
-        errorMessage: e.message || "Could not load your assignment.",
+        status: 'error',
+        errorMessage: e.message || 'Could not load your assignment.',
       });
     }
   }, [user, profile]);
@@ -424,7 +431,7 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
         });
         const mapped = filtered.slice(0, 3).map((s: any) => ({
           id: s.id,
-          name: s.name || s.fullName || s.displayName || `${s.firstName || ""} ${s.lastName || ""}`.trim() || "Student",
+          name: s.name || s.fullName || s.displayName || `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Student',
           photoURL: s.photoURL || s.photoUrl || null,
           grade: s.grade || s.gradeLevel || s.class || s.year || null,
         }));
@@ -475,14 +482,14 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
   const flushLocationQueue = useCallback(async () => {
     if (flushingRef.current) return;
     if (!navigator.onLine) return;
-    let q = readQueue();
+    const q = readQueue();
     if (!q.length) return;
     flushingRef.current = true;
     try {
       while (q.length) {
         const item = q[0];
         try {
-          const tripRef = doc(db, "schools", item.schoolId, "trips", item.tripId);
+          const tripRef = doc(db, 'schools', item.schoolId, 'trips', item.tripId);
           await updateDoc(tripRef, {
             currentLocation: { lat: item.payload.lat, lng: item.payload.lng, timestamp: serverTimestamp() },
           });
@@ -513,11 +520,11 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       backoffRef.current = 1000;
       flushLocationQueue();
     };
-    window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, [flushLocationQueue]);
 
-  const handlePositionUpdate = useCallback(async (position: GeolocationPosition, source: "watch" | "manual" = "watch") => {
+  const handlePositionUpdate = useCallback(async (position: GeolocationPosition, source: 'watch' | 'manual' = 'watch') => {
     if (!activeTrip || !profile) return;
     const { latitude, longitude, accuracy, heading, speed } = position.coords as GeolocationCoordinates;
     const now = Date.now();
@@ -529,11 +536,11 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     const movedEnough = distKm >= MIN_DISTANCE_KM;
     const timeEnough = elapsed >= MIN_TIME_MS;
     if (!movedEnough && !timeEnough) {
-      if (source === "manual") {
+      if (source === 'manual') {
         toast({
-          title: "Location unchanged",
-          description: "Movement too small, update skipped.",
-          className: "bg-accent text-accent-foreground border-0",
+          title: 'Location unchanged',
+          description: 'Movement too small, update skipped.',
+          className: 'bg-accent text-accent-foreground border-0',
         });
       }
       return;
@@ -542,9 +549,9 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     const payload: QueuedLocationUpdate = {
       lat: latitude,
       lng: longitude,
-      accuracy: typeof accuracy === "number" ? accuracy : null,
-      heading: typeof heading === "number" ? heading : null,
-      speed: typeof speed === "number" ? speed : null,
+      accuracy: typeof accuracy === 'number' ? accuracy : null,
+      heading: typeof heading === 'number' ? heading : null,
+      speed: typeof speed === 'number' ? speed : null,
       at: now,
       source,
     };
@@ -552,8 +559,8 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     if (!navigator.onLine) {
       enqueueUpdate(profile.schoolId, activeTrip.id, payload);
       scheduleFlush();
-      if (source === "manual") {
-        toast({ title: "Saved offline", description: "Will sync when online.", className: "bg-accent text-accent-foreground border-0" });
+      if (source === 'manual') {
+        toast({ title: 'Saved offline', description: 'Will sync when online.', className: 'bg-accent text-accent-foreground border-0' });
       }
       lastLocationCoordRef.current = { lat: latitude, lng: longitude };
       lastUpdateAtRef.current = now;
@@ -561,7 +568,7 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     }
 
     try {
-      const tripRef = doc(db, "schools", profile.schoolId, "trips", activeTrip.id);
+      const tripRef = doc(db, 'schools', profile.schoolId, 'trips', activeTrip.id);
       await updateDoc(tripRef, {
         currentLocation: { lat: latitude, lng: longitude, timestamp: serverTimestamp() },
       });
@@ -575,11 +582,11 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       });
       lastLocationCoordRef.current = { lat: latitude, lng: longitude };
       lastUpdateAtRef.current = now;
-      if (source === "manual") {
+      if (source === 'manual') {
         toast({
-          title: "Location Sent!",
+          title: 'Location Sent!',
           description: `Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
-          className: "bg-accent text-accent-foreground border-0",
+          className: 'bg-accent text-accent-foreground border-0',
         });
       }
       // Attempt to flush any queued items after a successful send
@@ -587,8 +594,8 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     } catch (error) {
       enqueueUpdate(profile.schoolId, activeTrip.id, payload);
       scheduleFlush();
-      if (source === "manual") {
-        toast({ variant: "destructive", title: "Failed to Send Location", description: (error as Error).message });
+      if (source === 'manual') {
+        toast({ variant: 'destructive', title: 'Failed to Send Location', description: (error as Error).message });
       }
     }
   }, [activeTrip?.id, profile?.schoolId, toast, flushLocationQueue]);
@@ -597,23 +604,23 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     if (!activeTrip || !profile) {
       if (!isAuto) {
         toast({
-          variant: "destructive",
-          title: "No Active Trip",
-          description: "You must start a trip to send your location.",
+          variant: 'destructive',
+          title: 'No Active Trip',
+          description: 'You must start a trip to send your location.',
         });
       }
       return;
     }
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        await handlePositionUpdate(position, isAuto ? "watch" : "manual");
+        await handlePositionUpdate(position, isAuto ? 'watch' : 'manual');
       },
       (error) => {
         if (!isAuto) {
-          toast({ variant: "destructive", title: "Geolocation Error", description: error.message });
+          toast({ variant: 'destructive', title: 'Geolocation Error', description: error.message });
         }
       },
-      { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 },
     );
   }, [activeTrip, profile, toast, handlePositionUpdate]);
 
@@ -629,7 +636,7 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
           (error) => {
             console.warn('[DriverPage] watchPosition error:', error);
           },
-          { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
+          { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 },
         );
       } catch (err) {
         console.warn('[DriverPage] Failed to start geolocation watch:', err);
@@ -657,34 +664,34 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
   useEffect(() => {
     if (activeTrip?.startedAt) {
       const updateDuration = () => {
-  const start = activeTrip.startedAt.toDate();
-  const now = new Date();
-  const diff = now.getTime() - start.getTime();
+        const start = activeTrip.startedAt.toDate();
+        const now = new Date();
+        const diff = now.getTime() - start.getTime();
 
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-  if (hours > 0) {
-    setTripDuration(`${hours}h ${minutes}m ${seconds}s`);
-  } else if (minutes > 0) {
-    setTripDuration(`${minutes}m ${seconds}s`);
-  } else {
-    setTripDuration(`${seconds}s`);
-  }
+        if (hours > 0) {
+          setTripDuration(`${hours}h ${minutes}m ${seconds}s`);
+        } else if (minutes > 0) {
+          setTripDuration(`${minutes}m ${seconds}s`);
+        } else {
+          setTripDuration(`${seconds}s`);
+        }
 
-  const targetMinutes = typeof (route as any)?.estimatedTime === "number"
-    ? Math.max(1, Math.round(((route as any).estimatedTime || 0) / 60))
-    : 60;
-  const targetMs = targetMinutes * 60 * 1000;
-  const pct = Math.min(100, Math.max(0, Math.round((diff / targetMs) * 100)));
-  setTripProgressPct(pct);
-};
+        const targetMinutes = typeof (route as any)?.estimatedTime === 'number'
+          ? Math.max(1, Math.round(((route as any).estimatedTime || 0) / 60))
+          : 60;
+        const targetMs = targetMinutes * 60 * 1000;
+        const pct = Math.min(100, Math.max(0, Math.round((diff / targetMs) * 100)));
+        setTripProgressPct(pct);
+      };
 
       updateDuration();
       durationIntervalRef.current = setInterval(updateDuration, 1000);
     } else {
-      setTripDuration("");
+      setTripDuration('');
       if (durationIntervalRef.current) {
         clearInterval(durationIntervalRef.current);
         durationIntervalRef.current = null;
@@ -705,7 +712,7 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
 
     // If no supervisor is assigned, ensure driver supervisor mode is always on and can't be changed
     if (!bus.supervisorId && profile.supervisorMode !== true) {
-      const userRef = doc(db, "schools", profile.schoolId, "users", user.uid);
+      const userRef = doc(db, 'schools', profile.schoolId, 'users', user.uid);
       setDoc(userRef, { supervisorMode: true }, { merge: true }).catch(console.error);
     }
   }, [bus?.supervisorId, profile?.supervisorMode, profile?.schoolId, user?.uid]);
@@ -714,12 +721,12 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
   useEffect(() => {
     if (!bus?.id || !profile?.schoolId || !user?.uid) return;
 
-    console.log("[DriverPage] Setting up bus supervisor listener for bus:", bus.id);
+    console.log('[DriverPage] Setting up bus supervisor listener for bus:', bus.id);
     
-    const busRef = doc(db, "schools", profile.schoolId, "buses", bus.id);
+    const busRef = doc(db, 'schools', profile.schoolId, 'buses', bus.id);
     const unsubscribe = onSnapshot(busRef, async (busDoc) => {
       if (!busDoc.exists()) {
-        console.log("[DriverPage] Bus document no longer exists");
+        console.log('[DriverPage] Bus document no longer exists');
         return;
       }
 
@@ -727,9 +734,9 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       const oldSupervisorId = bus.supervisorId;
       const newSupervisorId = updatedBusData.supervisorId;
 
-      console.log("[DriverPage] Bus supervisor change detected:", {
+      console.log('[DriverPage] Bus supervisor change detected:', {
         old: oldSupervisorId,
-        new: newSupervisorId
+        new: newSupervisorId,
       });
 
       // Update bus state
@@ -740,14 +747,14 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
         if (newSupervisorId) {
           // Fetch new supervisor data
           try {
-            const supervisorDoc = await getDoc(doc(db, "schools", profile.schoolId, "users", newSupervisorId));
+            const supervisorDoc = await getDoc(doc(db, 'schools', profile.schoolId, 'users', newSupervisorId));
             if (supervisorDoc.exists()) {
               setSupervisor({ id: newSupervisorId, ...supervisorDoc.data() } as Supervisor);
             } else {
               setSupervisor(null);
             }
           } catch (error) {
-            console.error("[DriverPage] Error fetching supervisor:", error);
+            console.error('[DriverPage] Error fetching supervisor:', error);
             setSupervisor(null);
           }
         } else {
@@ -757,29 +764,29 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
 
         // Adjust driver supervisor mode based on new assignment
         const shouldEnableSupervisorMode = !newSupervisorId; // Enable if no supervisor assigned
-        const userRef = doc(db, "schools", profile.schoolId, "users", user.uid);
+        const userRef = doc(db, 'schools', profile.schoolId, 'users', user.uid);
         
         try {
           await setDoc(userRef, { supervisorMode: shouldEnableSupervisorMode }, { merge: true });
-          console.log("[DriverPage] Updated driver supervisor mode to:", shouldEnableSupervisorMode);
+          console.log('[DriverPage] Updated driver supervisor mode to:', shouldEnableSupervisorMode);
           
           toast({
-            title: newSupervisorId ? "Supervisor Assigned" : "Supervisor Removed",
+            title: newSupervisorId ? 'Supervisor Assigned' : 'Supervisor Removed',
             description: newSupervisorId 
-              ? "A supervisor has been assigned to your bus. Your supervisor mode has been disabled."
-              : "Supervisor has been removed from your bus. You are now required to supervise.",
-            className: "bg-accent text-accent-foreground border-0",
+              ? 'A supervisor has been assigned to your bus. Your supervisor mode has been disabled.'
+              : 'Supervisor has been removed from your bus. You are now required to supervise.',
+            className: 'bg-accent text-accent-foreground border-0',
           });
         } catch (error) {
-          console.error("[DriverPage] Error updating supervisor mode:", error);
+          console.error('[DriverPage] Error updating supervisor mode:', error);
         }
       }
     }, (error) => {
-      console.error("[DriverPage] Bus listener error:", error);
+      console.error('[DriverPage] Bus listener error:', error);
     });
 
     return () => {
-      console.log("[DriverPage] Cleaning up bus supervisor listener");
+      console.log('[DriverPage] Cleaning up bus supervisor listener');
       unsubscribe();
     };
   }, [bus?.id, profile?.schoolId, user?.uid, bus?.supervisorId]);
@@ -805,9 +812,9 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
   const handleSetActingAsSupervisor = async (acting: boolean) => {
     if (!activeTrip || !profile || !user?.uid) {
       toast({
-        variant: "destructive",
-        title: "Update failed",
-        description: "Missing trip, profile, or user information",
+        variant: 'destructive',
+        title: 'Update failed',
+        description: 'Missing trip, profile, or user information',
       });
       return;
     }
@@ -815,9 +822,9 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     // If no supervisor is assigned, driver must always supervise
     if (!bus?.supervisorId && !acting) {
       toast({
-        variant: "destructive",
-        title: "Cannot disable supervision",
-        description: "You must supervise when no supervisor is assigned to this bus",
+        variant: 'destructive',
+        title: 'Cannot disable supervision',
+        description: 'You must supervise when no supervisor is assigned to this bus',
       });
       return;
     }
@@ -825,29 +832,29 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     // Check if admin has allowed driver supervision for this trip
     if (!activeTrip.allowDriverAsSupervisor) {
       const message = bus?.supervisorId 
-        ? "Admin has not enabled driver supervision for this trip"
-        : "Driver supervision is not available";
+        ? 'Admin has not enabled driver supervision for this trip'
+        : 'Driver supervision is not available';
       toast({
-        variant: "destructive",
-        title: "Permission denied",
+        variant: 'destructive',
+        title: 'Permission denied',
         description: message,
       });
       return;
     }
     
     try {
-      const ref = doc(db, "schools", profile.schoolId, "users", user.uid);
+      const ref = doc(db, 'schools', profile.schoolId, 'users', user.uid);
       await setDoc(ref, { supervisorMode: acting }, { merge: true });
       
-      const modeType = bus?.supervisorId ? "supervision" : "automatic supervision";
+      const modeType = bus?.supervisorId ? 'supervision' : 'automatic supervision';
       toast({
-        title: `Driver ${modeType} ${acting ? "enabled" : "disabled"}.`,
-        className: "bg-accent text-accent-foreground border-0",
+        title: `Driver ${modeType} ${acting ? 'enabled' : 'disabled'}.`,
+        className: 'bg-accent text-accent-foreground border-0',
       });
     } catch (e: any) {
       toast({
-        variant: "destructive",
-        title: "Update failed",
+        variant: 'destructive',
+        title: 'Update failed',
         description: e.message,
       });
     }
@@ -858,14 +865,14 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
     setShowDirectionModal(true);
   };
 
-  const handleStartTripWithDirection = async (direction: "toSchool" | "fromSchool") => {
+  const handleStartTripWithDirection = async (direction: 'toSchool' | 'fromSchool') => {
     if (!user || !profile || !bus) return;
     setIsSubmitting(true);
     setShowDirectionModal(false);
 
     try {
-      const functions = getFunctions(app, "us-central1");
-      const startTripFn = httpsCallable(functions, "startTrip");
+      const functions = getFunctions(app, 'us-central1');
+      const startTripFn = httpsCallable(functions, 'startTrip');
 
       const res: any = await startTripFn({
         schoolId: profile.schoolId,
@@ -878,19 +885,19 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       const rawTrip: any = res?.data?.trip ?? res?.data;
       const trip: Trip = rawTrip as Trip;
       if (!trip || !trip.id) {
-        throw new Error("StartTrip function did not return a trip");
+        throw new Error('StartTrip function did not return a trip');
       }
 
       const normalizeTimestampToClient = (value: any): Timestamp => {
         try {
           if (!value) return Timestamp.now();
-          if (typeof value?.toDate === "function") return value as Timestamp;
-          if (typeof value === "number") return Timestamp.fromMillis(value);
-          if (typeof value === "string") return Timestamp.fromDate(new Date(value));
-          if (typeof value === "object") {
+          if (typeof value?.toDate === 'function') return value as Timestamp;
+          if (typeof value === 'number') return Timestamp.fromMillis(value);
+          if (typeof value === 'string') return Timestamp.fromDate(new Date(value));
+          if (typeof value === 'object') {
             const sec = (value as any).seconds ?? (value as any)._seconds;
             const nano = (value as any).nanoseconds ?? (value as any)._nanoseconds ?? 0;
-            if (typeof sec === "number") {
+            if (typeof sec === 'number') {
               return Timestamp.fromMillis(sec * 1000 + Math.floor(nano / 1_000_000));
             }
           }
@@ -906,23 +913,23 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       setActiveTrip(normalizedTrip);
 
       toast({
-        title: "Trip Started!",
-        description: `Your trip is now active${trip.direction ? ` - ${trip.direction === "toSchool" ? "To School" : "From School"}` : ""}.`,
-        className: "bg-accent text-accent-foreground border-0",
+        title: 'Trip Started!',
+        description: `Your trip is now active${trip.direction ? ` - ${trip.direction === 'toSchool' ? 'To School' : 'From School'}` : ''}.`,
+        className: 'bg-accent text-accent-foreground border-0',
       });
       try {
         if (profile?.schoolId) {
           await logBell(profile.schoolId, user.uid, {
-            title: "Trip Started",
-            body: trip.direction === "toSchool" ? "To School" : "From School",
-            data: { kind: "tripStarted", tripId: normalizedTrip.id }
+            title: 'Trip Started',
+            body: trip.direction === 'toSchool' ? 'To School' : 'From School',
+            data: { kind: 'tripStarted', tripId: normalizedTrip.id },
           });
         }
       } catch (_) {}
 
       const undoStart = toast({
-        title: "Trip Started",
-        description: "Tap Undo to end the trip.",
+        title: 'Trip Started',
+        description: 'Tap Undo to end the trip.',
         action: (
           <ToastAction altText="Undo" onClick={() => handleEndTrip()}>
             Undo
@@ -934,205 +941,205 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       const pendingCount = trip?.counts?.pending ?? trip?.passengers?.length ?? 0;
       if (pendingCount > 0) {
         toast({
-          title: "Roster Ready!",
+          title: 'Roster Ready!',
           description: `${pendingCount} passengers have been added to your roster.`,
-          className: "bg-accent text-accent-foreground border-0",
+          className: 'bg-accent text-accent-foreground border-0',
         });
       }
       setIsSubmitting(false);
       return;
+      const seedOptions = {
+        schoolId: profile.schoolId,
+        routeId: route?.id || null,
+        busId: bus.id,
+        direction: direction,
+        tripDate: new Date(), // Pass current date for absence checking
+      };
+
+      // First, get the count of passengers to be seeded.
+      const { passengerData } = await seedPassengersForTrip({ ...seedOptions, mode: 'count' });
+      const initialPendingCount = passengerData.length;
+      const passengerIds = passengerData.map(p => p.id);
+
+      // If no supervisor is assigned to the bus, automatically allow driver to supervise
+      // Always allow driver supervision by default - admin can control this via admin controls
+      const allowDriverAsSupervisor = true;
+
+      const newTripData: Omit<Trip, 'id'> = {
+        driverId: user.uid,
+        busId: bus.id,
+        routeId: route?.id || '',
+        schoolId: profile.schoolId,
+        startedAt: Timestamp.now(),
+        status: 'active',
+        supervisorId: bus.supervisorId || null,
+        allowDriverAsSupervisor,
+        driverSupervisionLocked: false,
+        direction: direction,
+        passengers: passengerIds,
+        counts: { 
+          pending: initialPendingCount, 
+          boarded: 0, 
+          absent: 0, 
+          dropped: 0, 
+        },
+      };
+
+      const docRef = await addDoc(scol(profile.schoolId, 'trips'), newTripData);
+      const finalTrip = { id: docRef.id, ...newTripData } as Trip;
+      setActiveTrip(finalTrip);
+
+      // Set supervisor mode based on supervisor assignment
+      // If no supervisor is assigned, driver must supervise (ON and disabled in UI)
+      // If supervisor is assigned, driver supervision defaults to OFF (can be toggled)
+      const supervisorMode = !bus.supervisorId; // ON if no supervisor, OFF if supervisor assigned
+      const userRef = doc(db, 'schools', profile.schoolId, 'users', user.uid);
+      await setDoc(userRef, { supervisorMode }, { merge: true });
+
+      toast({
+        title: 'Trip Started!',
+        description: 'Your trip is now active.',
+        className: 'bg-accent text-accent-foreground border-0',
+      });
+      try {
+        if (profile?.schoolId) {
+          await logBell(profile.schoolId, user.uid, {
+            title: 'Trip Started',
+            body: direction === 'toSchool' ? 'To School' : 'From School',
+            data: { kind: 'tripStarted', tripId: finalTrip.id },
+          });
+        }
+      } catch (_) {}
+
+      const undoStart2 = toast({
+        title: 'Trip Started',
+        description: 'Tap Undo to end the trip.',
+        action: (
+          <ToastAction altText="Undo" onClick={() => handleEndTrip()}>
+                  Undo
+          </ToastAction>
+        ),
+      });
+      setTimeout(() => undoStart2.dismiss(), 8000);
+
+      // Now, seed the roster for real.
+      if (initialPendingCount > 0) {
+        await seedPassengersForTrip({ 
+          ...seedOptions, 
+          tripId: finalTrip.id,
+          mode: 'write', 
+          passengerData, 
+        });
+        toast({
+          title: 'Roster Ready!',
+          description: `${initialPendingCount} passengers have been added to your roster.`,
+          className: 'bg-accent text-accent-foreground border-0',
+        });
+      } else {
+        toast({
+          title: 'Empty Roster',
+          description: 'No students are assigned to this route or bus.',
+        });
+      }
+      
+    } catch (error) {
+      console.error('[start trip]', error);
+      try {
         const seedOptions = {
-            schoolId: profile.schoolId,
-            routeId: route?.id || null,
-            busId: bus.id,
-            direction: direction,
-            tripDate: new Date(), // Pass current date for absence checking
+          schoolId: profile.schoolId,
+          routeId: route?.id || null,
+          busId: bus.id,
+          direction: direction,
+          tripDate: new Date(),
         };
 
-        // First, get the count of passengers to be seeded.
         const { passengerData } = await seedPassengersForTrip({ ...seedOptions, mode: 'count' });
         const initialPendingCount = passengerData.length;
         const passengerIds = passengerData.map(p => p.id);
 
-        // If no supervisor is assigned to the bus, automatically allow driver to supervise
-        // Always allow driver supervision by default - admin can control this via admin controls
         const allowDriverAsSupervisor = true;
 
-        const newTripData: Omit<Trip, "id"> = {
-            driverId: user.uid,
-            busId: bus.id,
-            routeId: route?.id || "",
-            schoolId: profile.schoolId,
-            startedAt: Timestamp.now(),
-            status: "active",
-            supervisorId: bus.supervisorId || null,
-            allowDriverAsSupervisor,
-            driverSupervisionLocked: false,
-            direction: direction,
-            passengers: passengerIds,
-            counts: { 
-                pending: initialPendingCount, 
-                boarded: 0, 
-                absent: 0, 
-                dropped: 0 
-            },
+        const newTripData: Omit<Trip, 'id'> = {
+          driverId: user.uid,
+          busId: bus.id,
+          routeId: route?.id || '',
+          schoolId: profile.schoolId,
+          startedAt: Timestamp.now(),
+          status: 'active',
+          supervisorId: bus.supervisorId || null,
+          allowDriverAsSupervisor,
+          driverSupervisionLocked: false,
+          direction: direction,
+          passengers: passengerIds,
+          counts: {
+            pending: initialPendingCount,
+            boarded: 0,
+            absent: 0,
+            dropped: 0,
+          },
         };
 
-        const docRef = await addDoc(scol(profile.schoolId, "trips"), newTripData);
+        const docRef = await addDoc(scol(profile.schoolId, 'trips'), newTripData);
         const finalTrip = { id: docRef.id, ...newTripData } as Trip;
         setActiveTrip(finalTrip);
 
-        // Set supervisor mode based on supervisor assignment
-        // If no supervisor is assigned, driver must supervise (ON and disabled in UI)
-        // If supervisor is assigned, driver supervision defaults to OFF (can be toggled)
-        const supervisorMode = !bus.supervisorId; // ON if no supervisor, OFF if supervisor assigned
-        const userRef = doc(db, "schools", profile.schoolId, "users", user.uid);
+        const supervisorMode = !bus.supervisorId;
+        const userRef = doc(db, 'schools', profile.schoolId, 'users', user.uid);
         await setDoc(userRef, { supervisorMode }, { merge: true });
 
         toast({
-                title: "Trip Started!",
-                description: "Your trip is now active.",
-                className: "bg-accent text-accent-foreground border-0",
-            });
-            try {
-              if (profile?.schoolId) {
-                await logBell(profile.schoolId, user.uid, {
-                  title: "Trip Started",
-                  body: direction === "toSchool" ? "To School" : "From School",
-                  data: { kind: "tripStarted", tripId: finalTrip.id }
-                });
-              }
-            } catch (_) {}
+          title: 'Trip Started!',
+          description: `Your trip is now active${direction ? ` - ${direction === 'toSchool' ? 'To School' : 'From School'}` : ''}.`,
+          className: 'bg-accent text-accent-foreground border-0',
+        });
 
-            const undoStart2 = toast({
-              title: "Trip Started",
-              description: "Tap Undo to end the trip.",
-              action: (
-                <ToastAction altText="Undo" onClick={() => handleEndTrip()}>
-                  Undo
-                </ToastAction>
-              ),
-            });
-            setTimeout(() => undoStart2.dismiss(), 8000);
-
-        // Now, seed the roster for real.
         if (initialPendingCount > 0) {
-            await seedPassengersForTrip({ 
-                ...seedOptions, 
-                tripId: finalTrip.id,
-                mode: 'write', 
-                passengerData 
-            });
-             toast({
-                title: "Roster Ready!",
-                description: `${initialPendingCount} passengers have been added to your roster.`,
-                className: "bg-accent text-accent-foreground border-0",
-            });
+          await seedPassengersForTrip({
+            ...seedOptions,
+            tripId: finalTrip.id,
+            mode: 'write',
+            passengerData,
+          });
+          toast({
+            title: 'Roster Ready!',
+            description: `${initialPendingCount} passengers have been added to your roster.`,
+            className: 'bg-accent text-accent-foreground border-0',
+          });
         } else {
-             toast({
-                title: "Empty Roster",
-                description: "No students are assigned to this route or bus.",
-            });
+          toast({
+            title: 'Empty Roster',
+            description: 'No students are assigned to this route or bus.',
+          });
         }
-      
-    } catch (error) {
-        console.error("[start trip]", error);
-        try {
-            const seedOptions = {
-                schoolId: profile.schoolId,
-                routeId: route?.id || null,
-                busId: bus.id,
-                direction: direction,
-                tripDate: new Date(),
-            };
 
-            const { passengerData } = await seedPassengersForTrip({ ...seedOptions, mode: 'count' });
-            const initialPendingCount = passengerData.length;
-            const passengerIds = passengerData.map(p => p.id);
-
-            const allowDriverAsSupervisor = true;
-
-            const newTripData: Omit<Trip, "id"> = {
-                driverId: user.uid,
-                busId: bus.id,
-                routeId: route?.id || "",
-                schoolId: profile.schoolId,
-                startedAt: Timestamp.now(),
-                status: "active",
-                supervisorId: bus.supervisorId || null,
-                allowDriverAsSupervisor,
-                driverSupervisionLocked: false,
-                direction: direction,
-                passengers: passengerIds,
-                counts: {
-                    pending: initialPendingCount,
-                    boarded: 0,
-                    absent: 0,
-                    dropped: 0,
-                },
-            };
-
-            const docRef = await addDoc(scol(profile.schoolId, "trips"), newTripData);
-            const finalTrip = { id: docRef.id, ...newTripData } as Trip;
-            setActiveTrip(finalTrip);
-
-            const supervisorMode = !bus.supervisorId;
-            const userRef = doc(db, "schools", profile.schoolId, "users", user.uid);
-            await setDoc(userRef, { supervisorMode }, { merge: true });
-
-            toast({
-                title: "Trip Started!",
-                description: `Your trip is now active${direction ? ` - ${direction === "toSchool" ? "To School" : "From School"}` : ""}.`,
-                className: "bg-accent text-accent-foreground border-0",
-            });
-
-            if (initialPendingCount > 0) {
-                await seedPassengersForTrip({
-                    ...seedOptions,
-                    tripId: finalTrip.id,
-                    mode: 'write',
-                    passengerData,
-                });
-                toast({
-                    title: "Roster Ready!",
-                    description: `${initialPendingCount} passengers have been added to your roster.`,
-                    className: "bg-accent text-accent-foreground border-0",
-                });
-            } else {
-                toast({
-                    title: "Empty Roster",
-                    description: "No students are assigned to this route or bus.",
-                });
-            }
-
-            await TripEvents.tripStarted(db, profile.schoolId, finalTrip.id);
-        } catch (fallbackErr) {
-            console.error("[start trip fallback]", fallbackErr);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Could not start a new trip.",
-            });
-        }
+        await TripEvents.tripStarted(db, profile.schoolId, finalTrip.id);
+      } catch (fallbackErr) {
+        console.error('[start trip fallback]', fallbackErr);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not start a new trip.',
+        });
+      }
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
   const handleEndTrip = async () => {
     if (!activeTrip || !profile?.schoolId) {
       toast({
-        variant: "destructive",
-        title: "Cannot End Trip",
-        description: "No active trip found.",
+        variant: 'destructive',
+        title: 'Cannot End Trip',
+        description: 'No active trip found.',
       });
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const functions = getFunctions(app, "us-central1");
-      const endTripFn = httpsCallable(functions, "endTrip");
+      const functions = getFunctions(app, 'us-central1');
+      const endTripFn = httpsCallable(functions, 'endTrip');
 
       await endTripFn({
         schoolId: profile.schoolId,
@@ -1140,19 +1147,19 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       });
 
       setActiveTrip(null);
-      toast({ title: "Trip Ended", description: "Trip has been successfully ended." });
+      toast({ title: 'Trip Ended', description: 'Trip has been successfully ended.' });
       try {
         if (profile?.schoolId) {
           await logBell(profile.schoolId, user.uid, {
-            title: "Trip Ended",
-            body: `Trip ${activeTrip.direction === "toSchool" ? "To School" : "From School"}`,
-            data: { kind: "tripEnded", tripId: activeTrip.id }
+            title: 'Trip Ended',
+            body: `Trip ${activeTrip.direction === 'toSchool' ? 'To School' : 'From School'}`,
+            data: { kind: 'tripEnded', tripId: activeTrip.id },
           });
         }
       } catch (_) {}
       const undoEnd = toast({
-        title: "Trip Ended",
-        description: "Tap Undo to restart the trip.",
+        title: 'Trip Ended',
+        description: 'Tap Undo to restart the trip.',
         action: (
           <ToastAction altText="Undo" onClick={() => handleStartTrip()}>
             Undo
@@ -1161,32 +1168,32 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
       });
       setTimeout(() => undoEnd.dismiss(), 8000);
     } catch (e: any) {
-      console.error("End trip error:", e);
+      console.error('End trip error:', e);
       // Fallback: write directly to Firestore if the Cloud Function fails
       try {
-        await updateDoc(doc(db, "schools", profile.schoolId, "trips", activeTrip.id), {
-          status: "ended",
+        await updateDoc(doc(db, 'schools', profile.schoolId, 'trips', activeTrip.id), {
+          status: 'ended',
           endedAt: serverTimestamp(),
         });
         try {
           await TripEvents.tripEnded(db, profile.schoolId, activeTrip.id);
         } catch (eventError) {
-          console.error("Failed to emit trip ended event:", eventError);
+          console.error('Failed to emit trip ended event:', eventError);
         }
         setActiveTrip(null);
-        toast({ title: "Trip Ended", description: "Trip has been successfully ended." });
+        toast({ title: 'Trip Ended', description: 'Trip has been successfully ended.' });
         try {
           if (profile?.schoolId) {
             await logBell(profile.schoolId, user.uid, {
-              title: "Trip Ended",
-              body: `Trip ${activeTrip.direction === "toSchool" ? "To School" : "From School"}`,
-              data: { kind: "tripEnded", tripId: activeTrip.id }
+              title: 'Trip Ended',
+              body: `Trip ${activeTrip.direction === 'toSchool' ? 'To School' : 'From School'}`,
+              data: { kind: 'tripEnded', tripId: activeTrip.id },
             });
           }
         } catch (_) {}
         const undoEnd2 = toast({
-          title: "Trip Ended",
-          description: "Tap Undo to restart the trip.",
+          title: 'Trip Ended',
+          description: 'Tap Undo to restart the trip.',
           action: (
             <ToastAction altText="Undo" onClick={() => handleStartTrip()}>
               Undo
@@ -1195,18 +1202,18 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
         });
         setTimeout(() => undoEnd2.dismiss(), 8000);
       } catch (fallbackErr) {
-        console.error("[end trip fallback]", fallbackErr);
-        let errorMessage = "Failed to end trip.";
-        if (e?.code === "permission-denied") {
+        console.error('[end trip fallback]', fallbackErr);
+        let errorMessage = 'Failed to end trip.';
+        if (e?.code === 'permission-denied') {
           errorMessage = "You don't have permission to end this trip.";
-        } else if (e?.code === "unavailable") {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (e?.code === "not-found") {
-          errorMessage = "Trip not found. Please refresh and try again.";
+        } else if (e?.code === 'unavailable') {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (e?.code === 'not-found') {
+          errorMessage = 'Trip not found. Please refresh and try again.';
         }
         toast({
-          variant: "destructive",
-          title: "End Trip Failed",
+          variant: 'destructive',
+          title: 'End Trip Failed',
           description: errorMessage,
         });
       }
@@ -1217,38 +1224,38 @@ const [actionPrompt, setActionPrompt] = useState<{ title: string; body: string; 
 
 
   /* -------------------- UI helpers -------------------- */
-function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }: { size?: number; stroke?: number; progress?: number; color?: string }) {
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference;
-  return (
-    <svg width={size} height={size}>
-      <circle
-        stroke="rgba(34,197,94,0.2)"
-        fill="transparent"
-        strokeWidth={stroke}
-        r={radius}
-        cx={size / 2}
-        cy={size / 2}
-      />
-      <circle
-        stroke={color}
-        fill="transparent"
-        strokeWidth={stroke}
-        r={radius}
-        cx={size / 2}
-        cy={size / 2}
-        strokeDasharray={`${circumference} ${circumference}`}
-        strokeDashoffset={offset}
-        style={{ transition: "stroke-dashoffset 0.5s ease" }}
-      />
-    </svg>
-  );
-}
+  function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }: { size?: number; stroke?: number; progress?: number; color?: string }) {
+    const radius = (size - stroke) / 2;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference;
+    return (
+      <svg width={size} height={size}>
+        <circle
+          stroke="rgba(34,197,94,0.2)"
+          fill="transparent"
+          strokeWidth={stroke}
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+        />
+        <circle
+          stroke={color}
+          fill="transparent"
+          strokeWidth={stroke}
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+          strokeDasharray={`${circumference} ${circumference}`}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+        />
+      </svg>
+    );
+  }
 
 
   const getSupervisorContent = () => {
-    const supervisorLabel = supervisor?.displayName || supervisor?.email || bus?.supervisorId || "No supervisor assigned";
+    const supervisorLabel = supervisor?.displayName || supervisor?.email || bus?.supervisorId || 'No supervisor assigned';
     
     if (canSupervise) {
       return (
@@ -1272,9 +1279,9 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
 
   /* -------------------- Render -------------------- */
 
-  if (profileLoading || uiState.status === "loading") return <LoadingState />;
+  if (profileLoading || uiState.status === 'loading') return <LoadingState />;
 
-  if (uiState.status === "error") {
+  if (uiState.status === 'error') {
     return (
       <Card className="w-full max-w-2xl mx-auto">
         <CardHeader>
@@ -1291,7 +1298,7 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
     );
   }
 
-  if (uiState.status === "empty") {
+  if (uiState.status === 'empty') {
     return (
       <Card className="w-full max-w-2xl mx-auto">
         <CardHeader>
@@ -1344,10 +1351,10 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
                     const dt = (n.createdAt && typeof (n.createdAt as any)?.toDate === 'function')
                       ? (n.createdAt as any).toDate()
                       : new Date();
-                    const key = format(dt, "PPP");
+                    const key = format(dt, 'PPP');
                     (acc[key] ||= []).push(n);
                     return acc;
-                  }, {})
+                  }, {}),
                 ).map(([date, items]) => (
                   <div key={date} className="space-y-2">
                     <div className="text-xs uppercase tracking-wide text-muted-foreground">{date}</div>
@@ -1392,7 +1399,14 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
         </DialogContent>
       </Dialog>
 
-      <div className="space-y-6 pb-24 pt-14">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-3 mb-4">
+          <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+          <TabsTrigger value="map">Map</TabsTrigger>
+          <TabsTrigger value="roster">Roster</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="dashboard" className="space-y-6 pb-24 pt-0">
         {/* Compact Summary Card */}
         <div className="grid grid-cols-1 gap-4">
           <Card>
@@ -1401,9 +1415,9 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
                 <div className="flex items-center gap-3">
                   <span className={`w-2 h-2 rounded-full ${activeTrip ? 'bg-green-500 animate-pulse' : 'bg-muted-foreground'}`} />
                   <div>
-                    <div className="text-sm font-medium">Hello, {profile?.displayName || "Driver"}</div>
+                    <div className="text-sm font-medium">Hello, {profile?.displayName || 'Driver'}</div>
                     <div className="text-xs text-muted-foreground">
-                      {activeTrip ? `Active · ${activeTrip.direction === "toSchool" ? "To School" : "From School"}` : "Idle"}
+                      {activeTrip ? `Active · ${activeTrip.direction === 'toSchool' ? 'To School' : 'From School'}` : 'Idle'}
                     </div>
                   </div>
                 </div>
@@ -1420,273 +1434,276 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
           </Card>
         </div>
 
+        {/* Trip Controls */}
+        <TripControls />
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2 space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>Welcome, {profile?.displayName || "Driver"}!</CardTitle>
-              <CardDescription>Here is your assignment for today.</CardDescription>
+          <div className="lg:col-span-2 space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Welcome, {profile?.displayName || 'Driver'}!</CardTitle>
+                <CardDescription>Here is your assignment for today.</CardDescription>
               
-              {/* Trip Status Indicator */}
-              {activeTrip && (
-  <div className="mt-4 flex items-center justify-between rounded-lg border bg-gradient-to-r from-green-50 via-green-50/60 to-transparent p-3">
-    <div className="flex items-center gap-2">
-      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-      <span className="text-sm font-medium text-green-700">
-        Active · {activeTrip.direction === "toSchool" ? "To School" : "From School"}
-      </span>
-      {!isOnline && (
-        <Badge variant="destructive" className="ml-2">Offline</Badge>
-      )}
-    </div>
-    <div className="flex items-center gap-3">
-      <ProgressRing size={36} stroke={4} progress={tripProgressPct} />
-      <span className="text-sm text-green-700 font-mono">{tripDuration}</span>
-    </div>
-  </div>
-)}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
-                {/* Bus Information */}
-                <div className="border p-4 rounded-lg space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Bus className="h-5 w-5 text-blue-600" />
-                    <h3 className="font-semibold">Your Bus</h3>
-                  </div>
-                  {bus ? (
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Code:</span>
-                        <span className="font-medium">{bus.busCode}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Plate:</span>
-                        <span className="font-medium">{bus.plate || "N/A"}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Capacity:</span>
-                        <span className="font-medium">{bus.capacity || "N/A"} seats</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Status:</span>
-                        <span className={`font-medium ${bus.active ? 'text-green-600' : 'text-red-600'}`}>
-                          {bus.active ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-                      {bus.supervisorId && (
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Supervisor:</span>
-                          <span className="font-medium text-blue-600">Assigned</span>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No bus assigned</p>
-                  )}
-                </div>
-
-                {/* Route Information */}
-                <div className="border p-4 rounded-lg space-y-3">
-                  <div className="flex items-center gap-2">
-                    <RouteIcon className="h-5 w-5 text-green-600" />
-                    <h3 className="font-semibold">Your Route</h3>
-                  </div>
-                  {route ? (
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Name:</span>
-                        <span className="font-medium">{route.name}</span>
-                      </div>
-                      {route.description && (
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Description:</span>
-                          <span className="font-medium text-sm">{route.description}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Stops:</span>
-                        <span className="font-medium">{route.stops?.length || 0} stops</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className={`text-sm text-muted-foreground`}>Status:</span>
-                        <span className={`font-medium ${route.active ? 'text-green-600' : 'text-red-600'}`}>
-                          {route.active ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No route assigned</p>
-                  )}
-                </div>
-              </div>
-
-              {activeTrip && (
-                <div className="border p-4 rounded-lg space-y-2">
-                  {getSupervisorContent()}
-                </div>
-              )}
-
-              {/* Roster Preview Panel */}
-              <div className="border p-4 rounded-lg space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-gray-600" />
-                    <h3 className="font-semibold">Roster Preview</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link href="/driver/route" className="inline-flex" aria-label="Open route map">
-                      <Button size="sm" className="rounded-full">Go to Route Map</Button>
-                    </Link>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className="w-full text-left"
-                    onClick={() => setRosterOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setRosterOpen(true);
-                      }
-                    }}
-                    aria-label="Open roster preview"
-                  >
-                    <div className="flex items-center gap-3 flex-wrap">
-                      {rosterPreview.length > 0 ? (
-                        rosterPreview.map((s) => (
-                          <div key={s.id} className="flex items-center gap-2 group">
-                            <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center text-xs font-medium">
-                              {s.photoURL ? (
-                                <img src={s.photoURL} alt={s.name} className="w-full h-full object-cover" />
-                              ) : (
-                                (s.name || "").split(" ").map(n => n[0]).join("").slice(0,2).toUpperCase()
-                              )}
-                            </div>
-                            <div className="text-xs text-muted-foreground truncate max-w-[120px]">
-                              {s.name}{s.grade ? ` • ${s.grade}` : ""}
-                            </div>
-                            {activeTrip && canSupervise && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleOpenScanner(s.id);
-                                }}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity ml-1 p-1 rounded-full hover:bg-blue-100 text-blue-600"
-                                aria-label={`Scan QR for ${s.name}`}
-                                title={`Scan QR for ${s.name}`}
-                              >
-                                <QrCode className="h-3 w-3" />
-                              </button>
-                            )}
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-xs text-muted-foreground">Tap to view roster</div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Actions Panel */}
-              <div className="border p-4 rounded-lg space-y-3">
-                <div className="flex items-center gap-2">
-                  <Settings className="h-5 w-5 text-gray-600" />
-                  <h3 className="font-semibold">Quick Actions</h3>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <button className="group rounded-xl border p-3 hover:bg-blue-50 transition" onClick={() => setRosterOpen(true)} aria-label="Open roster">
-                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-600">
-                      <Users className="h-5 w-5" />
-                    </span>
-                    <span className="mt-2 block text-xs">Roster</span>
-                  </button>
-                  <Link href="/driver/route" className="group rounded-xl border p-3 hover:bg-violet-50 transition" aria-label="Open route map">
-                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-100 text-violet-600">
-                      <MapIcon className="h-5 w-5" />
-                    </span>
-                    <span className="mt-2 block text-xs">Route Map</span>
-                  </Link>
-                  <button className="group rounded-xl border p-3 hover:bg-amber-50 transition" onClick={() => setNotifOpen(true)} aria-label="Open notifications">
-                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 text-amber-600">
-                      <Bell className="h-5 w-5" />
-                    </span>
-                    <span className="mt-2 block text-xs">Notifications</span>
-                  </button>
-                  <button className="group rounded-xl border p-3 hover:bg-gray-50 transition" onClick={() => toast({ title: "Help & Support", description: "Contact support at support@routemaster.com" })} aria-label="Open help and support">
-                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-gray-600">
-                      <HelpCircle className="h-5 w-5" />
-                    </span>
-                    <span className="mt-2 block text-xs">Help</span>
-                  </button>
-                </div>
-              </div>
-
-              {activeTrip && (
-                <Alert variant="default" className="bg-blue-50 border-blue-200">
-                  <Info className="h-4 w-4 !text-blue-700" />
-                  <AlertTitle className="text-blue-800">Trip in Progress</AlertTitle>
-                  <AlertDescription className="text-blue-700">
-                    Started at: {format(activeTrip.startedAt.toDate(), "HH:mm")}
-                  </AlertDescription>
-                </Alert>
-              )}
-
-
-            </CardContent>
-
-            {/* CardFooter actions replaced by floating TripFAB */}
-          </Card>
-        </div>
-
-        {profile && (bus || route) && (
-          <Card className="lg:col-span-1" data-student-roster>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-primary" />
-                  Student Roster
-                </div>
+                {/* Trip Status Indicator */}
                 {activeTrip && (
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="driver-supervisor-mode"
-                      checked={!!profile?.supervisorMode}
-                      onCheckedChange={handleSetActingAsSupervisor}
-                      disabled={activeTrip.driverSupervisionLocked || !activeTrip.allowDriverAsSupervisor || !bus?.supervisorId}
-                    />
-                    <Label htmlFor="driver-supervisor-mode" className="text-sm">
-                      {!bus?.supervisorId 
-                        ? "Supervise (Required)"
-                        : (activeTrip.allowDriverAsSupervisor ? "Supervise" : "Supervise (Admin Required)")}
-                    </Label>
+                  <div className="mt-4 flex items-center justify-between rounded-lg border bg-gradient-to-r from-green-50 via-green-50/60 to-transparent p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                      <span className="text-sm font-medium text-green-700">
+        Active · {activeTrip.direction === 'toSchool' ? 'To School' : 'From School'}
+                      </span>
+                      {!isOnline && (
+                        <Badge variant="destructive" className="ml-2">Offline</Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <ProgressRing size={36} stroke={4} progress={tripProgressPct} />
+                      <span className="text-sm text-green-700 font-mono">{tripDuration}</span>
+                    </div>
                   </div>
                 )}
-              </CardTitle>
-              <CardDescription>
-                {activeTrip 
-                  ? "Manage student check-ins and check-outs." 
-                  : "View students assigned to your route/bus."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <PassengerList
-                tripId={activeTrip?.id}
-                schoolId={profile.schoolId}
-                canEdit={!!activeTrip && canSupervise}
-                tripStarted={!!activeTrip}
-                canSupervise={canSupervise}
-                routeMode={activeTrip?.direction || tripDirection}
-                routeId={route?.id || bus?.assignedRouteId}
-                busId={bus?.id}
-                profileId={profile.id}
-              />
-            </CardContent>
-          </Card>
-        )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
+                  {/* Bus Information */}
+                  <div className="border p-4 rounded-lg space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Bus className="h-5 w-5 text-blue-600" />
+                      <h3 className="font-semibold">Your Bus</h3>
+                    </div>
+                    {bus ? (
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Code:</span>
+                          <span className="font-medium">{bus.busCode}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Plate:</span>
+                          <span className="font-medium">{bus.plate || 'N/A'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Capacity:</span>
+                          <span className="font-medium">{bus.capacity || 'N/A'} seats</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Status:</span>
+                          <span className={`font-medium ${bus.active ? 'text-green-600' : 'text-red-600'}`}>
+                            {bus.active ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
+                        {bus.supervisorId && (
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Supervisor:</span>
+                            <span className="font-medium text-blue-600">Assigned</span>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No bus assigned</p>
+                    )}
+                  </div>
+
+                  {/* Route Information */}
+                  <div className="border p-4 rounded-lg space-y-3">
+                    <div className="flex items-center gap-2">
+                      <RouteIcon className="h-5 w-5 text-green-600" />
+                      <h3 className="font-semibold">Your Route</h3>
+                    </div>
+                    {route ? (
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Name:</span>
+                          <span className="font-medium">{route.name}</span>
+                        </div>
+                        {route.description && (
+                          <div className="flex justify-between">
+                            <span className="text-sm text-muted-foreground">Description:</span>
+                            <span className="font-medium text-sm">{route.description}</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">Stops:</span>
+                          <span className="font-medium">{route.stops?.length || 0} stops</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className={'text-sm text-muted-foreground'}>Status:</span>
+                          <span className={`font-medium ${route.active ? 'text-green-600' : 'text-red-600'}`}>
+                            {route.active ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No route assigned</p>
+                    )}
+                  </div>
+                </div>
+
+                {activeTrip && (
+                  <div className="border p-4 rounded-lg space-y-2">
+                    {getSupervisorContent()}
+                  </div>
+                )}
+
+                {/* Roster Preview Panel */}
+                <div className="border p-4 rounded-lg space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-gray-600" />
+                      <h3 className="font-semibold">Roster Preview</h3>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link href="/driver/route" className="inline-flex" aria-label="Open route map">
+                        <Button size="sm" className="rounded-full">Go to Route Map</Button>
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      className="w-full text-left"
+                      onClick={() => setRosterOpen(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setRosterOpen(true);
+                        }
+                      }}
+                      aria-label="Open roster preview"
+                    >
+                      <div className="flex items-center gap-3 flex-wrap">
+                        {rosterPreview.length > 0 ? (
+                          rosterPreview.map((s) => (
+                            <div key={s.id} className="flex items-center gap-2 group">
+                              <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center text-xs font-medium">
+                                {s.photoURL ? (
+                                  <img src={s.photoURL} alt={s.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  (s.name || '').split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase()
+                                )}
+                              </div>
+                              <div className="text-xs text-muted-foreground truncate max-w-[120px]">
+                                {s.name}{s.grade ? ` • ${s.grade}` : ''}
+                              </div>
+                              {activeTrip && canSupervise && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenScanner(s.id);
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity ml-1 p-1 rounded-full hover:bg-blue-100 text-blue-600"
+                                  aria-label={`Scan QR for ${s.name}`}
+                                  title={`Scan QR for ${s.name}`}
+                                >
+                                  <QrCode className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-xs text-muted-foreground">Tap to view roster</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Actions Panel */}
+                <div className="border p-4 rounded-lg space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Settings className="h-5 w-5 text-gray-600" />
+                    <h3 className="font-semibold">Quick Actions</h3>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <button className="group rounded-xl border p-3 hover:bg-blue-50 transition" onClick={() => setRosterOpen(true)} aria-label="Open roster">
+                      <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-600">
+                        <Users className="h-5 w-5" />
+                      </span>
+                      <span className="mt-2 block text-xs">Roster</span>
+                    </button>
+                    <Link href="/driver/route" className="group rounded-xl border p-3 hover:bg-violet-50 transition" aria-label="Open route map">
+                      <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-100 text-violet-600">
+                        <MapIcon className="h-5 w-5" />
+                      </span>
+                      <span className="mt-2 block text-xs">Route Map</span>
+                    </Link>
+                    <button className="group rounded-xl border p-3 hover:bg-amber-50 transition" onClick={() => setNotifOpen(true)} aria-label="Open notifications">
+                      <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 text-amber-600">
+                        <Bell className="h-5 w-5" />
+                      </span>
+                      <span className="mt-2 block text-xs">Notifications</span>
+                    </button>
+                    <button className="group rounded-xl border p-3 hover:bg-gray-50 transition" onClick={() => toast({ title: 'Help & Support', description: 'Contact support at support@routemaster.com' })} aria-label="Open help and support">
+                      <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-gray-600">
+                        <HelpCircle className="h-5 w-5" />
+                      </span>
+                      <span className="mt-2 block text-xs">Help</span>
+                    </button>
+                  </div>
+                </div>
+
+                {activeTrip && (
+                  <Alert variant="default" className="bg-blue-50 border-blue-200">
+                    <Info className="h-4 w-4 !text-blue-700" />
+                    <AlertTitle className="text-blue-800">Trip in Progress</AlertTitle>
+                    <AlertDescription className="text-blue-700">
+                    Started at: {format(activeTrip.startedAt.toDate(), 'HH:mm')}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+
+              </CardContent>
+
+              {/* CardFooter actions replaced by floating TripFAB */}
+            </Card>
+          </div>
+
+          {profile && (bus || route) && (
+            <Card className="lg:col-span-1" data-student-roster>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-primary" />
+                  Student Roster
+                  </div>
+                  {activeTrip && (
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="driver-supervisor-mode"
+                        checked={!!profile?.supervisorMode}
+                        onCheckedChange={handleSetActingAsSupervisor}
+                        disabled={activeTrip.driverSupervisionLocked || !activeTrip.allowDriverAsSupervisor || !bus?.supervisorId}
+                      />
+                      <Label htmlFor="driver-supervisor-mode" className="text-sm">
+                        {!bus?.supervisorId 
+                          ? 'Supervise (Required)'
+                          : (activeTrip.allowDriverAsSupervisor ? 'Supervise' : 'Supervise (Admin Required)')}
+                      </Label>
+                    </div>
+                  )}
+                </CardTitle>
+                <CardDescription>
+                  {activeTrip 
+                    ? 'Manage student check-ins and check-outs.' 
+                    : 'View students assigned to your route/bus.'}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PassengerList
+                  tripId={activeTrip?.id}
+                  schoolId={profile.schoolId}
+                  canEdit={!!activeTrip && canSupervise}
+                  tripStarted={!!activeTrip}
+                  canSupervise={canSupervise}
+                  routeMode={activeTrip?.direction || tripDirection}
+                  routeId={route?.id || bus?.assignedRouteId}
+                  busId={bus?.id}
+                  profileId={profile.id}
+                />
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Direction Selection Modal */}
@@ -1701,7 +1718,7 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <Button
-                  onClick={() => handleStartTripWithDirection("toSchool")}
+                  onClick={() => handleStartTripWithDirection('toSchool')}
                   disabled={isSubmitting}
                   className="h-20 flex flex-col items-center justify-center"
                 >
@@ -1709,7 +1726,7 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
                   <div className="text-sm opacity-80">Morning Route</div>
                 </Button>
                 <Button
-                  onClick={() => handleStartTripWithDirection("fromSchool")}
+                  onClick={() => handleStartTripWithDirection('fromSchool')}
                   disabled={isSubmitting}
                   variant="outline"
                   className="h-20 flex flex-col items-center justify-center"
@@ -1730,7 +1747,6 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
 
       {/* Trip Summary Modal */}
       <Dialog open={showTripSummary} onOpenChange={setShowTripSummary}>
@@ -1772,57 +1788,67 @@ function ProgressRing({ size = 40, stroke = 4, progress = 0, color = '#22c55e' }
       </Dialog>
 
       {/* Floating FAB for Start/End */}
-<TripFAB
-  isActive={!!activeTrip}
-  onStart={() => setShowConfirmStart(true)}
-  onEnd={() => setShowConfirmEnd(true)}
-  progress={tripProgressPct}
-  onScan={() => handleOpenScanner()}
-  canScan={!!activeTrip && canSupervise}
-/>
+      <TripFAB
+        isActive={!!activeTrip}
+        onStart={() => setShowConfirmStart(true)}
+        onEnd={() => setShowConfirmEnd(true)}
+        progress={tripProgressPct}
+        onScan={() => handleOpenScanner()}
+        canScan={!!activeTrip && canSupervise}
+      />
 
-{/* Confirm Start Trip */}
-<ConfirmModal
-  open={showConfirmStart}
-  title="Start Trip"
-  description="Are you ready to start the trip? You'll choose direction next."
-  confirmLabel="Start"
-  onConfirm={() => { setShowConfirmStart(false); handleStartTrip(); }}
-  onCancel={() => setShowConfirmStart(false)}
-/>
+      {/* Confirm Start Trip */}
+      <ConfirmModal
+        open={showConfirmStart}
+        title="Start Trip"
+        description="Are you ready to start the trip? You'll choose direction next."
+        confirmLabel="Start"
+        onConfirm={() => { setShowConfirmStart(false); handleStartTrip(); }}
+        onCancel={() => setShowConfirmStart(false)}
+      />
 
-{/* Confirm End Trip */}
-<ConfirmModal
-  open={showConfirmEnd}
-  title="End Trip"
-  description="End the current trip? Make sure all passengers are accounted for."
-  confirmLabel="End Trip"
-  variant="destructive"
-  onConfirm={() => { setShowConfirmEnd(false); handleEndTrip(); }}
-  onCancel={() => setShowConfirmEnd(false)}
-/>
+      {/* Confirm End Trip */}
+      <ConfirmModal
+        open={showConfirmEnd}
+        title="End Trip"
+        description="End the current trip? Make sure all passengers are accounted for."
+        confirmLabel="End Trip"
+        variant="destructive"
+        onConfirm={() => { setShowConfirmEnd(false); handleEndTrip(); }}
+        onCancel={() => setShowConfirmEnd(false)}
+      />
 
-<RosterSheet
-  open={rosterOpen}
-  onOpenChange={setRosterOpen}
-  schoolId={profile?.schoolId || ""}
-  tripId={activeTrip?.id}
-  routeId={route?.id || bus?.assignedRouteId}
-  busId={bus?.id}
-  canEdit={!!activeTrip && canSupervise}
-  markedBy={profile?.id || null}
-  tripStarted={!!activeTrip}
-  canSupervise={canSupervise}
-  routeMode={activeTrip?.direction || tripDirection}
-  profileId={profile?.id || null}
-  supervisorMode={!!profile?.supervisorMode}
-  superviseToggleDisabled={!!(activeTrip?.driverSupervisionLocked || !activeTrip?.allowDriverAsSupervisor || !bus?.supervisorId)}
-  onToggleSupervise={handleSetActingAsSupervisor}
-/>
+      <RosterSheet
+        open={rosterOpen}
+        onOpenChange={setRosterOpen}
+        schoolId={profile?.schoolId || ''}
+        tripId={activeTrip?.id}
+        routeId={route?.id || bus?.assignedRouteId}
+        busId={bus?.id}
+        canEdit={!!activeTrip && canSupervise}
+        markedBy={profile?.id || null}
+        tripStarted={!!activeTrip}
+        canSupervise={canSupervise}
+        routeMode={activeTrip?.direction || tripDirection}
+        profileId={profile?.id || null}
+        supervisorMode={!!profile?.supervisorMode}
+        superviseToggleDisabled={!!(activeTrip?.driverSupervisionLocked || !activeTrip?.allowDriverAsSupervisor || !bus?.supervisorId)}
+        onToggleSupervise={handleSetActingAsSupervisor}
+      />
+        </TabsContent>
 
-<OnlineIndicator isSyncing={isSubmitting} />
+        <TabsContent value="map" className="space-y-6 pb-24 pt-0">
+          <RouteMap />
+        </TabsContent>
 
-<BottomTabs onNotifications={() => setNotifOpen(true)} />
+        <TabsContent value="roster" className="space-y-6 pb-24 pt-0">
+          <PassengerRoster />
+        </TabsContent>
+      </Tabs>
+
+      <OnlineIndicator isSyncing={isSubmitting} />
+
+      <BottomTabs onNotifications={() => setNotifOpen(true)} />
     </>
   );
 }
@@ -1834,5 +1860,5 @@ type QueuedLocationUpdate = {
   heading?: number | null;
   speed?: number | null;
   at: number; // epoch ms
-  source: "watch" | "manual";
+  source: 'watch' | 'manual';
 };

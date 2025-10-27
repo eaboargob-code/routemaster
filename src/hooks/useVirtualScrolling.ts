@@ -25,7 +25,7 @@ interface VirtualScrollingResult<T> {
 
 export function useVirtualScrolling<T>(
   items: T[],
-  options: VirtualScrollingOptions
+  options: VirtualScrollingOptions,
 ): VirtualScrollingResult<T> {
   const { itemHeight, containerHeight, overscan = 5 } = options;
   const [scrollTop, setScrollTop] = useState(0);
@@ -37,7 +37,7 @@ export function useVirtualScrolling<T>(
     const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
     const endIndex = Math.min(
       items.length - 1,
-      startIndex + visibleCount + overscan * 2
+      startIndex + visibleCount + overscan * 2,
     );
 
     const result = [];
@@ -97,7 +97,7 @@ interface DynamicVirtualScrollingOptions {
 
 export function useDynamicVirtualScrolling<T>(
   items: T[],
-  options: DynamicVirtualScrollingOptions
+  options: DynamicVirtualScrollingOptions,
 ) {
   const { estimatedItemHeight, containerHeight, overscan = 5, getItemHeight } = options;
   const [scrollTop, setScrollTop] = useState(0);
@@ -120,12 +120,12 @@ export function useDynamicVirtualScrolling<T>(
     }
 
     const startIndex = Math.max(0, 
-      offsets.findIndex(offset => offset + getHeight(offsets.indexOf(offset)) > scrollTop) - overscan
+      offsets.findIndex(offset => offset + getHeight(offsets.indexOf(offset)) > scrollTop) - overscan,
     );
     
     const endIndex = Math.min(
       items.length - 1,
-      offsets.findIndex(offset => offset > scrollTop + containerHeight) + overscan
+      offsets.findIndex(offset => offset > scrollTop + containerHeight) + overscan,
     );
 
     const virtualItems = [];

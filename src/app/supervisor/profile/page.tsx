@@ -1,12 +1,12 @@
-"use client";
+'use client';
 import React from 'react';
-import { useProfile } from "@/lib/useProfileSimple";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Skeleton } from "@/components/ui/skeleton";
-import { User } from "lucide-react";
+import { useProfile } from '@/lib/useProfileSimple';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
+import { User } from 'lucide-react';
 
 export default function SupervisorProfilePage(): JSX.Element {
   const { profile, loading: profileLoading } = useProfile();
@@ -62,7 +62,7 @@ export default function SupervisorProfilePage(): JSX.Element {
               <Avatar className="h-20 w-20">
                 <AvatarImage 
                   src={profile.photoUrl} 
-                  alt={profile.displayName || "Profile"} 
+                  alt={profile.displayName || 'Profile'} 
                 />
                 <AvatarFallback>
                   <User className="h-8 w-8" />
@@ -76,7 +76,7 @@ export default function SupervisorProfilePage(): JSX.Element {
             <div className="space-y-2">
               <Label>Display Name</Label>
               <p className="text-sm py-2 px-3 bg-muted rounded-md">
-                {profile.displayName || "Not set"}
+                {profile.displayName || 'Not set'}
               </p>
             </div>
 
@@ -90,7 +90,7 @@ export default function SupervisorProfilePage(): JSX.Element {
             <div className="space-y-2">
               <Label>Phone Number</Label>
               <p className="text-sm py-2 px-3 bg-muted rounded-md">
-                {profile.phoneNumber || "Not set"}
+                {profile.phoneNumber || 'Not set'}
               </p>
             </div>
 

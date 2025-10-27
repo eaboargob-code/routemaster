@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import { useEffect, useState, useRef } from "react";
-import { collection, onSnapshot, query, orderBy, where, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { StudentCard } from "./StudentCard";
-import { boardStudent, dropStudent, markAbsent } from "@/lib/roster";
-import { listStudentsForSchool } from "@/lib/firestoreQueries";
-import { toast } from "@/hooks/use-toast";
-import { AbsenceService } from "@/services/admin/AbsenceService";
-import { FirebaseService } from "@/services/shared/FirebaseService";
+import { useEffect, useState, useRef } from 'react';
+import { collection, onSnapshot, query, orderBy, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { StudentCard } from './StudentCard';
+import { boardStudent, dropStudent, markAbsent } from '@/lib/roster';
+import { listStudentsForSchool } from '@/lib/firestoreQueries';
+import { toast } from '@/hooks/use-toast';
+import { AbsenceService } from '@/services/admin/AbsenceService';
+import { FirebaseService } from '@/services/shared/FirebaseService';
 
 interface Student {
   id: string;
   studentName: string;
   photoURL?: string;
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
   studentId?: string;
 }
 
@@ -37,38 +37,38 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
     const loadStudents = async () => {
       try {
         setLoading(true);
-        console.log("[StudentRoster] Loading students for school:", schoolId, "route:", routeId, "bus:", busId);
+        console.log('[StudentRoster] Loading students for school:', schoolId, 'route:', routeId, 'bus:', busId);
         
         // Load all students for the school
         const allStudents = await listStudentsForSchool(schoolId);
-        console.log("[StudentRoster] All students loaded:", allStudents.length);
+        console.log('[StudentRoster] All students loaded:', allStudents.length);
         
         // Filter students by route or bus assignment
-        let filteredStudents = allStudents.filter((student: any) => {
+        const filteredStudents = allStudents.filter((student: any) => {
           if (routeId && student.assignedRouteId === routeId) return true;
           if (busId && student.assignedBusId === busId) return true;
           if (!routeId && !busId) return true; // Show all students if no filter
           return false;
         });
         
-        console.log("[StudentRoster] Filtered students:", filteredStudents.length);
+        console.log('[StudentRoster] Filtered students:', filteredStudents.length);
         
         // Get passenger status from trip if tripId is provided
         const studentStatusMap = new Map<string, any>();
         if (tripId) {
           try {
-            const passengersRef = collection(db, "schools", schoolId, "trips", tripId, "passengers");
+            const passengersRef = collection(db, 'schools', schoolId, 'trips', tripId, 'passengers');
             const passengersSnapshot = await getDocs(passengersRef);
             passengersSnapshot.forEach((doc) => {
               const data = doc.data();
               studentStatusMap.set(data.studentId || doc.id, {
-                status: data.status || "pending",
-                passengerId: doc.id
+                status: data.status || 'pending',
+                passengerId: doc.id,
               });
             });
-            console.log("[StudentRoster] Loaded passenger statuses:", studentStatusMap.size);
+            console.log('[StudentRoster] Loaded passenger statuses:', studentStatusMap.size);
           } catch (error) {
-            console.warn("[StudentRoster] Could not load passenger data:", error);
+            console.warn('[StudentRoster] Could not load passenger data:', error);
           }
         }
         
@@ -77,9 +77,9 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
           const passengerInfo = studentStatusMap.get(student.id);
           return {
             id: passengerInfo?.passengerId || student.id, // Use passenger ID if available for trip operations
-            studentName: student.name || student.displayName || student.fullName || "Unknown Student",
+            studentName: student.name || student.displayName || student.fullName || 'Unknown Student',
             photoURL: student.photoUrl || student.photoURL,
-            status: passengerInfo?.status || "pending",
+            status: passengerInfo?.status || 'pending',
             studentId: student.id, // Keep original student ID
           };
         });
@@ -87,20 +87,20 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
         // Sort by student name
         studentData.sort((a, b) => a.studentName.localeCompare(b.studentName));
         
-        console.log("[StudentRoster] Final student data:", studentData);
+        console.log('[StudentRoster] Final student data:', studentData);
         setStudents(studentData);
         
         // Set up real-time listener for passenger status updates if we have a trip
         if (tripId && studentData.length > 0) {
-          const passengersRef = collection(db, "schools", schoolId, "trips", tripId, "passengers");
+          const passengersRef = collection(db, 'schools', schoolId, 'trips', tripId, 'passengers');
           const unsubscribe = onSnapshot(passengersRef, (snapshot) => {
-            console.log("[StudentRoster] Passenger status update received");
+            console.log('[StudentRoster] Passenger status update received');
             const updatedStatusMap = new Map<string, any>();
             snapshot.forEach((doc) => {
               const data = doc.data();
               updatedStatusMap.set(data.studentId || doc.id, {
-                status: data.status || "pending",
-                passengerId: doc.id
+                status: data.status || 'pending',
+                passengerId: doc.id,
               });
             });
             
@@ -109,16 +109,16 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
               prevStudents.map(student => {
                 const passengerInfo = updatedStatusMap.get(student.studentId || student.id);
                 const key = student.studentId || student.id;
-                const baseStatus = passengerInfo?.status || "pending";
+                const baseStatus = passengerInfo?.status || 'pending';
                 const overlaidStatus = (!passengerInfo?.status || baseStatus === 'pending') && key && absentTodaySet.has(key)
                   ? 'absent'
                   : baseStatus;
                 return {
                   ...student,
                   id: passengerInfo?.passengerId || student.studentId || student.id,
-                  status: overlaidStatus
+                  status: overlaidStatus,
                 };
-              })
+              }),
             );
           });
           
@@ -126,11 +126,11 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
         }
 
       } catch (error) {
-        console.error("[StudentRoster] Error loading students:", error);
+        console.error('[StudentRoster] Error loading students:', error);
         toast({
-          variant: "destructive",
-          title: "Error loading students",
-          description: "Could not load student data. Please try again."
+          variant: 'destructive',
+          title: 'Error loading students',
+          description: 'Could not load student data. Please try again.',
         });
       } finally {
         setLoading(false);
@@ -158,7 +158,7 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
         const set = new Set<string>();
         absences.forEach(a => { if (a.studentId) set.add(a.studentId); });
         setAbsentTodaySet(set);
-      }
+      },
     );
 
     return () => {
@@ -187,15 +187,15 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
     try {
       await boardStudent(schoolId, tripId, studentId);
       toast({
-        title: "Student boarded",
-        description: "Student has been marked as boarded.",
-        className: "bg-accent text-accent-foreground border-0",
+        title: 'Student boarded',
+        description: 'Student has been marked as boarded.',
+        className: 'bg-accent text-accent-foreground border-0',
       });
     } catch (error: any) {
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message || "Failed to board student",
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'Failed to board student',
       });
     }
   };
@@ -204,15 +204,15 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
     try {
       await dropStudent(schoolId, tripId, studentId);
       toast({
-        title: "Student dropped off",
-        description: "Student has been marked as dropped off.",
-        className: "bg-accent text-accent-foreground border-0",
+        title: 'Student dropped off',
+        description: 'Student has been marked as dropped off.',
+        className: 'bg-accent text-accent-foreground border-0',
       });
     } catch (error: any) {
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message || "Failed to drop off student",
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'Failed to drop off student',
       });
     }
   };
@@ -221,15 +221,15 @@ export function StudentRoster({ tripId, schoolId, canEdit, routeId, busId, marke
     try {
       await markAbsent(schoolId, tripId, studentId, markedBy);
       toast({
-        title: "Student marked absent",
-        description: "Student has been marked as absent.",
-        className: "bg-accent text-accent-foreground border-0",
+        title: 'Student marked absent',
+        description: 'Student has been marked as absent.',
+        className: 'bg-accent text-accent-foreground border-0',
       });
     } catch (error: any) {
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message || "Failed to mark student absent",
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'Failed to mark student absent',
       });
     }
   };

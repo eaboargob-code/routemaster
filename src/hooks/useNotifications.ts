@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
-import { collection, onSnapshot, query, orderBy, limit, Timestamp, writeBatch, doc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfileSimple";
-import { scol, sdoc } from "@/lib/schoolPath";
+import { useEffect, useState, useCallback } from 'react';
+import { collection, onSnapshot, query, orderBy, limit, Timestamp, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useProfile } from '@/lib/useProfileSimple';
+import { scol, sdoc } from '@/lib/schoolPath';
 
 export interface NotificationItem {
   id: string;
@@ -11,7 +11,7 @@ export interface NotificationItem {
   createdAt: Timestamp;
   read: boolean;
   data?: {
-    kind?: "passengerStatus" | "driverAction" | "tripStarted" | "tripEnded" | "absenceApproved" | "studentAbsent";
+    kind?: 'passengerStatus' | 'driverAction' | 'tripStarted' | 'tripEnded' | 'absenceApproved' | 'studentAbsent';
     studentName?: string;
     studentId?: string;
     status?: string;
@@ -37,7 +37,7 @@ export function useNotifications() {
     }
 
     const baseSchool = scol(profile.schoolId, `users/${user.uid}/inbox`);
-    const qSchool = query(baseSchool, orderBy("createdAt", "desc"), limit(25));
+    const qSchool = query(baseSchool, orderBy('createdAt', 'desc'), limit(25));
 
     const unsub = onSnapshot(
       qSchool,
@@ -50,7 +50,7 @@ export function useNotifications() {
       () => {
         setItems([]);
         setUnreadCount(0);
-      }
+      },
     );
 
     return () => unsub();
@@ -59,7 +59,7 @@ export function useNotifications() {
   const markAllRead = useCallback(async () => {
     if (!user?.uid || !profile?.schoolId) return;
 
-    const schoolPath = sdoc(profile.schoolId, `users/${user.uid}/inbox`, "_dummy").parent!;
+    const schoolPath = sdoc(profile.schoolId, `users/${user.uid}/inbox`, '_dummy').parent!;
     const unread = items.filter((i) => !i.read).slice(0, 25);
 
     if (unread.length > 0) {

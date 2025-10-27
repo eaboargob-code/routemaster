@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   Plus,
   Users,
@@ -23,8 +23,8 @@ import {
   UserPlus,
   MapPin,
   Calendar,
-} from "lucide-react";
-import Link from "next/link";
+} from 'lucide-react';
+import Link from 'next/link';
 
 interface DashboardHeaderProps {
   adminName: string;
@@ -45,35 +45,35 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   };
 
   const quickActions = [
     {
-      label: "Add User",
+      label: 'Add User',
       icon: UserPlus,
-      href: "/admin/users",
-      description: "Create new user account",
+      href: '/admin/users',
+      description: 'Create new user account',
     },
     {
-      label: "Add Route",
+      label: 'Add Route',
       icon: MapPin,
-      href: "/admin/routes",
-      description: "Create new bus route",
+      href: '/admin/routes',
+      description: 'Create new bus route',
     },
     {
-      label: "Add Bus",
+      label: 'Add Bus',
       icon: Bus,
-      href: "/admin/buses",
-      description: "Register new bus",
+      href: '/admin/buses',
+      description: 'Register new bus',
     },
     {
-      label: "View Reports",
+      label: 'View Reports',
       icon: Calendar,
-      href: "/admin/reports",
-      description: "Access analytics",
+      href: '/admin/reports',
+      description: 'Access analytics',
     },
   ];
 
@@ -87,9 +87,9 @@ export function DashboardHeader({
               <AvatarImage src={adminPhoto} alt={adminName} />
               <AvatarFallback className="bg-blue-600 text-white font-semibold">
                 {adminName
-                  .split(" ")
+                  .split(' ')
                   .map((n) => n[0])
-                  .join("")
+                  .join('')
                   .toUpperCase()}
               </AvatarFallback>
             </Avatar>

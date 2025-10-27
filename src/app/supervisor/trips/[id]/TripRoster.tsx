@@ -1,7 +1,7 @@
 
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   collection,
   query,
@@ -11,19 +11,19 @@ import {
   getDocs,
   updateDoc,
   serverTimestamp,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { scol, sdoc } from "@/lib/schoolPath";
-import { boardStudent, dropStudent, markAbsent, boardStudentDirectional, dropStudentDirectional, massDropAllBoarded } from "@/lib/roster";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { Bus, UserX, ArrowDownCircle, Clock } from "lucide-react";
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { scol, sdoc } from '@/lib/schoolPath';
+import { boardStudent, dropStudent, markAbsent, boardStudentDirectional, dropStudentDirectional, massDropAllBoarded } from '@/lib/roster';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { Bus, UserX, ArrowDownCircle, Clock } from 'lucide-react';
 
 type PassengerRow = {
   id: string;
   studentName?: string;
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
   boardedAt?: any | null;
   droppedAt?: any | null;
 };
@@ -32,7 +32,7 @@ type Props = {
   tripId: string;
   schoolId: string;
   canEdit?: boolean; // for driver: true only when allowDriverAsSupervisor === true
-  direction?: "toSchool" | "fromSchool"; // for direction-based status transitions
+  direction?: 'toSchool' | 'fromSchool'; // for direction-based status transitions
   markedBy?: string; // user identifier for absence tracking
 };
 
@@ -41,27 +41,27 @@ type Props = {
  * This should be called after any passenger status change.
  */
 async function recalcTripCounts(schoolId: string, tripId: string) {
-    const passengersRef = collection(db, `schools/${schoolId}/trips/${tripId}/passengers`);
-    const passengersSnap = await getDocs(passengersRef);
+  const passengersRef = collection(db, `schools/${schoolId}/trips/${tripId}/passengers`);
+  const passengersSnap = await getDocs(passengersRef);
 
-    const counts: Record<PassengerRow["status"], number> = {
-        pending: 0,
-        boarded: 0,
-        dropped: 0,
-        absent: 0,
-    };
+  const counts: Record<PassengerRow['status'], number> = {
+    pending: 0,
+    boarded: 0,
+    dropped: 0,
+    absent: 0,
+  };
 
-    passengersSnap.forEach(doc => {
-        const status = (doc.data()?.status || 'pending') as PassengerRow["status"];
-        if (counts.hasOwnProperty(status)) {
-            counts[status]++;
-        } else {
-            counts.pending++; // Fallback for any invalid status
-        }
-    });
+  passengersSnap.forEach(doc => {
+    const status = (doc.data()?.status || 'pending') as PassengerRow['status'];
+    if (counts.hasOwnProperty(status)) {
+      counts[status]++;
+    } else {
+      counts.pending++; // Fallback for any invalid status
+    }
+  });
 
-    const tripRef = sdoc(schoolId, "trips", tripId);
-    await updateDoc(tripRef, { counts: counts, updatedAt: serverTimestamp() });
+  const tripRef = sdoc(schoolId, 'trips', tripId);
+  await updateDoc(tripRef, { counts: counts, updatedAt: serverTimestamp() });
 }
 
 
@@ -77,7 +77,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
     setLoading(true);
     const q = query(
       collection(db, `schools/${schoolId}/trips/${tripId}/passengers`),
-      orderBy("studentName") // stable order by student name
+      orderBy('studentName'), // stable order by student name
     );
 
     const unsub = onSnapshot(
@@ -88,7 +88,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
           return {
             id: d.id,
             studentName: data.studentName ?? d.id,
-            status: (data.status ?? "pending") as PassengerRow["status"],
+            status: (data.status ?? 'pending') as PassengerRow['status'],
             boardedAt: data.boardedAt ?? null,
             droppedAt: data.droppedAt ?? null,
           } as PassengerRow;
@@ -97,14 +97,14 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
         setLoading(false);
       },
       (err) => {
-        console.error("[Roster] subscribe error", err);
+        console.error('[Roster] subscribe error', err);
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: "Missing or insufficient permissions.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: 'Missing or insufficient permissions.',
         });
         setLoading(false);
-      }
+      },
     );
     return () => unsub();
   }, [schoolId, tripId, toast]);
@@ -126,22 +126,22 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
         }
         await recalcTripCounts(schoolId, tripId);
         toast({
-          title: "Boarded",
-          description: "Student marked as boarded.",
-          className: "bg-green-600 text-white border-0",
+          title: 'Boarded',
+          description: 'Student marked as boarded.',
+          className: 'bg-green-600 text-white border-0',
         });
       } catch (e: any) {
         console.error(e);
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: e.message || "Missing or insufficient permissions.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: e.message || 'Missing or insufficient permissions.',
         });
       } finally {
         setBusy(null);
       }
     },
-    [schoolId, tripId, direction, toast]
+    [schoolId, tripId, direction, toast],
   );
 
   const doDrop = useCallback(
@@ -155,22 +155,22 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
         }
         await recalcTripCounts(schoolId, tripId);
         toast({
-          title: "Dropped",
-          description: "Student marked as dropped.",
-          className: "bg-blue-600 text-white border-0",
+          title: 'Dropped',
+          description: 'Student marked as dropped.',
+          className: 'bg-blue-600 text-white border-0',
         });
       } catch (e: any) {
         console.error(e);
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: e.message || "Missing or insufficient permissions.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: e.message || 'Missing or insufficient permissions.',
         });
       } finally {
         setBusy(null);
       }
     },
-    [schoolId, tripId, direction, toast]
+    [schoolId, tripId, direction, toast],
   );
 
   const doAbsent = useCallback(
@@ -179,44 +179,44 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
         setBusy(studentId);
         await markAbsent(schoolId, tripId, studentId, markedBy);
         await recalcTripCounts(schoolId, tripId);
-        toast({ title: "Absent", description: "Student marked as absent." });
+        toast({ title: 'Absent', description: 'Student marked as absent.' });
       } catch (e: any) {
         console.error(e);
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: "Missing or insufficient permissions.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: 'Missing or insufficient permissions.',
         });
       } finally {
         setBusy(null);
       }
     },
-    [schoolId, tripId, toast]
+    [schoolId, tripId, toast],
   );
 
   const doMassDropAll = useCallback(
     async () => {
       try {
-        setBusy("mass-drop");
+        setBusy('mass-drop');
         const result = await massDropAllBoarded(schoolId, tripId);
         await recalcTripCounts(schoolId, tripId);
         toast({
-          title: "Arrived at School",
+          title: 'Arrived at School',
           description: `${result.droppedCount} students marked as dropped.`,
-          className: "bg-blue-600 text-white border-0",
+          className: 'bg-blue-600 text-white border-0',
         });
       } catch (e: any) {
         console.error(e);
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: e.message || "Missing or insufficient permissions.",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: e.message || 'Missing or insufficient permissions.',
         });
       } finally {
         setBusy(null);
       }
     },
-    [schoolId, tripId, toast]
+    [schoolId, tripId, toast],
   );
 
   if (loading) {
@@ -233,7 +233,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
     );
   }
   
-  const statusContent: Record<PassengerRow["status"], React.ReactNode> = {
+  const statusContent: Record<PassengerRow['status'], React.ReactNode> = {
     pending: <><Clock className="h-3 w-3 mr-1 inline" />Pending</>,
     boarded: <><Bus className="h-3 w-3 mr-1 inline" />Boarded</>,
     dropped: <><ArrowDownCircle className="h-3 w-3 mr-1 inline" />Dropped</>,
@@ -252,11 +252,11 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
         </div>
         
         {/* Mass drop button for toSchool trips */}
-        {direction === "toSchool" && canEdit && counts.boarded > 0 && (
+        {direction === 'toSchool' && canEdit && counts.boarded > 0 && (
           <Button
             size="sm"
             variant="default"
-            disabled={busy === "mass-drop"}
+            disabled={busy === 'mass-drop'}
             onClick={doMassDropAll}
             className="bg-blue-600 hover:bg-blue-700"
           >
@@ -276,13 +276,13 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
               <span className="font-medium">{r.studentName}</span>
               <Badge
                 variant={
-                  r.status === "boarded"
-                    ? "default"
-                    : r.status === "dropped"
-                    ? "secondary"
-                    : r.status === "absent"
-                    ? "destructive"
-                    : "outline"
+                  r.status === 'boarded'
+                    ? 'default'
+                    : r.status === 'dropped'
+                      ? 'secondary'
+                      : r.status === 'absent'
+                        ? 'destructive'
+                        : 'outline'
                 }
               >
                 {statusContent[r.status] || r.status}
@@ -292,7 +292,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
             {canEdit ? (
               <div className="flex items-center gap-2">
                 {/* Board button - show for pending students */}
-                {r.status === "pending" && (
+                {r.status === 'pending' && (
                   <Button
                     size="sm"
                     variant="outline"
@@ -305,7 +305,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
                 )}
                 
                 {/* Absent button - show for pending students */}
-                {r.status === "pending" && (
+                {r.status === 'pending' && (
                   <Button
                     size="sm"
                     variant="destructive"
@@ -318,7 +318,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
                 )}
                 
                 {/* Mark as Absent button - show for boarded students */}
-                {r.status === "boarded" && (
+                {r.status === 'boarded' && (
                   <Button
                     size="sm"
                     variant="destructive"
@@ -331,7 +331,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
                 )}
                 
                 {/* Drop button - direction-aware */}
-                {direction === "fromSchool" && r.status === "boarded" && (
+                {direction === 'fromSchool' && r.status === 'boarded' && (
                   <Button
                     size="sm"
                     variant="outline"
@@ -344,7 +344,7 @@ export function Roster({ tripId, schoolId, canEdit = false, direction, markedBy 
                 )}
                 
                 {/* For toSchool trips, individual drop is not shown (use mass drop) */}
-                {!direction && r.status === "boarded" && (
+                {!direction && r.status === 'boarded' && (
                   <Button
                     size="sm"
                     variant="outline"

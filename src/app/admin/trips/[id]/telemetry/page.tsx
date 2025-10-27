@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import {
   Card,
@@ -7,9 +7,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Map as MapIcon } from "lucide-react";
+} from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Map as MapIcon } from 'lucide-react';
 
 export default async function TripTelemetryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +17,7 @@ export default async function TripTelemetryPage({ params }: { params: Promise<{ 
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <MapIcon />
+          <MapIcon />
             Trip Telemetry
         </CardTitle>
         <CardDescription>

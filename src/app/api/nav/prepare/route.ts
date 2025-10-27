@@ -1,14 +1,14 @@
 // src/app/api/nav/prepare/route.ts
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
 type LatLng = { lat:number; lng:number };
 type Student = { id:string; lat:number; lng:number; name?:string; status?:string };
 type Body = { 
-  type:"AM"|"PM"|"toSchool"|"fromSchool"; 
+  type:'AM'|'PM'|'toSchool'|'fromSchool'; 
   school:LatLng; 
   driver?:LatLng|null; 
   students:Student[];
-  direction?: "toSchool"|"fromSchool"; // New field for explicit direction
+  direction?: 'toSchool'|'fromSchool'; // New field for explicit direction
   schoolId?: string;
   tripId?: string;
   userId?: string;
@@ -50,8 +50,8 @@ const buildUrl = (origin:LatLng, destination:LatLng, waypoints:LatLng[]) => {
   
   const o = `${origin.lat},${origin.lng}`;
   const d = `${destination.lat},${destination.lng}`;
-  const w = validWaypoints.map(p=>`${p.lat},${p.lng}`).join("|");
-  return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}${w?`&waypoints=${encodeURIComponent(w)}`:""}&travelmode=driving`;
+  const w = validWaypoints.map(p=>`${p.lat},${p.lng}`).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}${w?`&waypoints=${encodeURIComponent(w)}`:''}&travelmode=driving`;
 };
 
 // Helper function to calculate distance between two points (Haversine formula)
@@ -69,25 +69,25 @@ const haversineDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
 
 export async function POST(req: NextRequest) {
   try {
-    if (!KEY) return NextResponse.json({error:"Missing Google Maps API key"}, {status:500});
+    if (!KEY) return NextResponse.json({error:'Missing Google Maps API key'}, {status:500});
 
     const body = (await req.json()) as Body;
-    if (!body?.school || !Array.isArray(body.students)) return NextResponse.json({error:"Bad request"}, {status:400});
+    if (!body?.school || !Array.isArray(body.students)) return NextResponse.json({error:'Bad request'}, {status:400});
 
     // Determine direction - use explicit direction field or infer from type
-    const direction = body.direction || (body.type === "AM" || body.type === "toSchool" ? "toSchool" : "fromSchool");
+    const direction = body.direction || (body.type === 'AM' || body.type === 'toSchool' ? 'toSchool' : 'fromSchool');
     
     // Calculate canSupervise (placeholder - would need actual trip/user data)
     const canSupervise = true; // TODO: Implement actual logic based on trip.allowDriverAsSupervisor || user.supervisorMode
 
-    if (direction === "toSchool") {
+    if (direction === 'toSchool') {
       // P4: Enhanced logic for "To School" direction
       
       // 1. Filter students: keep those with status !== "boarded" && status !== "dropped" && status !== "absent"
       // Also validate coordinates
       const filteredStudents = body.students.filter(s => 
-        s.status !== "boarded" && s.status !== "dropped" && s.status !== "absent" &&
-        isValidCoordinate({ lat: s.lat, lng: s.lng })
+        s.status !== 'boarded' && s.status !== 'dropped' && s.status !== 'absent' &&
+        isValidCoordinate({ lat: s.lat, lng: s.lng }),
       );
 
       if (filteredStudents.length === 0) {
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({
           url: buildUrl(body.driver || body.school, body.school, []),
           orderedStops: [],
-          canSupervise
+          canSupervise,
         });
       }
 
@@ -117,21 +117,21 @@ export async function POST(req: NextRequest) {
 
       // 3. Build Google Directions with optimization
       const allWp = filteredStudents.map(s => ({ lat: s.lat, lng: s.lng }));
-      const waypointsParam = "optimize:true|" + allWp.map(p => `${p.lat},${p.lng}`).join("|");
+      const waypointsParam = 'optimize:true|' + allWp.map(p => `${p.lat},${p.lng}`).join('|');
 
-      const url = `https://maps.googleapis.com/maps/api/directions/json?` + new URLSearchParams({
+      const url = 'https://maps.googleapis.com/maps/api/directions/json?' + new URLSearchParams({
         origin: `${origin.lat},${origin.lng}`,
         destination: `${body.school.lat},${body.school.lng}`,
         waypoints: waypointsParam,
-        departure_time: "now",
-        traffic_model: "best_guess",
+        departure_time: 'now',
+        traffic_model: 'best_guess',
         key: KEY!,
       }).toString();
 
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url, { cache: 'no-store' });
       const data = await res.json();
       if (!data?.routes?.[0]) {
-        return NextResponse.json({error:"No route", gmapsError:data?.status||"UNKNOWN"}, {status:400});
+        return NextResponse.json({error:'No route', gmapsError:data?.status||'UNKNOWN'}, {status:400});
       }
 
       const order: number[] = data.routes[0].waypoint_order || [];
@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         url: buildUrl(origin, body.school, orderedStudents.map(s => ({ lat: s.lat, lng: s.lng }))),
         orderedStops: orderedStudents.map(s => s.id),
-        canSupervise
+        canSupervise,
       });
 
     } else {
@@ -150,15 +150,15 @@ export async function POST(req: NextRequest) {
       // 1. Filter students: keep those with status !== "dropped" && status !== "absent"
       // Also validate coordinates
       const filteredStudents = body.students.filter(s => 
-        s.status !== "dropped" && s.status !== "absent" &&
-        isValidCoordinate({ lat: s.lat, lng: s.lng })
+        s.status !== 'dropped' && s.status !== 'absent' &&
+        isValidCoordinate({ lat: s.lat, lng: s.lng }),
       );
 
       if (filteredStudents.length === 0) {
         return NextResponse.json({
           url: buildUrl(body.school, body.school, []),
           orderedStops: [],
-          canSupervise
+          canSupervise,
         });
       }
 
@@ -174,38 +174,38 @@ export async function POST(req: NextRequest) {
         // Strategy: Two separate API calls for optimal routing
         
         // First call: Driver to school (no optimization needed)
-        const driverToSchoolUrl = `https://maps.googleapis.com/maps/api/directions/json?` + new URLSearchParams({
+        const driverToSchoolUrl = 'https://maps.googleapis.com/maps/api/directions/json?' + new URLSearchParams({
           origin: `${body.driver!.lat},${body.driver!.lng}`,
           destination: `${body.school.lat},${body.school.lng}`,
-          departure_time: "now",
-          traffic_model: "best_guess",
+          departure_time: 'now',
+          traffic_model: 'best_guess',
           key: KEY!,
         }).toString();
 
         // Second call: School to homes (with optimization)
-        const waypointsParam = "optimize:true|" + studentHomes.map(p => `${p.lat},${p.lng}`).join("|");
-        const schoolToHomesUrl = `https://maps.googleapis.com/maps/api/directions/json?` + new URLSearchParams({
+        const waypointsParam = 'optimize:true|' + studentHomes.map(p => `${p.lat},${p.lng}`).join('|');
+        const schoolToHomesUrl = 'https://maps.googleapis.com/maps/api/directions/json?' + new URLSearchParams({
           origin: `${body.school.lat},${body.school.lng}`,
           destination: `${studentHomes[0].lat},${studentHomes[0].lng}`,
           waypoints: waypointsParam,
-          departure_time: "now",
-          traffic_model: "best_guess",
+          departure_time: 'now',
+          traffic_model: 'best_guess',
           key: KEY!,
         }).toString();
 
         // Execute both API calls
         const [driverToSchoolRes, schoolToHomesRes] = await Promise.all([
-          fetch(driverToSchoolUrl, { cache: "no-store" }),
-          fetch(schoolToHomesUrl, { cache: "no-store" })
+          fetch(driverToSchoolUrl, { cache: 'no-store' }),
+          fetch(schoolToHomesUrl, { cache: 'no-store' }),
         ]);
 
         const [driverToSchoolData, schoolToHomesData] = await Promise.all([
           driverToSchoolRes.json(),
-          schoolToHomesRes.json()
+          schoolToHomesRes.json(),
         ]);
 
         if (!schoolToHomesData?.routes?.[0]) {
-          return NextResponse.json({error:"No route for school to homes", gmapsError:schoolToHomesData?.status||"UNKNOWN"}, {status:400});
+          return NextResponse.json({error:'No route for school to homes', gmapsError:schoolToHomesData?.status||'UNKNOWN'}, {status:400});
         }
 
         // Get optimized order from school-to-homes call
@@ -219,35 +219,35 @@ export async function POST(req: NextRequest) {
 
         const allWaypoints = [
           body.school, // First waypoint is school
-          ...orderedStudents.slice(0, -1).map(s => ({ lat: s.lat, lng: s.lng })) // Intermediate homes
+          ...orderedStudents.slice(0, -1).map(s => ({ lat: s.lat, lng: s.lng })), // Intermediate homes
         ];
 
         return NextResponse.json({
           url: buildUrl(body.driver!, finalDestination, allWaypoints),
           orderedStops: orderedStudents.map(s => s.id),
           canSupervise,
-          mode: "far" // Indicate this is far mode for client reference
+          mode: 'far', // Indicate this is far mode for client reference
         });
 
       } else {
         // B) NEAR MODE: Driver is at or near school
         // Skip the school hop, go directly to optimized homes
         
-        const waypointsParam = "optimize:true|" + studentHomes.map(p => `${p.lat},${p.lng}`).join("|");
+        const waypointsParam = 'optimize:true|' + studentHomes.map(p => `${p.lat},${p.lng}`).join('|');
 
-        const url = `https://maps.googleapis.com/maps/api/directions/json?` + new URLSearchParams({
+        const url = 'https://maps.googleapis.com/maps/api/directions/json?' + new URLSearchParams({
           origin: `${body.school.lat},${body.school.lng}`,
           destination: `${studentHomes[0].lat},${studentHomes[0].lng}`,
           waypoints: waypointsParam,
-          departure_time: "now",
-          traffic_model: "best_guess",
+          departure_time: 'now',
+          traffic_model: 'best_guess',
           key: KEY!,
         }).toString();
 
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
         if (!data?.routes?.[0]) {
-          return NextResponse.json({error:"No route", gmapsError:data?.status||"UNKNOWN"}, {status:400});
+          return NextResponse.json({error:'No route', gmapsError:data?.status||'UNKNOWN'}, {status:400});
         }
 
         const order: number[] = data.routes[0].waypoint_order || [];
@@ -265,11 +265,11 @@ export async function POST(req: NextRequest) {
           url: buildUrl(body.school, destination, wpForUrl),
           orderedStops: orderedStudents.map(s => s.id),
           canSupervise,
-          mode: "near" // Indicate this is near mode for client reference
+          mode: 'near', // Indicate this is near mode for client reference
         });
       }
     }
   } catch (e: any) {
-    return NextResponse.json({error:"Server error", detail:e?.message||String(e)}, {status:500});
+    return NextResponse.json({error:'Server error', detail:e?.message||String(e)}, {status:500});
   }
 }

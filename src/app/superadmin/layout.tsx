@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import ClientShell from "../ClientShell";
-import { SuperAdminHeader } from "./components/header";
-import { SuperAdminGuard } from "./SuperAdminGuard";
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import ClientShell from '../ClientShell';
+import { SuperAdminHeader } from './components/header';
+import { SuperAdminGuard } from './SuperAdminGuard';
 
 export default function SuperAdminLayout({ children }: { children: ReactNode }): JSX.Element {
   const pathname = usePathname();

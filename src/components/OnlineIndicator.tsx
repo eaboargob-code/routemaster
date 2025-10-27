@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 interface OnlineIndicatorProps {
   isSyncing?: boolean;
@@ -25,8 +25,8 @@ export default function OnlineIndicator({ isSyncing = false }: OnlineIndicatorPr
     };
   }, []);
 
-  const status = online ? (isSyncing ? "Syncing" : "Online") : "Offline";
-  const color = online ? (isSyncing ? "bg-amber-500" : "bg-green-500") : "bg-red-500";
+  const status = online ? (isSyncing ? 'Syncing' : 'Online') : 'Offline';
+  const color = online ? (isSyncing ? 'bg-amber-500' : 'bg-green-500') : 'bg-red-500';
 
   return (
     <div className="fixed bottom-4 right-4 z-50" aria-live="polite" aria-atomic="true">

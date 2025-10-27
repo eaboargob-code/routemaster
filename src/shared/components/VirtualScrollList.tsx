@@ -9,7 +9,7 @@ import React, {
   useRef, 
   useMemo, 
   useCallback,
-  memo 
+  memo, 
 } from 'react';
 import { trackSync } from '../monitoring/PerformanceMonitor';
 
@@ -60,7 +60,7 @@ export const VirtualScrollList = memo(<T,>({
       const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
       const endIndex = Math.min(
         items.length - 1,
-        Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan
+        Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan,
       );
       
       return { startIndex, endIndex };
@@ -206,7 +206,7 @@ export const VirtualGrid = memo(<T,>({
       const startRow = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
       const endRow = Math.min(
         totalRows - 1,
-        Math.ceil((scrollTop + containerHeight) / rowHeight) + overscan
+        Math.ceil((scrollTop + containerHeight) / rowHeight) + overscan,
       );
       
       const startIndex = startRow * columnsPerRow;
@@ -311,7 +311,7 @@ export const useVirtualScroll = (
   itemCount: number,
   itemHeight: number,
   containerHeight: number,
-  overscan: number = 5
+  overscan: number = 5,
 ) => {
   const [scrollTop, setScrollTop] = useState(0);
 
@@ -319,7 +319,7 @@ export const useVirtualScroll = (
     const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
     const endIndex = Math.min(
       itemCount - 1,
-      Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan
+      Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan,
     );
     
     return { startIndex, endIndex };

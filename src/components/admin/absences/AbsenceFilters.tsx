@@ -15,13 +15,13 @@ import {
   SelectContent, 
   SelectItem, 
   SelectTrigger, 
-  SelectValue 
+  SelectValue, 
 } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { 
   Popover, 
   PopoverContent, 
-  PopoverTrigger 
+  PopoverTrigger, 
 } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -31,7 +31,7 @@ import {
   X, 
   RotateCcw,
   Download,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { type AbsenceFilters as AbsenceFiltersType } from '@/services/admin/AbsenceService';
@@ -154,8 +154,8 @@ export const AbsenceFilters: React.FC<AbsenceFiltersProps> = ({
                 disabled={loading}
               >
                 <RefreshCw className={cn(
-                  "h-4 w-4 mr-1",
-                  loading && "animate-spin"
+                  'h-4 w-4 mr-1',
+                  loading && 'animate-spin',
                 )} />
                 Refresh
               </Button>
@@ -249,12 +249,12 @@ export const AbsenceFilters: React.FC<AbsenceFiltersProps> = ({
                   id="date-filter"
                   variant="outline"
                   className={cn(
-                    "w-full justify-start text-left font-normal",
-                    !filters.date && "text-muted-foreground"
+                    'w-full justify-start text-left font-normal',
+                    !filters.date && 'text-muted-foreground',
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {filters.date ? format(filters.date, "PPP") : "Pick a date"}
+                  {filters.date ? format(filters.date, 'PPP') : 'Pick a date'}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -355,14 +355,14 @@ export const AbsenceFilters: React.FC<AbsenceFiltersProps> = ({
                         id="start-date"
                         variant="outline"
                         className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !filters.dateRange?.start && "text-muted-foreground"
+                          'w-full justify-start text-left font-normal',
+                          !filters.dateRange?.start && 'text-muted-foreground',
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {filters.dateRange?.start 
-                          ? format(filters.dateRange.start, "PPP") 
-                          : "Start date"
+                          ? format(filters.dateRange.start, 'PPP') 
+                          : 'Start date'
                         }
                       </Button>
                     </PopoverTrigger>
@@ -387,14 +387,14 @@ export const AbsenceFilters: React.FC<AbsenceFiltersProps> = ({
                         id="end-date"
                         variant="outline"
                         className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !filters.dateRange?.end && "text-muted-foreground"
+                          'w-full justify-start text-left font-normal',
+                          !filters.dateRange?.end && 'text-muted-foreground',
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {filters.dateRange?.end 
-                          ? format(filters.dateRange.end, "PPP") 
-                          : "End date"
+                          ? format(filters.dateRange.end, 'PPP') 
+                          : 'End date'
                         }
                       </Button>
                     </PopoverTrigger>

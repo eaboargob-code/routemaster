@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { collection, getDocs, query, where, orderBy, limit, Timestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState, useEffect } from 'react';
+import { collection, getDocs, query, where, orderBy, limit, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   School, 
   Bus, 
@@ -17,8 +17,8 @@ import {
   Activity,
   Calendar,
   Clock,
-  MapPin
-} from "lucide-react";
+  MapPin,
+} from 'lucide-react';
 
 interface SystemMetrics {
   totalSchools: number;
@@ -56,7 +56,7 @@ export function UsageDashboard() {
     tripsLast30Days: 0,
     totalDrivers: 0,
     totalRoutes: 0,
-    totalParents: 0
+    totalParents: 0,
   });
   
   const [trends, setTrends] = useState<TrendData[]>([]);
@@ -69,7 +69,7 @@ export function UsageDashboard() {
         setLoading(true);
         
         // Get all schools
-        const schoolsSnapshot = await getDocs(collection(db, "schools"));
+        const schoolsSnapshot = await getDocs(collection(db, 'schools'));
         const totalSchools = schoolsSnapshot.size;
         
         let totalActiveBuses = 0;
@@ -84,23 +84,23 @@ export function UsageDashboard() {
           const schoolId = schoolDoc.id;
           
           // Count buses
-          const busesSnapshot = await getDocs(collection(db, "schools", schoolId, "buses"));
+          const busesSnapshot = await getDocs(collection(db, 'schools', schoolId, 'buses'));
           totalActiveBuses += busesSnapshot.size;
           
           // Count students
-          const studentsSnapshot = await getDocs(collection(db, "schools", schoolId, "students"));
+          const studentsSnapshot = await getDocs(collection(db, 'schools', schoolId, 'students'));
           totalRegisteredStudents += studentsSnapshot.size;
           
           // Count routes
-          const routesSnapshot = await getDocs(collection(db, "schools", schoolId, "routes"));
+          const routesSnapshot = await getDocs(collection(db, 'schools', schoolId, 'routes'));
           totalRoutes += routesSnapshot.size;
           
           // Count users by role
-          const usersSnapshot = await getDocs(collection(db, "schools", schoolId, "users"));
+          const usersSnapshot = await getDocs(collection(db, 'schools', schoolId, 'users'));
           usersSnapshot.docs.forEach(userDoc => {
             const userData = userDoc.data();
-            if (userData.role === "driver") totalDrivers++;
-            if (userData.role === "parent") totalParents++;
+            if (userData.role === 'driver') totalDrivers++;
+            if (userData.role === 'parent') totalParents++;
           });
           
           // Count trips in last 30 days
@@ -109,8 +109,8 @@ export function UsageDashboard() {
           
           try {
             const tripsQuery = query(
-              collection(db, "schools", schoolId, "trips"),
-              where("startedAt", ">=", Timestamp.fromDate(thirtyDaysAgo))
+              collection(db, 'schools', schoolId, 'trips'),
+              where('startedAt', '>=', Timestamp.fromDate(thirtyDaysAgo)),
             );
             const tripsSnapshot = await getDocs(tripsQuery);
             tripsLast30Days += tripsSnapshot.size;
@@ -127,7 +127,7 @@ export function UsageDashboard() {
           tripsLast30Days,
           totalDrivers,
           totalRoutes,
-          totalParents
+          totalParents,
         };
         
         // Generate trends (simplified - in real app you'd store historical data)
@@ -137,22 +137,22 @@ export function UsageDashboard() {
             current: totalSchools,
             previous: Math.max(1, totalSchools - 1),
             change: totalSchools > 1 ? Math.round(((1) / (totalSchools - 1)) * 100) : 0,
-            changeType: 'increase'
+            changeType: 'increase',
           },
           {
             metric: 'Students',
             current: totalRegisteredStudents,
             previous: Math.max(1, totalRegisteredStudents - Math.floor(totalRegisteredStudents * 0.05)),
             change: totalRegisteredStudents > 0 ? 5 : 0,
-            changeType: 'increase'
+            changeType: 'increase',
           },
           {
             metric: 'Active Buses',
             current: totalActiveBuses,
             previous: Math.max(1, totalActiveBuses - 1),
             change: totalActiveBuses > 1 ? 5 : 0,
-            changeType: 'increase'
-          }
+            changeType: 'increase',
+          },
         ];
         
         // Generate recent activity (simplified)
@@ -161,27 +161,27 @@ export function UsageDashboard() {
             id: '1',
             type: 'school_created',
             description: `System now managing ${totalSchools} schools`,
-            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000)
+            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
           },
           {
             id: '2',
             type: 'user_registered',
             description: `${totalParents} parents registered across all schools`,
-            timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000)
+            timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
           },
           {
             id: '3',
             type: 'trip_completed',
             description: `${tripsLast30Days} trips completed in the last 30 days`,
-            timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000)
-          }
+            timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
+          },
         ];
         
         setMetrics(calculatedMetrics);
         setTrends(trends);
         setRecentActivity(activity);
       } catch (error) {
-        console.error("Error fetching metrics:", error);
+        console.error('Error fetching metrics:', error);
         // Fallback to basic metrics
         setMetrics({
           totalSchools: 0,
@@ -191,7 +191,7 @@ export function UsageDashboard() {
           tripsLast30Days: 0,
           totalDrivers: 0,
           totalRoutes: 0,
-          totalParents: 0
+          totalParents: 0,
         });
       } finally {
         setLoading(false);
@@ -213,21 +213,21 @@ export function UsageDashboard() {
 
   const getActivityIcon = (type: string) => {
     switch (type) {
-      case 'school_created': return <School className="h-4 w-4" />;
-      case 'user_registered': return <Users className="h-4 w-4" />;
-      case 'trip_completed': return <Route className="h-4 w-4" />;
-      case 'route_updated': return <MapPin className="h-4 w-4" />;
-      default: return <Activity className="h-4 w-4" />;
+    case 'school_created': return <School className="h-4 w-4" />;
+    case 'user_registered': return <Users className="h-4 w-4" />;
+    case 'trip_completed': return <Route className="h-4 w-4" />;
+    case 'route_updated': return <MapPin className="h-4 w-4" />;
+    default: return <Activity className="h-4 w-4" />;
     }
   };
 
   const getActivityColor = (type: string) => {
     switch (type) {
-      case 'school_created': return 'text-green-600';
-      case 'user_registered': return 'text-blue-600';
-      case 'trip_completed': return 'text-purple-600';
-      case 'route_updated': return 'text-orange-600';
-      default: return 'text-gray-600';
+    case 'school_created': return 'text-green-600';
+    case 'user_registered': return 'text-blue-600';
+    case 'trip_completed': return 'text-purple-600';
+    case 'route_updated': return 'text-orange-600';
+    default: return 'text-gray-600';
     }
   };
 
@@ -394,8 +394,8 @@ export function UsageDashboard() {
                           trend.changeType === 'increase' 
                             ? 'bg-green-100 text-green-800' 
                             : trend.changeType === 'decrease'
-                            ? 'bg-red-100 text-red-800'
-                            : ''
+                              ? 'bg-red-100 text-red-800'
+                              : ''
                         }
                       >
                         {trend.changeType === 'increase' ? '+' : ''}{(isNaN(trend.change) ? 0 : trend.change).toFixed(1)}%

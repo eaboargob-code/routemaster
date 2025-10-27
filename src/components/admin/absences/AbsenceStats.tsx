@@ -18,7 +18,7 @@ import {
   XCircle, 
   AlertCircle,
   Calendar,
-  BarChart3
+  BarChart3,
 } from 'lucide-react';
 import { type AbsenceStats as AbsenceStatsType } from '@/services/admin/AbsenceService';
 import { cn } from '@/lib/utils';
@@ -122,7 +122,7 @@ export const AbsenceStats: React.FC<AbsenceStatsProps> = ({
           {stats.totalTrend !== undefined && (
             <div className={cn(
               'flex items-center text-xs mt-1',
-              getTrendColor(stats.totalTrend)
+              getTrendColor(stats.totalTrend),
             )}>
               {getTrendIcon(stats.totalTrend)}
               <span className="ml-1">
@@ -156,7 +156,7 @@ export const AbsenceStats: React.FC<AbsenceStatsProps> = ({
           {stats.pendingTrend !== undefined && (
             <div className={cn(
               'flex items-center text-xs mt-1',
-              getTrendColor(stats.pendingTrend)
+              getTrendColor(stats.pendingTrend),
             )}>
               {getTrendIcon(stats.pendingTrend)}
               <span className="ml-1">
@@ -198,7 +198,7 @@ export const AbsenceStats: React.FC<AbsenceStatsProps> = ({
           {stats.approvedTrend !== undefined && (
             <div className={cn(
               'flex items-center text-xs mt-1',
-              getTrendColor(stats.approvedTrend)
+              getTrendColor(stats.approvedTrend),
             )}>
               {getTrendIcon(stats.approvedTrend)}
               <span className="ml-1">
@@ -230,7 +230,7 @@ export const AbsenceStats: React.FC<AbsenceStatsProps> = ({
           {stats.deniedTrend !== undefined && (
             <div className={cn(
               'flex items-center text-xs mt-1',
-              getTrendColor(-stats.deniedTrend) // Invert trend for denials
+              getTrendColor(-stats.deniedTrend), // Invert trend for denials
             )}>
               {getTrendIcon(-stats.deniedTrend)}
               <span className="ml-1">
@@ -266,7 +266,7 @@ export const AbsenceStats: React.FC<AbsenceStatsProps> = ({
                   <div className="flex items-center space-x-2">
                     <div className={cn(
                       'w-3 h-3 rounded-full',
-                      typeColors[type as keyof typeof typeColors] || 'bg-gray-500'
+                      typeColors[type as keyof typeof typeColors] || 'bg-gray-500',
                     )} />
                     <span className="text-sm font-medium capitalize">
                       {type}

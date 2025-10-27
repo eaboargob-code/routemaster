@@ -12,7 +12,7 @@ export const generateStudentQRData = (
   studentId: string,
   studentName: string,
   schoolId: string,
-  secretKey?: string
+  secretKey?: string,
 ): StudentQRData => {
   const key = secretKey || process.env.NEXT_PUBLIC_QR_SECRET_KEY || 'default-secret';
   
@@ -21,7 +21,7 @@ export const generateStudentQRData = (
     studentName,
     schoolId,
     timestamp: Date.now(),
-    signature: generateSignature(studentId, schoolId, key)
+    signature: generateSignature(studentId, schoolId, key),
   };
 };
 
@@ -37,7 +37,7 @@ export const generateQRCodeImage = async (
       dark?: string;
       light?: string;
     };
-  }
+  },
 ): Promise<string> => {
   const qrData = generateStudentQRData(studentId, studentName, schoolId);
   const qrString = JSON.stringify(qrData);
@@ -47,8 +47,8 @@ export const generateQRCodeImage = async (
     margin: options?.margin || 2,
     color: {
       dark: options?.color?.dark || '#000000',
-      light: options?.color?.light || '#FFFFFF'
-    }
+      light: options?.color?.light || '#FFFFFF',
+    },
   };
   
   try {
@@ -71,7 +71,7 @@ export const generateQRCodeSVG = async (
       dark?: string;
       light?: string;
     };
-  }
+  },
 ): Promise<string> => {
   const qrData = generateStudentQRData(studentId, studentName, schoolId);
   const qrString = JSON.stringify(qrData);
@@ -81,8 +81,8 @@ export const generateQRCodeSVG = async (
     margin: options?.margin || 2,
     color: {
       dark: options?.color?.dark || '#000000',
-      light: options?.color?.light || '#FFFFFF'
-    }
+      light: options?.color?.light || '#FFFFFF',
+    },
   };
   
   try {
@@ -129,7 +129,7 @@ export const generateBulkQRCodes = async (
       dark?: string;
       light?: string;
     };
-  }
+  },
 ): Promise<Array<{ studentId: string; studentName: string; qrCode: string }>> => {
   const results = [];
   
@@ -142,7 +142,7 @@ export const generateBulkQRCodes = async (
       results.push({
         studentId: student.id,
         studentName: student.name,
-        qrCode
+        qrCode,
       });
     } catch (error) {
       console.error(`Error generating QR code for student ${student.id}:`, error);

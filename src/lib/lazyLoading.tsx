@@ -15,7 +15,7 @@ export const LoadingSpinner: React.FC<{ message?: string }> = ({ message = 'Load
 export function createLazyComponent<T extends ComponentType<any>>(
   importFn: () => Promise<{ default: T }>,
   fallback?: React.ComponentType,
-  errorFallback?: React.ComponentType<{ error: Error; retry: () => void }>
+  errorFallback?: React.ComponentType<{ error: Error; retry: () => void }>,
 ) {
   const LazyComponent = React.lazy(importFn);
   
@@ -53,7 +53,7 @@ export function preloadComponent(importFn: () => Promise<any>) {
 // Route-based code splitting helpers
 export const createRouteComponent = (
   importFn: () => Promise<{ default: ComponentType<any> }>,
-  routeName: string
+  routeName: string,
 ) => {
   return createLazyComponent(
     importFn,
@@ -71,25 +71,25 @@ export const createRouteComponent = (
           Retry
         </button>
       </div>
-    )
+    ),
   );
 };
 
 // Feature-based code splitting
 export const createFeatureComponent = (
   importFn: () => Promise<{ default: ComponentType<any> }>,
-  featureName: string
+  featureName: string,
 ) => {
   return createLazyComponent(
     importFn,
-    () => <LoadingSpinner message={`Loading ${featureName}...`} />
+    () => <LoadingSpinner message={`Loading ${featureName}...`} />,
   );
 };
 
 // Heavy component lazy loading with intersection observer
 export function createIntersectionLazyComponent<T extends ComponentType<any>>(
   importFn: () => Promise<{ default: T }>,
-  options: IntersectionObserverInit = {}
+  options: IntersectionObserverInit = {},
 ) {
   return React.forwardRef<any, React.ComponentProps<T> & { placeholder?: React.ReactNode }>((props, ref) => {
     const [shouldLoad, setShouldLoad] = React.useState(false);
@@ -108,7 +108,7 @@ export function createIntersectionLazyComponent<T extends ComponentType<any>>(
             observer.disconnect();
           }
         },
-        { threshold: 0.1, ...options }
+        { threshold: 0.1, ...options },
       );
 
       observer.observe(element);
@@ -156,7 +156,7 @@ export const logBundleInfo = () => {
 export async function dynamicImportWithRetry<T>(
   importFn: () => Promise<T>,
   retries = 3,
-  delay = 1000
+  delay = 1000,
 ): Promise<T> {
   for (let i = 0; i < retries; i++) {
     try {

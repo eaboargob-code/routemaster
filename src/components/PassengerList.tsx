@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
-import { collection, onSnapshot, query, orderBy, where, getDocs, doc, getDoc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { collection, onSnapshot, query, orderBy, where, getDocs, doc, getDoc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from '@/components/ui/alert-dialog';
 import { 
   UserCheck, 
   UserX, 
@@ -28,16 +28,16 @@ import {
   Clock, 
   AlertTriangle,
   Users,
-  QrCode
-} from "lucide-react";
-import { listStudentsForSchool, getLinkedParentsByStudent } from "@/lib/firestoreQueries";
-import { toast } from "@/hooks/use-toast";
-import { useProfile } from "@/lib/useProfileSimple";
-import { AbsenceService } from "@/services/admin/AbsenceService";
-import { FirebaseService } from "@/services/shared/FirebaseService";
-import { useAppContext } from "@/components/AppProvider";
-import { validateScanAndApply as callValidateScanAndApply } from "@/lib/superadmin/functions";
-import { logPassengerEvent } from "@/lib/tripLogger";
+  QrCode,
+} from 'lucide-react';
+import { listStudentsForSchool, getLinkedParentsByStudent } from '@/lib/firestoreQueries';
+import { toast } from '@/hooks/use-toast';
+import { useProfile } from '@/lib/useProfileSimple';
+import { AbsenceService } from '@/services/admin/AbsenceService';
+import { FirebaseService } from '@/services/shared/FirebaseService';
+import { useAppContext } from '@/components/AppProvider';
+import { validateScanAndApply as callValidateScanAndApply } from '@/lib/superadmin/functions';
+import { logPassengerEvent } from '@/lib/tripLogger';
 
 interface Passenger {
   id: string;
@@ -46,7 +46,7 @@ interface Passenger {
   address?: string;
   photoUrl?: string;
   parentPhone?: string;
-  status: "pending" | "boarded" | "dropped" | "absent";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent';
   studentId?: string;
   lat?: number;
   lng?: number;
@@ -73,7 +73,7 @@ export const PassengerList = React.memo(function PassengerList({
   profileId,
   tripStarted = false,
   canSupervise = false,
-  routeMode = "to_school"
+  routeMode = 'to_school',
 }: PassengerListProps) {
   const { user, profile } = useProfile();
   const { isOnline } = useAppContext();
@@ -92,7 +92,7 @@ export const PassengerList = React.memo(function PassengerList({
     id: string;
     passengerId: string;
     studentId: string;
-    action: "board" | "drop" | "absent";
+    action: 'board' | 'drop' | 'absent';
     timestamp: number;
     routeMode: string;
   }>>([]);
@@ -275,22 +275,22 @@ export const PassengerList = React.memo(function PassengerList({
       if (hasSharedForTrip) return;
     } catch {}
     if (queuedScans.length > 0) {
-      console.log("[PassengerList] Coming back online, flushing", queuedScans.length, "queued scans");
+      console.log('[PassengerList] Coming back online, flushing', queuedScans.length, 'queued scans');
       const flushScans = async () => {
         const successfulScans: string[] = [];
         for (const queuedScan of queuedScans) {
           try {
             await handleStatusUpdate(queuedScan.passengerId, queuedScan.action, true); // true = skip queue
             successfulScans.push(queuedScan.id);
-            console.log("[PassengerList] Successfully flushed scan for student:", queuedScan.studentId);
+            console.log('[PassengerList] Successfully flushed scan for student:', queuedScan.studentId);
           } catch (error) {
-            console.error("[PassengerList] Failed to flush scan for student:", queuedScan.studentId, error);
+            console.error('[PassengerList] Failed to flush scan for student:', queuedScan.studentId, error);
           }
         }
         if (successfulScans.length > 0) {
           setQueuedScans(prev => prev.filter(scan => !successfulScans.includes(scan.id)));
           toast({
-            title: "Scans Synced",
+            title: 'Scans Synced',
             description: `${successfulScans.length} offline scans have been synced to the server.`,
           });
         }
@@ -304,20 +304,20 @@ export const PassengerList = React.memo(function PassengerList({
     const loadPassengers = async () => {
       try {
         setLoading(true);
-        console.log("[PassengerList] Loading passengers for school:", schoolId, "route:", routeId, "bus:", busId);
+        console.log('[PassengerList] Loading passengers for school:', schoolId, 'route:', routeId, 'bus:', busId);
         
         // Load all students for the school
         const allStudents = await listStudentsForSchool(schoolId);
-        console.log("[PassengerList] All students loaded:", allStudents.length);
+        console.log('[PassengerList] All students loaded:', allStudents.length);
         
         // Build trip passenger set from trip doc array and subcollection, and collect statuses
         const studentStatusMap = new Map<string, any>();
-        let tripPassengerIds = new Set<string>();
+        const tripPassengerIds = new Set<string>();
 
         if (tripId) {
           try {
             // Load passengers array on trip doc (if maintained)
-            const tripDocRef = doc(db, "schools", schoolId, "trips", tripId);
+            const tripDocRef = doc(db, 'schools', schoolId, 'trips', tripId);
             const tripSnap = await getDoc(tripDocRef);
             if (tripSnap.exists()) {
               const tdata = tripSnap.data() as any;
@@ -327,7 +327,7 @@ export const PassengerList = React.memo(function PassengerList({
             }
 
             // Load passengers subcollection to get statuses and ensure membership
-            const passengersRef = collection(db, "schools", schoolId, "trips", tripId, "passengers");
+            const passengersRef = collection(db, 'schools', schoolId, 'trips', tripId, 'passengers');
             const passengersSnapshot = await getDocs(passengersRef);
             passengersSnapshot.forEach((pDoc) => {
               const data = pDoc.data();
@@ -335,19 +335,19 @@ export const PassengerList = React.memo(function PassengerList({
               if (sid) {
                 tripPassengerIds.add(sid);
                 studentStatusMap.set(sid, {
-                  status: data.status || "pending",
-                  passengerId: pDoc.id
+                  status: data.status || 'pending',
+                  passengerId: pDoc.id,
                 });
               }
             });
-            console.log("[PassengerList] Trip passengers discovered:", tripPassengerIds.size);
+            console.log('[PassengerList] Trip passengers discovered:', tripPassengerIds.size);
           } catch (error) {
-            console.warn("[PassengerList] Could not load trip passengers/statuses:", error);
+            console.warn('[PassengerList] Could not load trip passengers/statuses:', error);
           }
         }
 
         // Filter students by route/bus assignment OR explicit trip membership
-        let filteredStudents = allStudents.filter((student: any) => {
+        const filteredStudents = allStudents.filter((student: any) => {
           const assigned = (routeId && student.assignedRouteId === routeId) || (busId && student.assignedBusId === busId);
           const inTrip = tripPassengerIds.size > 0 ? tripPassengerIds.has(student.id) : false;
           if (routeId || busId) return assigned || inTrip;
@@ -356,19 +356,19 @@ export const PassengerList = React.memo(function PassengerList({
           return true; // Fallback to all students when no filters and no trip info
         });
 
-        console.log("[PassengerList] Filtered students:", filteredStudents.length);
+        console.log('[PassengerList] Filtered students:', filteredStudents.length);
 
         // Map students to passenger format
         const passengerData: Passenger[] = filteredStudents.map((student: any) => {
           const passengerInfo = studentStatusMap.get(student.id);
           return {
             id: passengerInfo?.passengerId || student.id,
-            name: student.name || student.displayName || student.fullName || "Unknown Student",
+            name: student.name || student.displayName || student.fullName || 'Unknown Student',
             grade: student.grade,
             address: student.address,
             photoUrl: student.photoUrl || student.photoURL,
             parentPhone: student.parentPhone,
-            status: passengerInfo?.status || "pending",
+            status: passengerInfo?.status || 'pending',
             studentId: student.id,
             lat: student.lat,
             lng: student.lng,
@@ -378,20 +378,20 @@ export const PassengerList = React.memo(function PassengerList({
         // Sort by student name
         passengerData.sort((a, b) => a.name.localeCompare(b.name));
         
-        console.log("[PassengerList] Final passenger data:", passengerData);
+        console.log('[PassengerList] Final passenger data:', passengerData);
         setPassengers(passengerData);
         
         // Set up real-time listener for passenger status updates if we have a trip
         if (tripId && passengerData.length > 0) {
-          const passengersRef = collection(db, "schools", schoolId, "trips", tripId, "passengers");
+          const passengersRef = collection(db, 'schools', schoolId, 'trips', tripId, 'passengers');
           const unsubscribe = onSnapshot(passengersRef, (snapshot) => {
-            console.log("[PassengerList] Passenger status update received");
+            console.log('[PassengerList] Passenger status update received');
             const updatedStatusMap = new Map<string, any>();
             snapshot.forEach((doc) => {
               const data = doc.data();
               updatedStatusMap.set(data.studentId || doc.id, {
-                status: data.status || "pending",
-                passengerId: doc.id
+                status: data.status || 'pending',
+                passengerId: doc.id,
               });
             });
             
@@ -399,13 +399,13 @@ export const PassengerList = React.memo(function PassengerList({
             setPassengers(prevPassengers => 
               prevPassengers.map(passenger => {
                 const passengerInfo = updatedStatusMap.get(passenger.studentId || passenger.id);
-                const baseStatus = passengerInfo?.status || "pending";
+                const baseStatus = passengerInfo?.status || 'pending';
                 return {
                   ...passenger,
                   id: passengerInfo?.passengerId || passenger.studentId || passenger.id,
-                  status: baseStatus
+                  status: baseStatus,
                 };
-              })
+              }),
             );
           });
           
@@ -413,11 +413,11 @@ export const PassengerList = React.memo(function PassengerList({
         }
         
       } catch (error) {
-        console.error("[PassengerList] Error loading passengers:", error);
+        console.error('[PassengerList] Error loading passengers:', error);
         toast({
-          variant: "destructive",
-          title: "Error loading passengers",
-          description: "Could not load passenger data. Please try again."
+          variant: 'destructive',
+          title: 'Error loading passengers',
+          description: 'Could not load passenger data. Please try again.',
         });
       } finally {
         setLoading(false);
@@ -445,7 +445,7 @@ export const PassengerList = React.memo(function PassengerList({
         const set = new Set<string>();
         absences.forEach(a => { if (a.studentId) set.add(a.studentId); });
         setAbsentTodaySet(set);
-      }
+      },
     );
 
     return () => {
@@ -476,70 +476,70 @@ export const PassengerList = React.memo(function PassengerList({
   // Handle status updates with offline queuing support
   const handleStatusUpdate = useCallback(async (
     passengerId: string,
-    action: "board" | "drop" | "absent",
-    skipQueue: boolean = false
+    action: 'board' | 'drop' | 'absent',
+    skipQueue: boolean = false,
   ) => {
     if (!tripId || !schoolId) {
       toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: "No active trip or school information available.",
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'No active trip or school information available.',
       });
       return;
     }
 
     if (!canSupervise) {
       toast({
-        variant: "destructive",
-        title: "Permission Denied",
+        variant: 'destructive',
+        title: 'Permission Denied',
         description: "You don't have permission to update student status.",
       });
       return;
     }
 
     const passenger = passengers.find(p => p.id === passengerId);
-    const passengerName = passenger?.name || "Student";
+    const passengerName = passenger?.name || 'Student';
 
     if (!passenger) {
       toast({
-        variant: "destructive",
-        title: "Student Not Found",
-        description: "Could not find student information.",
+        variant: 'destructive',
+        title: 'Student Not Found',
+        description: 'Could not find student information.',
       });
       return;
     }
 
     // Determine new status based on action
-    let newStatus: "pending" | "boarded" | "dropped" | "absent";
+    let newStatus: 'pending' | 'boarded' | 'dropped' | 'absent';
     let actionDescription: string;
 
-    if (action === "board") {
-      if (passenger.status === "pending") {
-        newStatus = "boarded";
-        actionDescription = "boarded";
+    if (action === 'board') {
+      if (passenger.status === 'pending') {
+        newStatus = 'boarded';
+        actionDescription = 'boarded';
       } else {
         toast({
-          variant: "destructive",
-          title: "Invalid Action",
+          variant: 'destructive',
+          title: 'Invalid Action',
           description: `${passengerName} is already ${passenger.status}. Cannot board again.`,
         });
         return;
       }
-    } else if (action === "drop") {
-      if (passenger.status === "boarded") {
-        newStatus = "dropped";
-        actionDescription = "dropped off";
+    } else if (action === 'drop') {
+      if (passenger.status === 'boarded') {
+        newStatus = 'dropped';
+        actionDescription = 'dropped off';
       } else {
         toast({
-          variant: "destructive",
-          title: "Invalid Action",
+          variant: 'destructive',
+          title: 'Invalid Action',
           description: `${passengerName} must be boarded before being dropped off.`,
         });
         return;
       }
     } else { // action === "absent"
-      newStatus = "absent";
-      actionDescription = "marked as absent";
+      newStatus = 'absent';
+      actionDescription = 'marked as absent';
     }
 
     // Offline: queue the action and optimistically update UI
@@ -572,7 +572,7 @@ export const PassengerList = React.memo(function PassengerList({
       setPassengers(prev => prev.map(p => (p.id === passengerId ? { ...p, status: newStatus } : p)));
 
       toast({
-        title: "Queued Offline",
+        title: 'Queued Offline',
         description: `${passengerName} ${actionDescription}. Will sync when online.`,
       });
       return;
@@ -590,17 +590,17 @@ export const PassengerList = React.memo(function PassengerList({
 
       if (!res.ok) {
         // If server reports an internal error, try direct Firestore update as fallback
-        const isInternal = ((res.error || "").toLowerCase() === "internal") || ((res.error || "").toLowerCase().includes("internal"));
+        const isInternal = ((res.error || '').toLowerCase() === 'internal') || ((res.error || '').toLowerCase().includes('internal'));
         if (isInternal) {
           try {
-            const pRef = doc(db, "schools", schoolId, "trips", tripId, "passengers", passengerId);
+            const pRef = doc(db, 'schools', schoolId, 'trips', tripId, 'passengers', passengerId);
             await updateDoc(pRef, { status: newStatus });
             // Best-effort passenger event log
-            const logStatus = newStatus === "boarded" ? "boarded" : newStatus === "dropped" ? "dropped" : "absent";
+            const logStatus = newStatus === 'boarded' ? 'boarded' : newStatus === 'dropped' ? 'dropped' : 'absent';
             try { await logPassengerEvent(schoolId, tripId, passenger.studentId || passengerId, logStatus, undefined as any); } catch {}
             // Update UI
             setPassengers(prev => prev.map(p => (p.id === passengerId ? { ...p, status: newStatus } : p)));
-            toast({ title: "Success", description: `${passengerName} ${actionDescription} successfully` });
+            toast({ title: 'Success', description: `${passengerName} ${actionDescription} successfully` });
             return;
           } catch (fallbackErr) {
             // Persist to component queue and shared queue
@@ -631,16 +631,16 @@ export const PassengerList = React.memo(function PassengerList({
             }
 
             toast({
-              title: "Queued",
+              title: 'Queued',
               description: `${passengerName} ${actionDescription}. Temporary server error; will retry automatically.`,
             });
             return;
           }
         }
         toast({
-          variant: "destructive",
-          title: "Update Failed",
-          description: res.error || "Failed to update passenger status",
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: res.error || 'Failed to update passenger status',
         });
         return;
       }
@@ -649,20 +649,20 @@ export const PassengerList = React.memo(function PassengerList({
       setPassengers(prev => prev.map(p => (p.id === passengerId ? { ...p, status: newStatus } : p)));
 
       toast({
-        title: "Success",
+        title: 'Success',
         description: `${passengerName} ${actionDescription} successfully`,
       });
     } catch (error: any) {
-      console.error("Status update error:", error);
+      console.error('Status update error:', error);
       // If callable throws with internal/unavailable, try direct Firestore update; else queue
-      if ((error?.code === "internal") || (error?.code === "unavailable") || (String(error?.message || "").toLowerCase().includes("internal"))) {
+      if ((error?.code === 'internal') || (error?.code === 'unavailable') || (String(error?.message || '').toLowerCase().includes('internal'))) {
         try {
-          const pRef = doc(db, "schools", schoolId, "trips", tripId, "passengers", passengerId);
+          const pRef = doc(db, 'schools', schoolId, 'trips', tripId, 'passengers', passengerId);
           await updateDoc(pRef, { status: newStatus });
-          const logStatus = newStatus === "boarded" ? "boarded" : newStatus === "dropped" ? "dropped" : "absent";
+          const logStatus = newStatus === 'boarded' ? 'boarded' : newStatus === 'dropped' ? 'dropped' : 'absent';
           try { await logPassengerEvent(schoolId, tripId, passenger.studentId || passengerId, logStatus, undefined as any); } catch {}
           setPassengers(prev => prev.map(p => (p.id === passengerId ? { ...p, status: newStatus } : p)));
-          toast({ title: "Success", description: `${passengerName} ${actionDescription} successfully` });
+          toast({ title: 'Success', description: `${passengerName} ${actionDescription} successfully` });
           return;
         } catch (fallbackErr) {
           const queueId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -691,16 +691,16 @@ export const PassengerList = React.memo(function PassengerList({
           }
 
           toast({
-            title: "Queued",
+            title: 'Queued',
             description: `${passengerName} ${actionDescription}. Server error; will sync when available.`,
           });
           return;
         }
       }
       toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: "Failed to update passenger status",
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'Failed to update passenger status',
       });
     }
   }, [tripId, schoolId, canSupervise, passengers, isOnline, routeMode]);
@@ -710,7 +710,7 @@ export const PassengerList = React.memo(function PassengerList({
     if (phone) {
       window.location.href = `tel:${phone}`;
       toast({
-        title: "Calling Parent",
+        title: 'Calling Parent',
         description: `Calling ${phone}`,
       });
       return;
@@ -724,9 +724,9 @@ export const PassengerList = React.memo(function PassengerList({
         // Check if there are no linked parents with phone numbers
         if (linkedParents.length === 0) {
           toast({
-            variant: "destructive",
-            title: "No Parent Contact",
-            description: "No parent contact information found for this student.",
+            variant: 'destructive',
+            title: 'No Parent Contact',
+            description: 'No parent contact information found for this student.',
           });
           return;
         }
@@ -736,29 +736,29 @@ export const PassengerList = React.memo(function PassengerList({
         if (parentPhone) {
           window.location.href = `tel:${parentPhone}`;
           toast({
-            title: "Calling Parent",
+            title: 'Calling Parent',
             description: `Calling ${linkedParents[0].name} at ${parentPhone}`,
           });
         } else {
           toast({
-            variant: "destructive",
-            title: "No Phone Number",
-            description: "No phone number found for this parent.",
+            variant: 'destructive',
+            title: 'No Phone Number',
+            description: 'No phone number found for this parent.',
           });
         }
       } catch (error) {
-        console.error("[PassengerList] Error getting parent info:", error);
+        console.error('[PassengerList] Error getting parent info:', error);
         toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Could not retrieve parent contact information.",
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not retrieve parent contact information.',
         });
       }
     } else {
       toast({
-        variant: "destructive",
-        title: "No Contact Info",
-        description: "No parent contact information available.",
+        variant: 'destructive',
+        title: 'No Contact Info',
+        description: 'No parent contact information available.',
       });
     }
   }, [schoolId]);
@@ -769,14 +769,14 @@ export const PassengerList = React.memo(function PassengerList({
       const url = `https://www.google.com/maps/dir/?api=1&destination=${passenger.lat},${passenger.lng}`;
       window.open(url, '_blank');
       toast({
-        title: "Opening Navigation",
+        title: 'Opening Navigation',
         description: `Navigating to ${passenger.name}'s location`,
       });
     } else {
       toast({
-        variant: "destructive",
-        title: "No Location",
-        description: "Location not available for this student.",
+        variant: 'destructive',
+        title: 'No Location',
+        description: 'Location not available for this student.',
       });
     }
   }, []);
@@ -790,7 +790,7 @@ export const PassengerList = React.memo(function PassengerList({
     
     // Wait for the element to be available in the DOM
     const waitForElement = () => {
-      const el = document.getElementById("qr-area");
+      const el = document.getElementById('qr-area');
       if (!el) {
         // Element not ready yet, try again after a short delay
         setTimeout(waitForElement, 50);
@@ -803,204 +803,204 @@ export const PassengerList = React.memo(function PassengerList({
 
     const initializeQRScanner = (el: HTMLElement) => {
 
-    // Show loading message initially
-    el.innerHTML = '<div class="flex items-center justify-center p-4 text-gray-600">Initializing camera...</div>';
+      // Show loading message initially
+      el.innerHTML = '<div class="flex items-center justify-center p-4 text-gray-600">Initializing camera...</div>';
 
-    const handleScan = async (code: string) => {
-      try {
-        console.log("[QR] Scanned code:", code);
+      const handleScan = async (code: string) => {
+        try {
+          console.log('[QR] Scanned code:', code);
         
-        // Extract student ID from QR code
-        const studentId = code.replace(/^student_/, '');
-        const now = Date.now();
+          // Extract student ID from QR code
+          const studentId = code.replace(/^student_/, '');
+          const now = Date.now();
         
-        // Prevent duplicate scans within 5 seconds with toast notification
-        if (lastScanRef.current && lastScanRef.current.id === studentId && now - lastScanRef.current.at < 5000) {
-          const remainingTime = Math.ceil((5000 - (now - lastScanRef.current.at)) / 1000);
-          toast({
-            variant: "destructive",
-            title: "Duplicate Scan",
-            description: `Please wait ${remainingTime}s before scanning this student again.`,
-          });
-          return;
-        }
-        lastScanRef.current = { id: studentId, at: now };
+          // Prevent duplicate scans within 5 seconds with toast notification
+          if (lastScanRef.current && lastScanRef.current.id === studentId && now - lastScanRef.current.at < 5000) {
+            const remainingTime = Math.ceil((5000 - (now - lastScanRef.current.at)) / 1000);
+            toast({
+              variant: 'destructive',
+              title: 'Duplicate Scan',
+              description: `Please wait ${remainingTime}s before scanning this student again.`,
+            });
+            return;
+          }
+          lastScanRef.current = { id: studentId, at: now };
         
-        // If we have a target student, validate it matches
-        if (targetStudentId && targetStudentId !== studentId) {
-          const targetPassenger = passengers.find(p => p.studentId === targetStudentId || p.id === targetStudentId);
-          toast({
-            variant: "destructive",
-            title: "Wrong Student",
-            description: `Expected ${targetPassenger?.name || 'target student'}, but scanned a different student.`,
-          });
-          return;
-        }
+          // If we have a target student, validate it matches
+          if (targetStudentId && targetStudentId !== studentId) {
+            const targetPassenger = passengers.find(p => p.studentId === targetStudentId || p.id === targetStudentId);
+            toast({
+              variant: 'destructive',
+              title: 'Wrong Student',
+              description: `Expected ${targetPassenger?.name || 'target student'}, but scanned a different student.`,
+            });
+            return;
+          }
         
-        // Find the passenger
-        const currentPassenger = passengers.find(p => p.studentId === studentId || p.id === studentId);
-        if (!currentPassenger) {
-          toast({
-            variant: "destructive",
-            title: "Student Not Found",
-            description: "This student is not on this trip.",
-          });
-          return;
-        }
+          // Find the passenger
+          const currentPassenger = passengers.find(p => p.studentId === studentId || p.id === studentId);
+          if (!currentPassenger) {
+            toast({
+              variant: 'destructive',
+              title: 'Student Not Found',
+              description: 'This student is not on this trip.',
+            });
+            return;
+          }
 
-        // Direction-specific QR scanning logic
-        if (routeMode === "toSchool" || routeMode === "to_school") {
+          // Direction-specific QR scanning logic
+          if (routeMode === 'toSchool' || routeMode === 'to_school') {
           // To School: QR scan should board students at pickup locations
-          if (currentPassenger.status === "pending") {
-            await handleStatusUpdate(currentPassenger.id, "board");
-          } else {
-            toast({
-              variant: "destructive",
-              title: "Already Processed",
-              description: `${currentPassenger.name} has already been processed.`,
-            });
-          }
-        } else {
-          // From School: QR scan should drop students at home locations
-          if (currentPassenger.status === "boarded") {
-            await handleStatusUpdate(currentPassenger.id, "drop");
-          } else {
-            toast({
-              variant: "destructive",
-              title: "Cannot Drop",
-              description: `${currentPassenger.name} is not currently boarded.`,
-            });
-          }
-        }
-      } catch (error) {
-        console.error("[QR] Scan error:", error);
-        toast({
-          variant: "destructive",
-          title: "QR Scan Error",
-          description: "Failed to process QR code.",
-        });
-      }
-    };
-
-    // Check for camera permissions first
-    const initializeCamera = async () => {
-      try {
-        // Check if camera is available
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const videoDevices = devices.filter(device => device.kind === 'videoinput');
-        
-        if (videoDevices.length === 0) {
-          el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">No camera found on this device.</div>';
-          return;
-        }
-
-        // Try BarcodeDetector first (Chrome/Edge)
-        if ((window as any).BarcodeDetector) {
-          console.log("[QR] Using BarcodeDetector API");
-          const detector = new (window as any).BarcodeDetector({ formats: ["qr_code", "code_128"] });
-          const video = document.createElement("video");
-          video.playsInline = true;
-          video.autoplay = true;
-          video.muted = true;
-          video.style.width = "100%";
-          video.style.maxHeight = "50vh";
-          video.style.objectFit = "cover";
-          
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({ 
-              video: { 
-                facingMode: "environment",
-                width: { ideal: 640 },
-                height: { ideal: 480 }
-              } 
-            });
-            
-            if (stop) { 
-              stream.getTracks().forEach(t => t.stop()); 
-              return; 
+            if (currentPassenger.status === 'pending') {
+              await handleStatusUpdate(currentPassenger.id, 'board');
+            } else {
+              toast({
+                variant: 'destructive',
+                title: 'Already Processed',
+                description: `${currentPassenger.name} has already been processed.`,
+              });
             }
-            
-            video.srcObject = stream;
-            el.innerHTML = "";
-            el.appendChild(video);
+          } else {
+          // From School: QR scan should drop students at home locations
+            if (currentPassenger.status === 'boarded') {
+              await handleStatusUpdate(currentPassenger.id, 'drop');
+            } else {
+              toast({
+                variant: 'destructive',
+                title: 'Cannot Drop',
+                description: `${currentPassenger.name} is not currently boarded.`,
+              });
+            }
+          }
+        } catch (error) {
+          console.error('[QR] Scan error:', error);
+          toast({
+            variant: 'destructive',
+            title: 'QR Scan Error',
+            description: 'Failed to process QR code.',
+          });
+        }
+      };
 
-            // Wait for video to be ready
-            video.onloadedmetadata = () => {
-              video.play();
-              const loop = async () => {
-                if (stop) return;
-                try {
-                  const codes = await detector.detect(video);
-                  const code = codes?.[0]?.rawValue;
-                  if (code) {
-                    await handleScan(code);
-                  }
-                } catch (err) {
-                  // Silent error for detection loop
-                }
-                requestAnimationFrame(loop);
-              };
-              requestAnimationFrame(loop);
-            };
-
-          } catch (error) {
-            console.error("[QR] Camera access error:", error);
-            el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">Camera permission denied. Please allow camera access and refresh.</div>';
+      // Check for camera permissions first
+      const initializeCamera = async () => {
+        try {
+        // Check if camera is available
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoDevices = devices.filter(device => device.kind === 'videoinput');
+        
+          if (videoDevices.length === 0) {
+            el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">No camera found on this device.</div>';
+            return;
           }
 
-          return () => {
-            stop = true;
-            try {
-              const stream = (video.srcObject as MediaStream | null);
-              stream?.getTracks().forEach(t => t.stop());
-            } catch {}
-          };
-        } else {
-          // Fallback to qr-scanner library
-          console.log("[QR] Using qr-scanner library fallback");
-          try {
-            const QrScanner = await import('qr-scanner');
-            if (stop) return;
-            
-            const video = document.createElement("video");
+          // Try BarcodeDetector first (Chrome/Edge)
+          if ((window as any).BarcodeDetector) {
+            console.log('[QR] Using BarcodeDetector API');
+            const detector = new (window as any).BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+            const video = document.createElement('video');
             video.playsInline = true;
             video.autoplay = true;
             video.muted = true;
-            video.style.width = "100%";
-            video.style.maxHeight = "50vh";
-            video.style.objectFit = "cover";
-            el.innerHTML = "";
-            el.appendChild(video);
-
-            qrScanner = new QrScanner.default(
-              video,
-              (result: any) => handleScan(result.data),
-              {
-                preferredCamera: 'environment',
-                highlightScanRegion: true,
-                highlightCodeOutline: true,
+            video.style.width = '100%';
+            video.style.maxHeight = '50vh';
+            video.style.objectFit = 'cover';
+          
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                  facingMode: 'environment',
+                  width: { ideal: 640 },
+                  height: { ideal: 480 },
+                }, 
+              });
+            
+              if (stop) { 
+                stream.getTracks().forEach(t => t.stop()); 
+                return; 
               }
-            );
+            
+              video.srcObject = stream;
+              el.innerHTML = '';
+              el.appendChild(video);
 
-            await qrScanner.start();
-          } catch (error) {
-            console.error('QR Scanner error:', error);
-            el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">QR Scanner not available or camera permission denied.</div>';
-          }
+              // Wait for video to be ready
+              video.onloadedmetadata = () => {
+                video.play();
+                const loop = async () => {
+                  if (stop) return;
+                  try {
+                    const codes = await detector.detect(video);
+                    const code = codes?.[0]?.rawValue;
+                    if (code) {
+                      await handleScan(code);
+                    }
+                  } catch (err) {
+                  // Silent error for detection loop
+                  }
+                  requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
+              };
 
-          return () => {
-            stop = true;
-            if (qrScanner) {
-              qrScanner.stop();
-              qrScanner.destroy();
+            } catch (error) {
+              console.error('[QR] Camera access error:', error);
+              el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">Camera permission denied. Please allow camera access and refresh.</div>';
             }
-          };
+
+            return () => {
+              stop = true;
+              try {
+                const stream = (video.srcObject as MediaStream | null);
+                stream?.getTracks().forEach(t => t.stop());
+              } catch {}
+            };
+          } else {
+          // Fallback to qr-scanner library
+            console.log('[QR] Using qr-scanner library fallback');
+            try {
+              const QrScanner = await import('qr-scanner');
+              if (stop) return;
+            
+              const video = document.createElement('video');
+              video.playsInline = true;
+              video.autoplay = true;
+              video.muted = true;
+              video.style.width = '100%';
+              video.style.maxHeight = '50vh';
+              video.style.objectFit = 'cover';
+              el.innerHTML = '';
+              el.appendChild(video);
+
+              qrScanner = new QrScanner.default(
+                video,
+                (result: any) => handleScan(result.data),
+                {
+                  preferredCamera: 'environment',
+                  highlightScanRegion: true,
+                  highlightCodeOutline: true,
+                },
+              );
+
+              await qrScanner.start();
+            } catch (error) {
+              console.error('QR Scanner error:', error);
+              el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">QR Scanner not available or camera permission denied.</div>';
+            }
+
+            return () => {
+              stop = true;
+              if (qrScanner) {
+                qrScanner.stop();
+                qrScanner.destroy();
+              }
+            };
+          }
+        } catch (error) {
+          console.error('[QR] Camera initialization error:', error);
+          el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">Failed to initialize camera. Please check permissions.</div>';
         }
-      } catch (error) {
-        console.error("[QR] Camera initialization error:", error);
-        el.innerHTML = '<div class="flex items-center justify-center p-4 text-red-600">Failed to initialize camera. Please check permissions.</div>';
-      }
-    };
+      };
 
       // Initialize camera with a small delay to ensure DOM is ready
       const timeoutId = setTimeout(initializeCamera, 100);
@@ -1030,29 +1030,29 @@ export const PassengerList = React.memo(function PassengerList({
   // Status styling helpers
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-300";
-      case "boarded": return "bg-green-100 text-green-800 border-green-300";
-      case "dropped": return "bg-gray-100 text-gray-800 border-gray-300";
-      case "absent": return "bg-red-100 text-red-800 border-red-300";
-      default: return "bg-gray-100 text-gray-800 border-gray-300";
+    case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+    case 'boarded': return 'bg-green-100 text-green-800 border-green-300';
+    case 'dropped': return 'bg-gray-100 text-gray-800 border-gray-300';
+    case 'absent': return 'bg-red-100 text-red-800 border-red-300';
+    default: return 'bg-gray-100 text-gray-800 border-gray-300';
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "pending": return <Clock className="h-4 w-4" />;
-      case "boarded": return <UserCheck className="h-4 w-4" />;
-      case "dropped": return <UserX className="h-4 w-4" />;
-      case "absent": return <AlertTriangle className="h-4 w-4" />;
-      default: return <Clock className="h-4 w-4" />;
+    case 'pending': return <Clock className="h-4 w-4" />;
+    case 'boarded': return <UserCheck className="h-4 w-4" />;
+    case 'dropped': return <UserX className="h-4 w-4" />;
+    case 'absent': return <AlertTriangle className="h-4 w-4" />;
+    default: return <Clock className="h-4 w-4" />;
     }
   };
 
   const getInitials = (name: string) => {
     return name
-      .split(" ")
+      .split(' ')
       .map(n => n[0])
-      .join("")
+      .join('')
       .toUpperCase()
       .slice(0, 2);
   };
@@ -1091,52 +1091,52 @@ export const PassengerList = React.memo(function PassengerList({
   }
 
   // Check if all students are boarded (for Drop All button)
-  const allStudentsBoarded = passengers.length > 0 && passengers.every(p => p.status === "boarded" || p.status === "dropped" || p.status === "absent");
-  const hasStudentsToDropOff = passengers.some(p => p.status === "boarded");
-  const isToSchoolTrip = routeMode === "to_school" || routeMode === "toSchool";
+  const allStudentsBoarded = passengers.length > 0 && passengers.every(p => p.status === 'boarded' || p.status === 'dropped' || p.status === 'absent');
+  const hasStudentsToDropOff = passengers.some(p => p.status === 'boarded');
+  const isToSchoolTrip = routeMode === 'to_school' || routeMode === 'toSchool';
 
   // Handle Drop All functionality
   const handleDropAll = async () => {
     if (!tripId || !schoolId) {
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Trip ID or school ID not found"
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Trip ID or school ID not found',
       });
       return;
     }
 
     if (!canSupervise) {
       toast({
-        variant: "destructive",
-        title: "Permission Denied",
-        description: "You don't have permission to update student status."
+        variant: 'destructive',
+        title: 'Permission Denied',
+        description: "You don't have permission to update student status.",
       });
       return;
     }
 
     try {
-      const boardedPassengers = passengers.filter(p => p.status === "boarded");
+      const boardedPassengers = passengers.filter(p => p.status === 'boarded');
       
       // Update all boarded passengers to dropped status using the same path as individual updates
       const updatePromises = boardedPassengers.map(passenger => 
-        updateDoc(doc(db, "schools", schoolId, "trips", tripId, "passengers", passenger.id), {
-          status: "dropped"
-        })
+        updateDoc(doc(db, 'schools', schoolId, 'trips', tripId, 'passengers', passenger.id), {
+          status: 'dropped',
+        }),
       );
 
       await Promise.all(updatePromises);
 
       toast({
-        title: "Success",
-        description: `Dropped off ${boardedPassengers.length} student${boardedPassengers.length !== 1 ? 's' : ''}`
+        title: 'Success',
+        description: `Dropped off ${boardedPassengers.length} student${boardedPassengers.length !== 1 ? 's' : ''}`,
       });
     } catch (error) {
-      console.error("Error dropping all students:", error);
+      console.error('Error dropping all students:', error);
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to drop off students. Please try again."
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to drop off students. Please try again.',
       });
     }
   };
@@ -1163,8 +1163,8 @@ export const PassengerList = React.memo(function PassengerList({
                   disabled={!allStudentsBoarded}
                   className={`flex items-center gap-2 px-6 py-3 rounded-full shadow-lg min-h-[48px] min-w-[48px] ${
                     allStudentsBoarded 
-                      ? "bg-orange-600 hover:bg-orange-700 text-white" 
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      ? 'bg-orange-600 hover:bg-orange-700 text-white' 
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                   aria-label="Drop off all boarded students at school"
                 >
@@ -1196,9 +1196,9 @@ export const PassengerList = React.memo(function PassengerList({
 
       <div className="space-y-4">
         {passengers.map((passenger) => {
-          const canBoard = tripStarted && canSupervise && passenger.status === "pending";
-          const canDrop = tripStarted && canSupervise && passenger.status === "boarded";
-          const canMarkAbsent = tripStarted && canSupervise && (passenger.status === "pending" || passenger.status === "boarded");
+          const canBoard = tripStarted && canSupervise && passenger.status === 'pending';
+          const canDrop = tripStarted && canSupervise && passenger.status === 'boarded';
+          const canMarkAbsent = tripStarted && canSupervise && (passenger.status === 'pending' || passenger.status === 'boarded');
           
           return (
             <div key={passenger.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 border rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow gap-3">
@@ -1206,13 +1206,13 @@ export const PassengerList = React.memo(function PassengerList({
                 {passenger.photoUrl 
                   ? <img src={passenger.photoUrl} className="h-12 w-12 rounded-full object-cover border-2 border-gray-200 flex-shrink-0" alt={passenger.name} /> 
                   : <div className="h-12 w-12 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300 flex-shrink-0">
-                      <Users className="h-6 w-6 text-gray-500" />
-                    </div>
+                    <Users className="h-6 w-6 text-gray-500" />
+                  </div>
                 }
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-gray-900 truncate">{passenger.name}</div>
                   <div className="text-sm text-gray-500 truncate">
-                    {passenger.grade ? `Grade ${passenger.grade}` : ""} {passenger.address ? `• ${passenger.address}` : ""}
+                    {passenger.grade ? `Grade ${passenger.grade}` : ''} {passenger.address ? `• ${passenger.address}` : ''}
                   </div>
                   <Badge 
                     variant="outline" 
@@ -1248,11 +1248,11 @@ export const PassengerList = React.memo(function PassengerList({
                 )}
                 {tripStarted && canSupervise && (
                   <div className="flex gap-1 flex-wrap sm:flex-nowrap">
-                    {passenger.status === "pending" && (
+                    {passenger.status === 'pending' && (
                       <>
                         <Button 
                           size="sm" 
-                          onClick={() => handleStatusUpdate(passenger.id, "board")}
+                          onClick={() => handleStatusUpdate(passenger.id, 'board')}
                           className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm min-h-[48px] min-w-[48px]"
                           aria-label={`Board ${passenger.name} onto the bus`}
                         >
@@ -1281,7 +1281,7 @@ export const PassengerList = React.memo(function PassengerList({
                             <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                               <AlertDialogCancel className="w-full sm:w-auto">Cancel</AlertDialogCancel>
                               <AlertDialogAction 
-                                onClick={() => handleStatusUpdate(passenger.id, "absent")}
+                                onClick={() => handleStatusUpdate(passenger.id, 'absent')}
                                 className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
                               >
                                 Mark Absent
@@ -1292,11 +1292,11 @@ export const PassengerList = React.memo(function PassengerList({
                       </>
                     )}
                     
-                    {passenger.status === "boarded" && (
+                    {passenger.status === 'boarded' && (
                       <>
                         <Button 
                           size="sm" 
-                          onClick={() => handleStatusUpdate(passenger.id, "drop")}
+                          onClick={() => handleStatusUpdate(passenger.id, 'drop')}
                           className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm min-h-[48px] min-w-[48px]"
                           aria-label={`Drop off ${passenger.name} from the bus`}
                         >
@@ -1325,7 +1325,7 @@ export const PassengerList = React.memo(function PassengerList({
                             <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                               <AlertDialogCancel className="w-full sm:w-auto">Cancel</AlertDialogCancel>
                               <AlertDialogAction 
-                                onClick={() => handleStatusUpdate(passenger.id, "absent")}
+                                onClick={() => handleStatusUpdate(passenger.id, 'absent')}
                                 className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
                               >
                                 Mark Absent
@@ -1339,7 +1339,7 @@ export const PassengerList = React.memo(function PassengerList({
                 )}
                 {(!tripStarted || !canSupervise) && (
                   <div className="text-xs text-gray-500 px-2 text-center sm:text-left">
-                    {!tripStarted ? "Trip not started" : "No permissions"}
+                    {!tripStarted ? 'Trip not started' : 'No permissions'}
                   </div>
                 )}
               </div>
@@ -1357,22 +1357,22 @@ export const PassengerList = React.memo(function PassengerList({
       }}>
         <SheetContent side="bottom" className="h-[70vh]">
           <SheetHeader>
-              <div className="flex items-center justify-between gap-2">
-                <SheetTitle>QR Scanner</SheetTitle>
-                <div className="flex items-center gap-2">
-                  {targetStudentId && (
-                    <Badge variant="outline" className="text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <SheetTitle>QR Scanner</SheetTitle>
+              <div className="flex items-center gap-2">
+                {targetStudentId && (
+                  <Badge variant="outline" className="text-xs">
                       Target: {passengers.find(p => p.studentId === targetStudentId || p.id === targetStudentId)?.name || 'Unknown'}
-                    </Badge>
-                  )}
-                  {queuedScans.length > 0 && (
-                    <Badge className="text-xs" variant="secondary">
+                  </Badge>
+                )}
+                {queuedScans.length > 0 && (
+                  <Badge className="text-xs" variant="secondary">
                       Queued: {queuedScans.length}
-                    </Badge>
-                  )}
-                </div>
+                  </Badge>
+                )}
               </div>
-            </SheetHeader>
+            </div>
+          </SheetHeader>
           {!tripStarted || !canSupervise ? (
             <div className="mt-4 text-sm text-gray-600">
               Scanner available only when trip is active and you have supervisor permissions.

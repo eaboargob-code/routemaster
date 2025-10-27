@@ -6,13 +6,13 @@ import {
   MarkerConfig, 
   RouteConfig, 
   MapViewport, 
-  DirectionsResult 
+  DirectionsResult, 
 } from '../mapAdapter';
 import { 
   isValidLocation, 
   getMarkerColor, 
   calculateBounds,
-  isInNewYorkArea 
+  isInNewYorkArea, 
 } from '../mapHelpers';
 import { loadGoogleMaps } from '../googleMapsLoader';
 
@@ -63,7 +63,7 @@ export class GoogleMapsAdapter extends MapAdapter {
       scaleControl: true,
       streetViewControl: false,
       rotateControl: false,
-      fullscreenControl: true
+      fullscreenControl: true,
     });
 
     // Initialize directions service and renderer
@@ -73,8 +73,8 @@ export class GoogleMapsAdapter extends MapAdapter {
       polylineOptions: {
         strokeColor: '#3b82f6',
         strokeWeight: 4,
-        strokeOpacity: 0.8
-      }
+        strokeOpacity: 0.8,
+      },
     });
 
     this.directionsRenderer.setMap(this.map);
@@ -87,7 +87,7 @@ export class GoogleMapsAdapter extends MapAdapter {
     if (viewport.bounds) {
       const bounds = new google.maps.LatLngBounds(
         { lat: viewport.bounds.south, lng: viewport.bounds.west },
-        { lat: viewport.bounds.north, lng: viewport.bounds.east }
+        { lat: viewport.bounds.north, lng: viewport.bounds.east },
       );
       this.map.fitBounds(bounds);
     } else {
@@ -109,7 +109,7 @@ export class GoogleMapsAdapter extends MapAdapter {
       marker = new google.maps.marker.AdvancedMarkerElement({
         map: this.map,
         position: config.position,
-        title: config.title
+        title: config.title,
       });
     } else {
       // Fallback to classic Marker
@@ -121,8 +121,8 @@ export class GoogleMapsAdapter extends MapAdapter {
         icon: {
           url: iconUrl,
           scaledSize: new google.maps.Size(40, 40),
-          anchor: new google.maps.Point(20, 20)
-        }
+          anchor: new google.maps.Point(20, 20),
+        },
       });
     }
 
@@ -134,7 +134,7 @@ export class GoogleMapsAdapter extends MapAdapter {
     // Add info window if content is provided
     if (config.content) {
       const infoWindow = new google.maps.InfoWindow({
-        content: config.content
+        content: config.content,
       });
 
       marker.addListener('click', () => {
@@ -171,7 +171,7 @@ export class GoogleMapsAdapter extends MapAdapter {
       geodesic: true,
       strokeColor: config.strokeColor || '#3b82f6',
       strokeOpacity: config.strokeOpacity || 0.8,
-      strokeWeight: config.strokeWeight || 4
+      strokeWeight: config.strokeWeight || 4,
     });
 
     polyline.setMap(this.map);
@@ -193,7 +193,7 @@ export class GoogleMapsAdapter extends MapAdapter {
   async calculateDirections(
     origin: Coordinates,
     destination: Coordinates,
-    waypoints?: Coordinates[]
+    waypoints?: Coordinates[],
   ): Promise<DirectionsResult> {
     if (!this.directionsService) {
       throw new Error('Directions service not initialized');
@@ -208,9 +208,9 @@ export class GoogleMapsAdapter extends MapAdapter {
       destination: destination,
       waypoints: waypoints?.filter(isValidLocation).map(wp => ({
         location: wp,
-        stopover: true
+        stopover: true,
       })) || [],
-      travelMode: google.maps.TravelMode.DRIVING
+      travelMode: google.maps.TravelMode.DRIVING,
     };
 
     return new Promise((resolve, reject) => {
@@ -226,10 +226,10 @@ export class GoogleMapsAdapter extends MapAdapter {
                 distance: leg.distance!,
                 duration: leg.duration!,
                 start_location: leg.start_location.toJSON(),
-                end_location: leg.end_location.toJSON()
+                end_location: leg.end_location.toJSON(),
               })),
-              overview_path: route.overview_path.map(point => point.toJSON())
-            }))
+              overview_path: route.overview_path.map(point => point.toJSON()),
+            })),
           };
 
           resolve(convertedResult);
@@ -237,27 +237,27 @@ export class GoogleMapsAdapter extends MapAdapter {
           let errorMessage = 'Failed to calculate directions';
           
           switch (status) {
-            case google.maps.DirectionsStatus.NOT_FOUND:
-              errorMessage = 'One or more locations could not be found';
-              break;
-            case google.maps.DirectionsStatus.ZERO_RESULTS:
-              errorMessage = 'No route could be found between the locations';
-              break;
-            case google.maps.DirectionsStatus.MAX_WAYPOINTS_EXCEEDED:
-              errorMessage = 'Too many waypoints in the request';
-              break;
-            case google.maps.DirectionsStatus.INVALID_REQUEST:
-              errorMessage = 'Invalid directions request';
-              break;
-            case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
-              errorMessage = 'Google Maps quota exceeded. Please try again later.';
-              break;
-            case google.maps.DirectionsStatus.REQUEST_DENIED:
-              errorMessage = 'Directions request was denied';
-              break;
-            case google.maps.DirectionsStatus.UNKNOWN_ERROR:
-              errorMessage = 'Unknown error occurred while calculating directions';
-              break;
+          case google.maps.DirectionsStatus.NOT_FOUND:
+            errorMessage = 'One or more locations could not be found';
+            break;
+          case google.maps.DirectionsStatus.ZERO_RESULTS:
+            errorMessage = 'No route could be found between the locations';
+            break;
+          case google.maps.DirectionsStatus.MAX_WAYPOINTS_EXCEEDED:
+            errorMessage = 'Too many waypoints in the request';
+            break;
+          case google.maps.DirectionsStatus.INVALID_REQUEST:
+            errorMessage = 'Invalid directions request';
+            break;
+          case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
+            errorMessage = 'Google Maps quota exceeded. Please try again later.';
+            break;
+          case google.maps.DirectionsStatus.REQUEST_DENIED:
+            errorMessage = 'Directions request was denied';
+            break;
+          case google.maps.DirectionsStatus.UNKNOWN_ERROR:
+            errorMessage = 'Unknown error occurred while calculating directions';
+            break;
           }
 
           reject(new Error(errorMessage));
@@ -328,35 +328,35 @@ export class GoogleMapsAdapter extends MapAdapter {
 
   private getMarkerIconUrl(
     type: 'school' | 'student' | 'driver' | 'stop',
-    status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current'
+    status?: 'pending' | 'boarded' | 'dropped' | 'absent' | 'current',
   ): string {
     // Use Google's default marker icons with different colors
     const baseUrl = 'https://maps.google.com/mapfiles/ms/icons/';
     
     switch (type) {
-      case 'school':
-        return `${baseUrl}blue-dot.png`;
-      case 'driver':
-        return `${baseUrl}bus.png`;
-      case 'student':
-        switch (status) {
-          case 'boarded':
-            return `${baseUrl}green-dot.png`;
-          case 'dropped':
-            return `${baseUrl}gray-dot.png`;
-          case 'absent':
-            return `${baseUrl}red-dot.png`;
-          case 'current':
-            return `${baseUrl}purple-dot.png`;
-          default:
-            return `${baseUrl}yellow-dot.png`; // pending
-        }
-      case 'stop':
-        return status === 'current' 
-          ? `${baseUrl}purple-dot.png` 
-          : `${baseUrl}gray-dot.png`;
-      default:
+    case 'school':
+      return `${baseUrl}blue-dot.png`;
+    case 'driver':
+      return `${baseUrl}bus.png`;
+    case 'student':
+      switch (status) {
+      case 'boarded':
+        return `${baseUrl}green-dot.png`;
+      case 'dropped':
+        return `${baseUrl}gray-dot.png`;
+      case 'absent':
         return `${baseUrl}red-dot.png`;
+      case 'current':
+        return `${baseUrl}purple-dot.png`;
+      default:
+        return `${baseUrl}yellow-dot.png`; // pending
+      }
+    case 'stop':
+      return status === 'current' 
+        ? `${baseUrl}purple-dot.png` 
+        : `${baseUrl}gray-dot.png`;
+    default:
+      return `${baseUrl}red-dot.png`;
     }
   }
 }

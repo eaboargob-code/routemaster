@@ -11,7 +11,7 @@ import {
   DocumentSnapshot,
   QuerySnapshot,
   FirestoreError,
-  Unsubscribe
+  Unsubscribe,
 } from 'firebase/firestore';
 import { db, auth, hasFirebaseConfig } from '@/lib/firebase';
 import { getPerformanceMonitor } from '../monitoring/PerformanceMonitor';
@@ -70,7 +70,7 @@ class RealtimeManagerService {
       retryDelay: 1000,
       batchUpdates: true,
       batchDelay: 100,
-      ...config
+      ...config,
     };
 
     this.startOptimisticCleanup();
@@ -86,7 +86,7 @@ class RealtimeManagerService {
       orderBy?: { field: string; direction: 'asc' | 'desc' };
       limit?: number;
       callback: (data: T[], error?: FirestoreError) => void;
-    }
+    },
   ): string {
     const subscriptionId = `${collectionName}_${Date.now()}_${Math.random()}`;
     
@@ -131,13 +131,13 @@ class RealtimeManagerService {
         (snapshot: QuerySnapshot) => {
           const perfId = getPerformanceMonitor().startMetric('realtime_update', 'network', {
             collection: collectionName,
-            docCount: snapshot.docs.length
+            docCount: snapshot.docs.length,
           });
 
           try {
             const data = snapshot.docs.map(doc => ({
               id: doc.id,
-              ...doc.data()
+              ...doc.data(),
             })) as T[];
 
             // Apply optimistic updates
@@ -153,7 +153,7 @@ class RealtimeManagerService {
               optimisticUpdates: this.getOptimisticUpdatesForCollection(collectionName),
               lastSync: Date.now(),
               isLoading: false,
-              error: null
+              error: null,
             });
 
             if (this.config.batchUpdates) {
@@ -173,32 +173,32 @@ class RealtimeManagerService {
           let userMessage = 'Connection error occurred';
           
           switch (error.code) {
-            case 'permission-denied':
-              userMessage = 'Access denied - please check your permissions';
-              console.warn('[Realtime] Permission denied for collection:', collectionName);
-              break;
-            case 'unavailable':
-              userMessage = 'Service temporarily unavailable - will retry automatically';
-              console.warn('[Realtime] Service unavailable for collection:', collectionName);
-              break;
-            case 'unauthenticated':
-              userMessage = 'Authentication required - please sign in';
-              console.warn('[Realtime] User not authenticated for collection:', collectionName);
-              break;
-            case 'failed-precondition':
-              userMessage = 'Database configuration issue - please contact support';
-              console.error('[Realtime] Failed precondition for collection:', collectionName, error);
-              break;
-            default:
-              console.error('[Realtime] Subscription error for collection:', collectionName, error);
-              break;
+          case 'permission-denied':
+            userMessage = 'Access denied - please check your permissions';
+            console.warn('[Realtime] Permission denied for collection:', collectionName);
+            break;
+          case 'unavailable':
+            userMessage = 'Service temporarily unavailable - will retry automatically';
+            console.warn('[Realtime] Service unavailable for collection:', collectionName);
+            break;
+          case 'unauthenticated':
+            userMessage = 'Authentication required - please sign in';
+            console.warn('[Realtime] User not authenticated for collection:', collectionName);
+            break;
+          case 'failed-precondition':
+            userMessage = 'Database configuration issue - please contact support';
+            console.error('[Realtime] Failed precondition for collection:', collectionName, error);
+            break;
+          default:
+            console.error('[Realtime] Subscription error for collection:', collectionName, error);
+            break;
           }
           
           // Create user-friendly error object
           const userError = {
             ...error,
             message: userMessage,
-            originalMessage: error.message
+            originalMessage: error.message,
           };
           
           this.notifyStateListeners(collectionName, {
@@ -206,11 +206,11 @@ class RealtimeManagerService {
             optimisticUpdates: this.getOptimisticUpdatesForCollection(collectionName),
             lastSync: Date.now(),
             isLoading: false,
-            error: userError
+            error: userError,
           });
 
           options.callback([], userError);
-        }
+        },
       );
 
       // Store subscription
@@ -220,7 +220,7 @@ class RealtimeManagerService {
         query: options,
         callback: options.callback,
         unsubscribe,
-        isActive: true
+        isActive: true,
       };
 
       this.subscriptions.set(subscriptionId, subscription);
@@ -240,7 +240,7 @@ class RealtimeManagerService {
   subscribeToDocument<T>(
     collectionName: string,
     documentId: string,
-    callback: (data: T | null, error?: FirestoreError) => void
+    callback: (data: T | null, error?: FirestoreError) => void,
   ): string {
     const subscriptionId = `${collectionName}_${documentId}_${Date.now()}`;
     
@@ -269,13 +269,13 @@ class RealtimeManagerService {
         (snapshot: DocumentSnapshot) => {
           const perfId = getPerformanceMonitor().startMetric('realtime_doc_update', 'network', {
             collection: collectionName,
-            documentId
+            documentId,
           });
 
           try {
             const data = snapshot.exists() ? {
               id: snapshot.id,
-              ...snapshot.data()
+              ...snapshot.data(),
             } as T : null;
 
             // Apply optimistic updates for this specific document
@@ -293,40 +293,40 @@ class RealtimeManagerService {
           let userMessage = 'Connection error occurred';
           
           switch (error.code) {
-            case 'permission-denied':
-              userMessage = 'Access denied - please check your permissions';
-              console.warn('[Realtime] Permission denied for document:', `${collectionName}/${documentId}`);
-              break;
-            case 'unavailable':
-              userMessage = 'Service temporarily unavailable - will retry automatically';
-              console.warn('[Realtime] Service unavailable for document:', `${collectionName}/${documentId}`);
-              break;
-            case 'unauthenticated':
-              userMessage = 'Authentication required - please sign in';
-              console.warn('[Realtime] User not authenticated for document:', `${collectionName}/${documentId}`);
-              break;
-            case 'not-found':
-              userMessage = 'Document not found or has been deleted';
-              console.warn('[Realtime] Document not found:', `${collectionName}/${documentId}`);
-              break;
-            case 'failed-precondition':
-              userMessage = 'Database configuration issue - please contact support';
-              console.error('[Realtime] Failed precondition for document:', `${collectionName}/${documentId}`, error);
-              break;
-            default:
-              console.error('[Realtime] Document subscription error:', `${collectionName}/${documentId}`, error);
-              break;
+          case 'permission-denied':
+            userMessage = 'Access denied - please check your permissions';
+            console.warn('[Realtime] Permission denied for document:', `${collectionName}/${documentId}`);
+            break;
+          case 'unavailable':
+            userMessage = 'Service temporarily unavailable - will retry automatically';
+            console.warn('[Realtime] Service unavailable for document:', `${collectionName}/${documentId}`);
+            break;
+          case 'unauthenticated':
+            userMessage = 'Authentication required - please sign in';
+            console.warn('[Realtime] User not authenticated for document:', `${collectionName}/${documentId}`);
+            break;
+          case 'not-found':
+            userMessage = 'Document not found or has been deleted';
+            console.warn('[Realtime] Document not found:', `${collectionName}/${documentId}`);
+            break;
+          case 'failed-precondition':
+            userMessage = 'Database configuration issue - please contact support';
+            console.error('[Realtime] Failed precondition for document:', `${collectionName}/${documentId}`, error);
+            break;
+          default:
+            console.error('[Realtime] Document subscription error:', `${collectionName}/${documentId}`, error);
+            break;
           }
           
           // Create user-friendly error object
           const userError = {
             ...error,
             message: userMessage,
-            originalMessage: error.message
+            originalMessage: error.message,
           };
           
           callback(null, userError);
-        }
+        },
       );
 
       // Store subscription
@@ -336,7 +336,7 @@ class RealtimeManagerService {
         query: { documentId },
         callback: (data) => callback(data[0] || null),
         unsubscribe,
-        isActive: true
+        isActive: true,
       };
 
       this.subscriptions.set(subscriptionId, subscription);
@@ -360,7 +360,7 @@ class RealtimeManagerService {
 
     const optimisticUpdate: OptimisticUpdate<T> = {
       ...update,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     };
 
     this.optimisticUpdates.set(update.id, optimisticUpdate);
@@ -423,25 +423,25 @@ class RealtimeManagerService {
 
     updates.forEach(update => {
       switch (update.type) {
-        case 'create':
-          // Add optimistic item if not already in data
-          if (!result.find((item: any) => item.id === update.data.id)) {
-            result.push(update.data);
-          }
-          break;
+      case 'create':
+        // Add optimistic item if not already in data
+        if (!result.find((item: any) => item.id === update.data.id)) {
+          result.push(update.data);
+        }
+        break;
           
-        case 'update':
-          // Update existing item
-          const updateIndex = result.findIndex((item: any) => item.id === update.documentId);
-          if (updateIndex !== -1) {
-            result[updateIndex] = { ...result[updateIndex], ...update.data };
-          }
-          break;
+      case 'update':
+        // Update existing item
+        const updateIndex = result.findIndex((item: any) => item.id === update.documentId);
+        if (updateIndex !== -1) {
+          result[updateIndex] = { ...result[updateIndex], ...update.data };
+        }
+        break;
           
-        case 'delete':
-          // Remove item
-          result = result.filter((item: any) => item.id !== update.documentId);
-          break;
+      case 'delete':
+        // Remove item
+        result = result.filter((item: any) => item.id !== update.documentId);
+        break;
       }
     });
 
@@ -454,7 +454,7 @@ class RealtimeManagerService {
   private applyOptimisticUpdateToDocument<T>(
     collectionName: string, 
     documentId: string, 
-    data: T | null
+    data: T | null,
   ): T | null {
     if (!this.config.enableOptimisticUI) {
       return data;
@@ -463,7 +463,7 @@ class RealtimeManagerService {
     const updates = Array.from(this.optimisticUpdates.values())
       .filter(update => 
         update.collection === collectionName && 
-        update.documentId === documentId
+        update.documentId === documentId,
       )
       .sort((a, b) => a.timestamp - b.timestamp);
 
@@ -471,21 +471,21 @@ class RealtimeManagerService {
 
     updates.forEach(update => {
       switch (update.type) {
-        case 'create':
-          if (!result) {
-            result = update.data;
-          }
-          break;
+      case 'create':
+        if (!result) {
+          result = update.data;
+        }
+        break;
           
-        case 'update':
-          if (result) {
-            result = { ...result, ...update.data };
-          }
-          break;
+      case 'update':
+        if (result) {
+          result = { ...result, ...update.data };
+        }
+        break;
           
-        case 'delete':
-          result = null;
-          break;
+      case 'delete':
+        result = null;
+        break;
       }
     });
 
@@ -519,7 +519,7 @@ class RealtimeManagerService {
       optimisticUpdates: this.getOptimisticUpdatesForCollection(collectionName),
       lastSync: Date.now(),
       isLoading: false,
-      error: null
+      error: null,
     };
   }
 
@@ -664,7 +664,7 @@ class RealtimeManagerService {
     return {
       activeSubscriptions: this.getActiveSubscriptions().length,
       optimisticUpdates: this.optimisticUpdates.size,
-      stateListeners: Array.from(this.stateListeners.values()).reduce((sum, set) => sum + set.size, 0)
+      stateListeners: Array.from(this.stateListeners.values()).reduce((sum, set) => sum + set.size, 0),
     };
   }
 }
@@ -693,14 +693,14 @@ export function useRealtimeCollection<T>(
     orderBy?: { field: string; direction: 'asc' | 'desc' };
     limit?: number;
     enableOptimistic?: boolean;
-  } = {}
+  } = {},
 ) {
   const [state, setState] = useState<OptimisticState<T>>({
     data: [],
     optimisticUpdates: new Map(),
     lastSync: 0,
     isLoading: !collectionName, // Not loading if no collection name
-    error: null
+    error: null,
   });
 
   const manager = getRealtimeManager();
@@ -713,7 +713,7 @@ export function useRealtimeCollection<T>(
         optimisticUpdates: new Map(),
         lastSync: 0,
         isLoading: false,
-        error: null
+        error: null,
       });
       return;
     }
@@ -725,9 +725,9 @@ export function useRealtimeCollection<T>(
           ...prevState,
           data: data || [], // Ensure data is always an array
           isLoading: false,
-          error: error || null
+          error: error || null,
         }));
-      }
+      },
     });
 
     // Listen for state changes
@@ -747,7 +747,7 @@ export function useRealtimeCollection<T>(
     if (options.enableOptimistic !== false) {
       return manager.addOptimisticUpdate({
         ...update,
-        collection: collectionName
+        collection: collectionName,
       });
     }
     return null;
@@ -765,7 +765,7 @@ export function useRealtimeCollection<T>(
     ...state,
     addOptimisticUpdate,
     removeOptimisticUpdate,
-    rollbackOptimisticUpdate
+    rollbackOptimisticUpdate,
   };
 }
 
@@ -775,7 +775,7 @@ export function useRealtimeCollection<T>(
 export function useRealtimeDocument<T>(
   collectionName: string,
   documentId: string,
-  enableOptimistic: boolean = true
+  enableOptimistic: boolean = true,
 ) {
   const [data, setData] = useState<T | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -797,7 +797,7 @@ export function useRealtimeDocument<T>(
         setData(docData);
         setIsLoading(false);
         setError(docError || null);
-      }
+      },
     );
 
     return () => {
@@ -810,7 +810,7 @@ export function useRealtimeDocument<T>(
       return manager.addOptimisticUpdate({
         ...update,
         collection: collectionName,
-        documentId
+        documentId,
       });
     }
     return null;
@@ -822,6 +822,6 @@ export function useRealtimeDocument<T>(
     error,
     addOptimisticUpdate,
     removeOptimisticUpdate: manager.removeOptimisticUpdate.bind(manager),
-    rollbackOptimisticUpdate: manager.rollbackOptimisticUpdate.bind(manager)
+    rollbackOptimisticUpdate: manager.rollbackOptimisticUpdate.bind(manager),
   };
 }

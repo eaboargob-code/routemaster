@@ -6,7 +6,7 @@
  * configuration and provides type-safe methods for common operations.
  */
 
-import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { 
   getAuth, 
   type Auth, 
@@ -14,8 +14,8 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  type Unsubscribe
-} from "firebase/auth";
+  type Unsubscribe,
+} from 'firebase/auth';
 import { 
   getFirestore, 
   type Firestore,
@@ -40,10 +40,10 @@ import {
   type Query,
   type QuerySnapshot,
   type DocumentSnapshot,
-  Timestamp
-} from "firebase/firestore";
-import { getStorage, type FirebaseStorage } from "firebase/storage";
-import { config } from "@/config/environment";
+  Timestamp,
+} from 'firebase/firestore';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
+import { config } from '@/config/environment';
 
 /**
  * Firebase Service Class
@@ -317,5 +317,5 @@ export type {
   Query,
   QueryConstraint,
   Unsubscribe,
-  Timestamp
+  Timestamp,
 };

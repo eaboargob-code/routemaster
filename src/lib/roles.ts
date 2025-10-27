@@ -12,7 +12,7 @@ import type {
   EnhancedUserPermissions,
   RoleHierarchy,
   RequiredRole,
-  AuthUser 
+  AuthUser, 
 } from '@/types/shared/user';
 
 // Role hierarchy for permission checking
@@ -102,7 +102,7 @@ export const hasAnyRole = (user: AuthUser | EnhancedUserProfile | null, roles: R
 export const hasAllRoles = (user: AuthUser | EnhancedUserProfile | null, roles: RequiredRole[]): boolean => {
   if (roles.length === 0) return true;
   const highestRequiredRole = roles.reduce((highest, role) => 
-    ROLE_HIERARCHY[role] > ROLE_HIERARCHY[highest] ? role : highest
+    ROLE_HIERARCHY[role] > ROLE_HIERARCHY[highest] ? role : highest,
   );
   return hasRole(user, highestRequiredRole);
 };
@@ -127,62 +127,62 @@ export const getDefaultPermissions = (role: EnhancedUserRole): EnhancedUserPermi
   };
 
   switch (role) {
-    case 'superadmin':
-      return {
-        ...basePermissions,
-        canManageUsers: true,
-        canManageTrips: true,
-        canManageRoutes: true,
-        canViewReports: true,
-        canManageSchool: true,
-        canUseBulkOperations: true,
-        canViewAnalytics: true,
-        canManageNotifications: true,
-        canExportData: true,
-        canAccessSuperAdmin: true,
-        canManageAllSchools: true,
-        canViewGlobalMetrics: true,
-        canManageSystem: true,
-      };
+  case 'superadmin':
+    return {
+      ...basePermissions,
+      canManageUsers: true,
+      canManageTrips: true,
+      canManageRoutes: true,
+      canViewReports: true,
+      canManageSchool: true,
+      canUseBulkOperations: true,
+      canViewAnalytics: true,
+      canManageNotifications: true,
+      canExportData: true,
+      canAccessSuperAdmin: true,
+      canManageAllSchools: true,
+      canViewGlobalMetrics: true,
+      canManageSystem: true,
+    };
       
-    case 'admin':
-      return {
-        ...basePermissions,
-        canManageUsers: true,
-        canManageTrips: true,
-        canManageRoutes: true,
-        canViewReports: true,
-        canManageSchool: true,
-        canUseBulkOperations: featureFlags.bulkOperations,
-        canViewAnalytics: true,
-        canManageNotifications: true,
-        canExportData: true,
-      };
+  case 'admin':
+    return {
+      ...basePermissions,
+      canManageUsers: true,
+      canManageTrips: true,
+      canManageRoutes: true,
+      canViewReports: true,
+      canManageSchool: true,
+      canUseBulkOperations: featureFlags.bulkOperations,
+      canViewAnalytics: true,
+      canManageNotifications: true,
+      canExportData: true,
+    };
       
-    case 'supervisor':
-      return {
-        ...basePermissions,
-        canManageTrips: true,
-        canSuperviseTrips: true,
-        canViewReports: true,
-        canViewAnalytics: true,
-      };
+  case 'supervisor':
+    return {
+      ...basePermissions,
+      canManageTrips: true,
+      canSuperviseTrips: true,
+      canViewReports: true,
+      canViewAnalytics: true,
+    };
       
-    case 'driver':
-      return {
-        ...basePermissions,
-        canDriveTrips: true,
-        canAccessOfflineMode: featureFlags.offlineMode,
-      };
+  case 'driver':
+    return {
+      ...basePermissions,
+      canDriveTrips: true,
+      canAccessOfflineMode: featureFlags.offlineMode,
+    };
       
-    case 'parent':
-      return {
-        ...basePermissions,
-        // Parents have minimal permissions by default
-      };
+  case 'parent':
+    return {
+      ...basePermissions,
+      // Parents have minimal permissions by default
+    };
       
-    default:
-      return basePermissions;
+  default:
+    return basePermissions;
   }
 };
 
@@ -191,7 +191,7 @@ export const getDefaultPermissions = (role: EnhancedUserRole): EnhancedUserPermi
  */
 export const hasPermission = (
   user: EnhancedUserProfile | null, 
-  permission: keyof EnhancedUserPermissions
+  permission: keyof EnhancedUserPermissions,
 ): boolean => {
   if (!user) return false;
   
@@ -216,7 +216,7 @@ export const hasPermission = (
 export const canAccessResource = (
   user: EnhancedUserProfile | null,
   resource: string,
-  action: 'read' | 'write' | 'delete' = 'read'
+  action: 'read' | 'write' | 'delete' = 'read',
 ): boolean => {
   if (!user) return false;
   
@@ -227,26 +227,26 @@ export const canAccessResource = (
   
   // Resource-specific access control
   switch (resource) {
-    case 'users':
-      return action === 'read' ? hasRole(user, 'supervisor') : hasPermission(user, 'canManageUsers');
+  case 'users':
+    return action === 'read' ? hasRole(user, 'supervisor') : hasPermission(user, 'canManageUsers');
       
-    case 'trips':
-      return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageTrips');
+  case 'trips':
+    return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageTrips');
       
-    case 'routes':
-      return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageRoutes');
+  case 'routes':
+    return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageRoutes');
       
-    case 'reports':
-      return hasPermission(user, 'canViewReports');
+  case 'reports':
+    return hasPermission(user, 'canViewReports');
       
-    case 'school':
-      return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageSchool');
+  case 'school':
+    return action === 'read' ? hasRole(user, 'driver') : hasPermission(user, 'canManageSchool');
       
-    case 'analytics':
-      return hasPermission(user, 'canViewAnalytics');
+  case 'analytics':
+    return hasPermission(user, 'canViewAnalytics');
       
-    default:
-      return false;
+  default:
+    return false;
   }
 };
 
@@ -257,7 +257,7 @@ export const canAccessResource = (
 export const canSuperviseTrip = (
   profile: any,
   trip?: { supervisorId?: string; allowDriverAsSupervisor?: boolean; driverSupervisionLocked?: boolean },
-  userId?: string
+  userId?: string,
 ): boolean => {
   if (!profile || !trip || !userId) return false;
   if (trip.supervisorId === userId) return true;
@@ -295,7 +295,7 @@ export const withRole = <T>(
   user: EnhancedUserProfile | null,
   requiredRole: RequiredRole,
   component: T,
-  fallback: T | null = null
+  fallback: T | null = null,
 ): T | null => {
   return hasRole(user, requiredRole) ? component : fallback;
 };
@@ -307,7 +307,7 @@ export const withPermission = <T>(
   user: EnhancedUserProfile | null,
   permission: keyof EnhancedUserPermissions,
   component: T,
-  fallback: T | null = null
+  fallback: T | null = null,
 ): T | null => {
   return hasPermission(user, permission) ? component : fallback;
 };

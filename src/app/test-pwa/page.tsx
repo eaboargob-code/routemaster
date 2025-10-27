@@ -14,7 +14,7 @@ import {
   getPWAManager,
   usePWA,
   type PWAEventType,
-  type PWAEventListener 
+  type PWAEventListener, 
 } from '@/shared/pwa/PWAManager';
 
 export default function TestPWAPage(): JSX.Element {
@@ -26,7 +26,7 @@ export default function TestPWAPage(): JSX.Element {
     isLoading,
     install,
     update,
-    checkForUpdates
+    checkForUpdates,
   } = usePWA();
 
   const [testResults, setTestResults] = useState<string[]>([]);
@@ -52,7 +52,7 @@ export default function TestPWAPage(): JSX.Element {
 
     // Listen to all PWA events
     const eventTypes: PWAEventType[] = [
-      'installed', 'installable', 'updateavailable', 'updated', 'offline', 'online', 'error'
+      'installed', 'installable', 'updateavailable', 'updated', 'offline', 'online', 'error',
     ];
 
     eventTypes.forEach(type => {
@@ -129,7 +129,7 @@ export default function TestPWAPage(): JSX.Element {
       const manager = getPWAManager();
       const response = await manager.sendMessage({
         type: 'TEST_MESSAGE',
-        payload: { timestamp: Date.now(), test: true }
+        payload: { timestamp: Date.now(), test: true },
       });
       addResult(`✅ Service worker responded: ${JSON.stringify(response)}`);
     } catch (error) {

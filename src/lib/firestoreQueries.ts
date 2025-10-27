@@ -1,7 +1,7 @@
 
 
 // src/lib/firestoreQueries.ts
-import { db } from "@/lib/firebase";
+import { db } from '@/lib/firebase';
 import {
   collection,
   query,
@@ -22,9 +22,9 @@ import {
   writeBatch,
   arrayUnion,
   arrayRemove,
-} from "firebase/firestore";
-import { schoolCollection, schoolDocument, getStartOfToday, getEndOfToday, dateToTimestamp, chunk } from "@/shared/utils";
-import { queryCache, studentCache, tripCache, schoolCache } from "./queryCache";
+} from 'firebase/firestore';
+import { schoolCollection, schoolDocument, getStartOfToday, getEndOfToday, dateToTimestamp, chunk } from '@/shared/utils';
+import { queryCache, studentCache, tripCache, schoolCache } from './queryCache';
 
 /* ---------------------- Time helpers ---------------------- */
 export const startOfToday = () => {
@@ -41,7 +41,7 @@ export const endOfToday = () => {
 /** Fetch a small set of users by uid from schools/{schoolId}/users */
 export async function getUsersByIds(
   schoolId: string,
-  uids: string[]
+  uids: string[],
 ): Promise<Record<string, DocumentData>> {
   const byId: Record<string, any> = {};
   if (!uids || uids.length === 0) return byId;
@@ -64,7 +64,7 @@ export async function getUsersByIds(
   if (uncachedUids.length > 0) {
     await Promise.all(
       uncachedUids.map(async (uid) => {
-        const snap = await getDoc(schoolDocument(schoolId, "users", uid));
+        const snap = await getDoc(schoolDocument(schoolId, 'users', uid));
         if (snap.exists()) {
           const userData = snap.data();
           byId[uid] = userData;
@@ -72,7 +72,7 @@ export async function getUsersByIds(
           const cacheKey = `user-${schoolId}-${uid}`;
           studentCache.set(cacheKey, userData);
         }
-      })
+      }),
     );
   }
 
@@ -82,19 +82,19 @@ export async function getUsersByIds(
 /** Optional: list users for a role inside a school */
 export async function listUsersForSchool(
   schoolId: string,
-  role?: "admin" | "driver" | "supervisor" | "parent"
+  role?: 'admin' | 'driver' | 'supervisor' | 'parent',
 ) {
   const constraints: QueryConstraint[] = [];
-  if (role) constraints.push(where("role", "==", role));
-  const qUsers = query(schoolCollection(schoolId, "users"), ...constraints);
+  if (role) constraints.push(where('role', '==', role));
+  const qUsers = query(schoolCollection(schoolId, 'users'), ...constraints);
   const s = await getDocs(qUsers);
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 /** Update a user's phone number */
 export async function updateUserPhone(schoolId: string, userId: string, phoneNumber: string | null) {
-    const userRef = schoolDocument(schoolId, "users", userId);
-    return await updateDoc(userRef, { phoneNumber });
+  const userRef = schoolDocument(schoolId, 'users', userId);
+  return await updateDoc(userRef, { phoneNumber });
 }
 
 /* ============================================================
@@ -103,70 +103,70 @@ export async function updateUserPhone(schoolId: string, userId: string, phoneNum
 
 /** Atomically links a parent to a student. */
 export async function linkParentToStudent(schoolId: string, parentId: string, studentId: string) {
-    const parentLinkRef = schoolDocument(schoolId, "parentStudents", parentId);
-    // Use set with merge to create if not exists, or update if it does.
-    return await updateDoc(parentLinkRef, {
-        studentIds: arrayUnion(studentId)
-    });
+  const parentLinkRef = schoolDocument(schoolId, 'parentStudents', parentId);
+  // Use set with merge to create if not exists, or update if it does.
+  return await updateDoc(parentLinkRef, {
+    studentIds: arrayUnion(studentId),
+  });
 }
 
 /** Atomically unlinks a parent from a student, optionally clearing the primary parent field. */
 export async function unlinkParentFromStudent(schoolId: string, parentId: string, studentId: string, wasPrimary: boolean) {
-    const batch = writeBatch(db);
-    const parentLinkRef = schoolDocument(schoolId, "parentStudents", parentId);
-    const studentRef = schoolDocument(schoolId, "students", studentId);
+  const batch = writeBatch(db);
+  const parentLinkRef = schoolDocument(schoolId, 'parentStudents', parentId);
+  const studentRef = schoolDocument(schoolId, 'students', studentId);
 
-    // 1. Remove studentId from parent's list
-    batch.update(parentLinkRef, {
-        studentIds: arrayRemove(studentId)
-    });
+  // 1. Remove studentId from parent's list
+  batch.update(parentLinkRef, {
+    studentIds: arrayRemove(studentId),
+  });
 
-    // 2. If this parent was the primary, clear the field on the student doc
-    if (wasPrimary) {
-        batch.update(studentRef, { primaryParentId: null });
-    }
+  // 2. If this parent was the primary, clear the field on the student doc
+  if (wasPrimary) {
+    batch.update(studentRef, { primaryParentId: null });
+  }
 
-    return await batch.commit();
+  return await batch.commit();
 }
 
 /** Get all parents linked to a specific student with their contact information. */
 export async function getLinkedParentsByStudent(schoolId: string, studentId: string) {
-    try {
-        // Query all parentStudents documents where studentIds array contains the studentId
-        const parentLinksQuery = query(
-            schoolCollection(schoolId, "parentStudents"),
-            where("studentIds", "array-contains", studentId)
-        );
+  try {
+    // Query all parentStudents documents where studentIds array contains the studentId
+    const parentLinksQuery = query(
+      schoolCollection(schoolId, 'parentStudents'),
+      where('studentIds', 'array-contains', studentId),
+    );
         
-        const parentLinksSnap = await getDocs(parentLinksQuery);
-        const parentIds = parentLinksSnap.docs.map(doc => doc.id);
+    const parentLinksSnap = await getDocs(parentLinksQuery);
+    const parentIds = parentLinksSnap.docs.map(doc => doc.id);
         
-        if (parentIds.length === 0) {
-            return [];
-        }
-        
-        // Get parent user details
-        const parents = await getUsersByIds(schoolId, parentIds);
-        
-        // Return parent data with phone numbers
-        return parentIds.map(parentId => ({
-            id: parentId,
-            name: parents[parentId]?.name || 'Unknown Parent',
-            phoneNumber: parents[parentId]?.phoneNumber || null,
-            email: parents[parentId]?.email || null,
-            ...parents[parentId]
-        })).filter(parent => parent.phoneNumber); // Only return parents with phone numbers
-        
-    } catch (error) {
-        console.error('Error getting linked parents:', error);
-        return [];
+    if (parentIds.length === 0) {
+      return [];
     }
+        
+    // Get parent user details
+    const parents = await getUsersByIds(schoolId, parentIds);
+        
+    // Return parent data with phone numbers
+    return parentIds.map(parentId => ({
+      id: parentId,
+      name: parents[parentId]?.name || 'Unknown Parent',
+      phoneNumber: parents[parentId]?.phoneNumber || null,
+      email: parents[parentId]?.email || null,
+      ...parents[parentId],
+    })).filter(parent => parent.phoneNumber); // Only return parents with phone numbers
+        
+  } catch (error) {
+    console.error('Error getting linked parents:', error);
+    return [];
+  }
 }
 
 /** Sets or unsets the primary parent for a student. */
 export async function setPrimaryParent(schoolId: string, studentId: string, parentId: string | null) {
-    const studentRef = schoolDocument(schoolId, "students", studentId);
-    return await updateDoc(studentRef, { primaryParentId: parentId });
+  const studentRef = schoolDocument(schoolId, 'students', studentId);
+  return await updateDoc(studentRef, { primaryParentId: parentId });
 }
 
 
@@ -175,23 +175,23 @@ export async function setPrimaryParent(schoolId: string, studentId: string, pare
    ============================================================ */
 
 export async function listBusesForSchool(schoolId: string) {
-  const s = await getDocs(schoolCollection(schoolId, "buses"));
+  const s = await getDocs(schoolCollection(schoolId, 'buses'));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function listRoutesForSchool(schoolId: string) {
-  const s = await getDocs(schoolCollection(schoolId, "routes"));
+  const s = await getDocs(schoolCollection(schoolId, 'routes'));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function listStudentsForSchool(schoolId: string) {
-  const s = await getDocs(schoolCollection(schoolId, "students"));
+  const s = await getDocs(schoolCollection(schoolId, 'students'));
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 export async function getRouteById(schoolId: string, routeId?: string | null) {
   if (!routeId) return null;
-  const snap = await getDoc(schoolDocument(schoolId, "routes", routeId));
+  const snap = await getDoc(schoolDocument(schoolId, 'routes', routeId));
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
@@ -199,38 +199,38 @@ export async function getRouteById(schoolId: string, routeId?: string | null) {
    STOPS (new)
    ============================================================ */
 export async function listStopsForRoute(schoolId: string, routeId: string) {
-    const q = query(collection(db, `schools/${schoolId}/routes/${routeId}/stops`), orderBy("order"));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  const q = query(collection(db, `schools/${schoolId}/routes/${routeId}/stops`), orderBy('order'));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
 export async function addStopToRoute(schoolId: string, routeId: string, data: any) {
-    const coll = collection(db, `schools/${schoolId}/routes/${routeId}/stops`);
-    return await addDoc(coll, data);
+  const coll = collection(db, `schools/${schoolId}/routes/${routeId}/stops`);
+  return await addDoc(coll, data);
 }
 
 export async function updateStop(schoolId: string, routeId: string, stopId: string, data: any) {
-    const ref = doc(db, `schools/${schoolId}/routes/${routeId}/stops`, stopId);
-    return await updateDoc(ref, data);
+  const ref = doc(db, `schools/${schoolId}/routes/${routeId}/stops`, stopId);
+  return await updateDoc(ref, data);
 }
 
 export async function deleteStop(schoolId: string, routeId: string, stopId: string) {
-    const ref = doc(db, `schools/${schoolId}/routes/${routeId}/stops`, stopId);
-    return await deleteDoc(ref);
+  const ref = doc(db, `schools/${schoolId}/routes/${routeId}/stops`, stopId);
+  return await deleteDoc(ref);
 }
 
 /* ============================================================
    CONFIG (new)
    ============================================================ */
 export async function getTransportConfig(schoolId: string) {
-    const ref = doc(db, `schools/${schoolId}/config/transport`);
-    const snap = await getDoc(ref);
-    return snap.exists() ? snap.data() : null;
+  const ref = doc(db, `schools/${schoolId}/config/transport`);
+  const snap = await getDoc(ref);
+  return snap.exists() ? snap.data() : null;
 }
 
 export async function updateTransportConfig(schoolId: string, data: any) {
-    const ref = doc(db, `schools/${schoolId}/config/transport`);
-    return await updateDoc(ref, data);
+  const ref = doc(db, `schools/${schoolId}/config/transport`);
+  return await updateDoc(ref, data);
 }
 
 /* ============================================================
@@ -239,12 +239,12 @@ export async function updateTransportConfig(schoolId: string, data: any) {
 
 export async function getAssignedBusForDriver(
   schoolId: string,
-  driverUid: string
+  driverUid: string,
 ) {
   const qBus = query(
-    schoolCollection(schoolId, "buses"),
-    where("driverId", "==", driverUid),
-    limit(1)
+    schoolCollection(schoolId, 'buses'),
+    where('driverId', '==', driverUid),
+    limit(1),
   );
   const s = await getDocs(qBus);
   return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() };
@@ -252,13 +252,13 @@ export async function getAssignedBusForDriver(
 
 export async function getActiveOrTodayTripsForDriver(
   schoolId: string,
-  driverUid: string
+  driverUid: string,
 ) {
   const qTrips = query(
-    schoolCollection(schoolId, "trips"),
-    where("driverId", "==", driverUid),
-    where("startedAt", ">=", startOfToday()),
-    orderBy("startedAt", "desc")
+    schoolCollection(schoolId, 'trips'),
+    where('driverId', '==', driverUid),
+    where('startedAt', '>=', startOfToday()),
+    orderBy('startedAt', 'desc'),
   );
   const s = await getDocs(qTrips);
   return s.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -270,22 +270,22 @@ export async function getActiveOrTodayTripsForDriver(
 
 export async function getSupervisorTrips(
   schoolId: string,
-  supervisorUid: string
+  supervisorUid: string,
 ) {
-  const base = schoolCollection(schoolId, "trips");
+  const base = schoolCollection(schoolId, 'trips');
 
   const qMine = query(
     base,
-    where("supervisorId", "==", supervisorUid),
-    where("startedAt", ">=", startOfToday()),
-    orderBy("startedAt", "desc")
+    where('supervisorId', '==', supervisorUid),
+    where('startedAt', '>=', startOfToday()),
+    orderBy('startedAt', 'desc'),
   );
 
   const qDriverAsSup = query(
     base,
-    where("allowDriverAsSupervisor", "==", true),
-    where("startedAt", ">=", startOfToday()),
-    orderBy("startedAt", "desc")
+    where('allowDriverAsSupervisor', '==', true),
+    where('startedAt', '>=', startOfToday()),
+    orderBy('startedAt', 'desc'),
   );
 
   const [a, b] = await Promise.all([getDocs(qMine), getDocs(qDriverAsSup)]);
@@ -293,7 +293,7 @@ export async function getSupervisorTrips(
   // de-dup + sort desc by startedAt
   const seen = new Set<string>();
   const docs = [...a.docs, ...b.docs].filter((d) =>
-    seen.has(d.id) ? false : (seen.add(d.id), true)
+    seen.has(d.id) ? false : (seen.add(d.id), true),
   );
 
   return docs
@@ -301,7 +301,7 @@ export async function getSupervisorTrips(
     .sort(
       (x: any, y: any) =>
         (y.startedAt as Timestamp).toMillis() -
-        (x.startedAt as Timestamp).toMillis()
+        (x.startedAt as Timestamp).toMillis(),
     );
 }
 
@@ -311,16 +311,16 @@ export async function getSupervisorTrips(
 
 export async function listTodaysTripsForSchool(
   schoolId: string,
-  filters: { status?: "active" | "ended" | "all" } = {}
+  filters: { status?: 'active' | 'ended' | 'all' } = {},
 ) {
   const qTrips = query(
-    schoolCollection(schoolId, "trips"),
-    where("startedAt", ">=", startOfToday()),
-    orderBy("startedAt", "desc")
+    schoolCollection(schoolId, 'trips'),
+    where('startedAt', '>=', startOfToday()),
+    orderBy('startedAt', 'desc'),
   );
 
   let docs = (await getDocs(qTrips)).docs;
-  if (filters.status && filters.status !== "all") {
+  if (filters.status && filters.status !== 'all') {
     docs = docs.filter((d) => d.data().status === filters.status);
   }
   return docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -335,7 +335,7 @@ export async function getTripDetails(tripId: string, schoolId: string) {
     return cached;
   }
 
-  const tripSnap = await getDoc(schoolDocument(schoolId, "trips", tripId));
+  const tripSnap = await getDoc(schoolDocument(schoolId, 'trips', tripId));
   if (!tripSnap.exists()) {
     tripCache.set(cacheKey, null);
     return null;
@@ -343,9 +343,9 @@ export async function getTripDetails(tripId: string, schoolId: string) {
 
   const trip = { id: tripSnap.id, ...tripSnap.data() } as any;
 
-  const busSnap = await getDoc(schoolDocument(schoolId, "buses", trip.busId));
+  const busSnap = await getDoc(schoolDocument(schoolId, 'buses', trip.busId));
   const routeSnap = trip.routeId
-    ? await getDoc(schoolDocument(schoolId, "routes", trip.routeId))
+    ? await getDoc(schoolDocument(schoolId, 'routes', trip.routeId))
     : null;
 
   const result = {
@@ -362,7 +362,7 @@ export async function getTripDetails(tripId: string, schoolId: string) {
 
 export async function getSchoolUsersByIds(
   schoolId: string,
-  uids: string[]
+  uids: string[],
 ): Promise<Record<string, DocumentData>> {
   const byId: Record<string, DocumentData> = {};
   if (!uids?.length) return byId;
@@ -371,18 +371,18 @@ export async function getSchoolUsersByIds(
 
   await Promise.all(
     unique.map(async (uid) => {
-      const snap = await getDoc(schoolDocument(schoolId, "users", uid));
+      const snap = await getDoc(schoolDocument(schoolId, 'users', uid));
       if (snap.exists()) byId[uid] = snap.data();
-    })
+    }),
   );
 
   return byId;
 }
 
 export async function listAllTripsForSchool(schoolId: string) {
-    const q = query(schoolCollection(schoolId, "trips"));
-    const snapshot = await getDocs(q);
-    return snapshot.docs;
+  const q = query(schoolCollection(schoolId, 'trips'));
+  const snapshot = await getDocs(q);
+  return snapshot.docs;
 }
 
 /* ============================================================
@@ -443,34 +443,34 @@ export async function getSchoolLocation(schoolId: string): Promise<SchoolLocatio
   
   // Read location data from school profile document
   try {
-    console.log(`[getSchoolLocation] Reading from profile document`);
+    console.log('[getSchoolLocation] Reading from profile document');
     const profileRef = doc(db, `schools/${schoolId}/config/profile`);
     const profileSnap = await getDoc(profileRef);
     
     console.log(`[getSchoolLocation] Profile document exists: ${profileSnap.exists()}`);
     if (profileSnap.exists()) {
       const profile = profileSnap.data() as SchoolProfile;
-      console.log(`[getSchoolLocation] Profile data:`, {
+      console.log('[getSchoolLocation] Profile data:', {
         latitude: profile.latitude,
         longitude: profile.longitude,
         hasLatitude: profile.latitude !== undefined,
-        hasLongitude: profile.longitude !== undefined
+        hasLongitude: profile.longitude !== undefined,
       });
       
       if (profile.latitude !== undefined && profile.longitude !== undefined) {
         const locationData = {
           latitude: profile.latitude,
-          longitude: profile.longitude
+          longitude: profile.longitude,
         };
-        console.log(`[getSchoolLocation] Returning location from profile:`, locationData);
+        console.log('[getSchoolLocation] Returning location from profile:', locationData);
         return locationData;
       }
     }
   } catch (profileError: any) {
-    console.log(`[getSchoolLocation] Profile document access failed:`, profileError.code || profileError.message);
+    console.log('[getSchoolLocation] Profile document access failed:', profileError.code || profileError.message);
   }
   
-  console.log(`[getSchoolLocation] No location data found`);
+  console.log('[getSchoolLocation] No location data found');
   return null;
 }
 

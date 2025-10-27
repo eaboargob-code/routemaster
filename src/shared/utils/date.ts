@@ -31,7 +31,7 @@ export function formatRelativeTime(v?: Timestamp | { toMillis: () => number } | 
   if (!date) return '';
   
   const ms = Date.now() - date.getTime();
-  if (ms < 60_000) return "just now";
+  if (ms < 60_000) return 'just now';
   
   return formatDistanceToNow(date, { addSuffix: true });
 }

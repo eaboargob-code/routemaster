@@ -1,10 +1,10 @@
 
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { SupervisorGuard } from "./SupervisorGuard";
-import { SharedAccessGuard } from "./SharedAccessGuard";
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { SupervisorGuard } from './SupervisorGuard';
+import { SharedAccessGuard } from './SharedAccessGuard';
 
 export default function SupervisorLayout({ children }: { children: ReactNode }): JSX.Element {
   const pathname = usePathname();

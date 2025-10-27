@@ -119,7 +119,7 @@ export const useAbsences = (options: UseAbsencesOptions = {}): UseAbsencesReturn
     try {
       const dateRange = filters.dateRange || (filters.date ? {
         start: new Date(filters.date.getFullYear(), filters.date.getMonth(), filters.date.getDate()),
-        end: new Date(filters.date.getFullYear(), filters.date.getMonth(), filters.date.getDate(), 23, 59, 59)
+        end: new Date(filters.date.getFullYear(), filters.date.getMonth(), filters.date.getDate(), 23, 59, 59),
       } : undefined);
 
       const statsData = await AbsenceService.getAbsenceStats(schoolId, dateRange);
@@ -148,7 +148,7 @@ export const useAbsences = (options: UseAbsencesOptions = {}): UseAbsencesReturn
       (realtimeAbsences) => {
         setAbsences(realtimeAbsences);
         setLoading(false);
-      }
+      },
     );
   }, [schoolId, filters, enableRealtime]);
 
@@ -181,7 +181,7 @@ export const useAbsences = (options: UseAbsencesOptions = {}): UseAbsencesReturn
   const updateAbsenceStatus = useCallback(async (
     absenceId: string,
     status: 'approved' | 'denied',
-    notes?: string
+    notes?: string,
   ) => {
     if (!schoolId || !user?.uid) return;
 
@@ -197,7 +197,7 @@ export const useAbsences = (options: UseAbsencesOptions = {}): UseAbsencesReturn
   const bulkUpdateStatus = useCallback(async (
     absenceIds: string[],
     status: 'approved' | 'denied',
-    notes?: string
+    notes?: string,
   ) => {
     if (!schoolId || !user?.uid) return;
 
@@ -245,7 +245,7 @@ export const useAbsences = (options: UseAbsencesOptions = {}): UseAbsencesReturn
     setSelectedAbsences(prev => 
       prev.includes(absenceId)
         ? prev.filter(id => id !== absenceId)
-        : [...prev, absenceId]
+        : [...prev, absenceId],
     );
   }, []);
 

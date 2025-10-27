@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
 import React, { useState } from 'react';
-import { PageErrorBoundary } from "@/components/ErrorBoundary";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { PageErrorBoundary } from '@/components/ErrorBoundary';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
 import { 
   Database, 
   Search, 
@@ -25,17 +25,17 @@ import {
   BarChart3,
   FileText,
   Shield,
-  Zap
-} from "lucide-react";
-import { canPerformSuperAdminWrites } from "@/lib/roles";
-import { useProfile } from "@/lib/useProfileSimple";
-import { toast } from "@/hooks/use-toast";
+  Zap,
+} from 'lucide-react';
+import { canPerformSuperAdminWrites } from '@/lib/roles';
+import { useProfile } from '@/lib/useProfileSimple';
+import { toast } from '@/hooks/use-toast';
 
 export default function DatabaseTools(): JSX.Element {
   const { profile } = useProfile();
   const canWrite = canPerformSuperAdminWrites(profile);
 
-  const [queryText, setQueryText] = useState("");
+  const [queryText, setQueryText] = useState('');
   const [queryResults, setQueryResults] = useState<any[]>([]);
   const [isQuerying, setIsQuerying] = useState(false);
   const [backupProgress, setBackupProgress] = useState(0);
@@ -45,12 +45,12 @@ export default function DatabaseTools(): JSX.Element {
   const [dbStats] = useState({
     collections: 12,
     documents: 15420,
-    storageUsed: "2.3 GB",
+    storageUsed: '2.3 GB',
     reads24h: 45230,
     writes24h: 8940,
-    lastBackup: "2024-01-15 14:30:00",
+    lastBackup: '2024-01-15 14:30:00',
     indexCount: 28,
-    activeConnections: 15
+    activeConnections: 15,
   });
 
   const executeQuery = async () => {
@@ -63,15 +63,15 @@ export default function DatabaseTools(): JSX.Element {
       
       // Mock results
       const mockResults = [
-        { id: "1", collection: "users", field: "email", value: "admin@example.com" },
-        { id: "2", collection: "schools", field: "name", value: "Lincoln Elementary" },
-        { id: "3", collection: "routes", field: "status", value: "active" }
+        { id: '1', collection: 'users', field: 'email', value: 'admin@example.com' },
+        { id: '2', collection: 'schools', field: 'name', value: 'Lincoln Elementary' },
+        { id: '3', collection: 'routes', field: 'status', value: 'active' },
       ];
       
       setQueryResults(mockResults);
-      toast.success("Query executed successfully");
+      toast.success('Query executed successfully');
     } catch (error) {
-      toast.error("Query execution failed");
+      toast.error('Query execution failed');
     } finally {
       setIsQuerying(false);
     }
@@ -90,9 +90,9 @@ export default function DatabaseTools(): JSX.Element {
         await new Promise(resolve => setTimeout(resolve, 200));
       }
       
-      toast.success("Backup created successfully");
+      toast.success('Backup created successfully');
     } catch (error) {
-      toast.error("Backup creation failed");
+      toast.error('Backup creation failed');
     } finally {
       setIsBackingUp(false);
       setBackupProgress(0);
@@ -103,17 +103,17 @@ export default function DatabaseTools(): JSX.Element {
     if (!canWrite) return;
     
     try {
-      toast.info("Database optimization started...");
+      toast.info('Database optimization started...');
       // Mock optimization
       await new Promise(resolve => setTimeout(resolve, 3000));
-      toast.success("Database optimization completed");
+      toast.success('Database optimization completed');
     } catch (error) {
-      toast.error("Database optimization failed");
+      toast.error('Database optimization failed');
     }
   };
 
   return (
-      <PageErrorBoundary>
+    <PageErrorBoundary>
       <div className="space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -240,7 +240,7 @@ export default function DatabaseTools(): JSX.Element {
                   </Button>
                   <Button 
                     variant="outline"
-                    onClick={() => setQueryText("")}
+                    onClick={() => setQueryText('')}
                     disabled={!canWrite}
                   >
                     Clear
@@ -497,6 +497,6 @@ export default function DatabaseTools(): JSX.Element {
           </TabsContent>
         </Tabs>
       </div>
-      </PageErrorBoundary>
+    </PageErrorBoundary>
   );
 }

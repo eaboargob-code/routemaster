@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { getSchoolsSummary } from "@/lib/superadmin/functions";
-import { toast } from "@/hooks/use-toast";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getSchoolsSummary } from '@/lib/superadmin/functions';
+import { toast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { 
   Building2, 
   Search, 
@@ -23,15 +23,15 @@ import {
   TrendingUp,
   Eye,
   Pencil,
-  Trash2
-} from "lucide-react";
-import { canPerformSuperAdminWrites } from "@/lib/roles";
-import { useProfile } from "@/lib/useProfileSimple";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { SchoolDetailsModal } from "../components/SchoolDetailsModal";
-import { db } from "@/lib/firebase";
-import { collection, doc, getDocs, setDoc, deleteDoc, writeBatch, serverTimestamp } from "firebase/firestore";
-import { setSchoolProfile, setSchoolLocation } from "@/lib/superadmin/firestore";
+  Trash2,
+} from 'lucide-react';
+import { canPerformSuperAdminWrites } from '@/lib/roles';
+import { useProfile } from '@/lib/useProfileSimple';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { SchoolDetailsModal } from '../components/SchoolDetailsModal';
+import { db } from '@/lib/firebase';
+import { collection, doc, getDocs, setDoc, deleteDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { setSchoolProfile, setSchoolLocation } from '@/lib/superadmin/firestore';
 
 interface School {
   id: string;
@@ -55,10 +55,10 @@ export default function SchoolManagement(): JSX.Element {
   const { profile } = useProfile();
   const [schools, setSchools] = useState<School[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<"view" | "create" | "edit">("view");
+  const [modalMode, setModalMode] = useState<'view' | 'create' | 'edit'>('view');
   const [selectedSchool, setSelectedSchool] = useState<School | null>(null);
 
   const canWrite = canPerformSuperAdminWrites(profile);
@@ -72,14 +72,14 @@ export default function SchoolManagement(): JSX.Element {
           const schoolsData: School[] = res.schools.map((s) => ({
             id: s.id,
             name: s.name || s.id,
-            address: s.address || "",
-            city: s.city || "",
-            state: s.state || "",
-            zipCode: s.zipCode || "",
-            phone: s.phone || "",
-            email: s.email || "",
-            principalName: s.principalName || "Not assigned",
-            status: (s.status as any) || "active",
+            address: s.address || '',
+            city: s.city || '',
+            state: s.state || '',
+            zipCode: s.zipCode || '',
+            phone: s.phone || '',
+            email: s.email || '',
+            principalName: s.principalName || 'Not assigned',
+            status: (s.status as any) || 'active',
             studentCount: Number(s.studentCount) || 0,
             busCount: Number(s.busCount) || 0,
             routeCount: Number(s.routeCount) || 0,
@@ -89,14 +89,14 @@ export default function SchoolManagement(): JSX.Element {
           setSchools(schoolsData);
         } else {
           setSchools([]);
-          toast({ title: "Failed to fetch schools", description: res.error || "Unknown error", variant: "destructive" });
+          toast({ title: 'Failed to fetch schools', description: res.error || 'Unknown error', variant: 'destructive' });
         }
       } catch (error) {
-        console.error("Error fetching schools:", error);
+        console.error('Error fetching schools:', error);
         toast({
-          title: "Failed to fetch schools",
+          title: 'Failed to fetch schools',
           description: String(error),
-          variant: "destructive",
+          variant: 'destructive',
         });
         setSchools([]);
       } finally {
@@ -113,35 +113,35 @@ export default function SchoolManagement(): JSX.Element {
       school.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
       school.principalName?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = statusFilter === "all" || school.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' || school.status === statusFilter;
     
     return matchesSearch && matchesStatus;
   });
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case "active": return "default";
-      case "inactive": return "secondary";
-      case "setup": return "outline";
-      default: return "outline";
+    case 'active': return 'default';
+    case 'inactive': return 'secondary';
+    case 'setup': return 'outline';
+    default: return 'outline';
     }
   };
 
   const openCreateModal = () => {
     setSelectedSchool(null);
-    setModalMode("create");
+    setModalMode('create');
     setModalOpen(true);
   };
 
   const openViewModal = (school: School) => {
     setSelectedSchool(school);
-    setModalMode("view");
+    setModalMode('view');
     setModalOpen(true);
   };
 
   const openEditModal = (school: School) => {
     setSelectedSchool(school);
-    setModalMode("edit");
+    setModalMode('edit');
     setModalOpen(true);
   };
 
@@ -153,14 +153,14 @@ export default function SchoolManagement(): JSX.Element {
         const schoolsData: School[] = res.schools.map((s) => ({
           id: s.id,
           name: s.name || s.id,
-          address: s.address || "",
-          city: s.city || "",
-          state: s.state || "",
-          zipCode: s.zipCode || "",
-          phone: s.phone || "",
-          email: s.email || "",
-          principalName: s.principalName || "Not assigned",
-          status: (s.status as any) || "active",
+          address: s.address || '',
+          city: s.city || '',
+          state: s.state || '',
+          zipCode: s.zipCode || '',
+          phone: s.phone || '',
+          email: s.email || '',
+          principalName: s.principalName || 'Not assigned',
+          status: (s.status as any) || 'active',
           studentCount: Number(s.studentCount) || 0,
           busCount: Number(s.busCount) || 0,
           routeCount: Number(s.routeCount) || 0,
@@ -172,7 +172,7 @@ export default function SchoolManagement(): JSX.Element {
         setSchools([]);
       }
     } catch (e) {
-      console.error("refreshSchools failed", e);
+      console.error('refreshSchools failed', e);
       setSchools([]);
     } finally {
       setLoading(false);
@@ -181,22 +181,22 @@ export default function SchoolManagement(): JSX.Element {
 
   async function handleCreateSchool(data: Partial<School> & { id?: string }) {
     try {
-      const schoolId = (data.id || "").trim();
+      const schoolId = (data.id || '').trim();
       if (!schoolId) {
-        toast({ title: "School ID required", description: "Please enter a School ID (e.g., TRP002).", variant: "destructive" });
+        toast({ title: 'School ID required', description: 'Please enter a School ID (e.g., TRP002).', variant: 'destructive' });
         return;
       }
       // Root school document
-      const schoolRef = doc(db, "schools", schoolId);
+      const schoolRef = doc(db, 'schools', schoolId);
       await setDoc(schoolRef, {
         name: data.name || schoolId,
-        address: data.address || "",
-        city: data.city || "",
-        state: data.state || "",
-        zipCode: data.zipCode || "",
-        phone: data.phone || "",
-        email: data.email || "",
-        status: (data.status as any) || "setup",
+        address: data.address || '',
+        city: data.city || '',
+        state: data.state || '',
+        zipCode: data.zipCode || '',
+        phone: data.phone || '',
+        email: data.email || '',
+        status: (data.status as any) || 'setup',
         createdAt: serverTimestamp(),
         lastActivity: serverTimestamp(),
       }, { merge: true });
@@ -216,30 +216,30 @@ export default function SchoolManagement(): JSX.Element {
         website: (data as any).website,
       });
       await setSchoolLocation(schoolId, {
-        formattedAddress: data.address || "",
+        formattedAddress: data.address || '',
       });
 
       // Optional: ensure common subcollections exist by adding a placeholder doc and deleting it
-      const subs = ["users", "buses", "routes", "students", "trips", "parentStudents"];
+      const subs = ['users', 'buses', 'routes', 'students', 'trips', 'parentStudents'];
       for (const c of subs) {
         const placeholder = doc(collection(db, `schools/${schoolId}/${c}`));
         await setDoc(placeholder, { _placeholder: true, createdAt: serverTimestamp() });
         await deleteDoc(placeholder);
       }
 
-      toast({ title: "School created", description: `${schoolId} initialized.` });
+      toast({ title: 'School created', description: `${schoolId} initialized.` });
       await refreshSchools();
       setModalOpen(false);
     } catch (error: any) {
-      console.error("createSchool failed", error);
-      toast({ title: "Create failed", description: String(error?.message || error), variant: "destructive" });
+      console.error('createSchool failed', error);
+      toast({ title: 'Create failed', description: String(error?.message || error), variant: 'destructive' });
     }
   }
 
   async function deleteSchool(schoolId: string) {
     try {
       // Delete known subcollections in batches
-      const subcols = ["users", "buses", "routes", "students", "parentStudents", "config"];
+      const subcols = ['users', 'buses', 'routes', 'students', 'parentStudents', 'config'];
       // Handle trips separately to remove nested passengers first
       const tripsRef = collection(db, `schools/${schoolId}/trips`);
       const tripsSnap = await getDocs(tripsRef);
@@ -266,12 +266,12 @@ export default function SchoolManagement(): JSX.Element {
         }
       }
       // Delete root school doc
-      await deleteDoc(doc(db, "schools", schoolId));
-      toast({ title: "School deleted", description: schoolId });
+      await deleteDoc(doc(db, 'schools', schoolId));
+      toast({ title: 'School deleted', description: schoolId });
       await refreshSchools();
     } catch (error: any) {
-      console.error("deleteSchool failed", error);
-      toast({ title: "Delete failed", description: String(error?.message || error), variant: "destructive" });
+      console.error('deleteSchool failed', error);
+      toast({ title: 'Delete failed', description: String(error?.message || error), variant: 'destructive' });
     }
   }
 
@@ -284,7 +284,7 @@ export default function SchoolManagement(): JSX.Element {
   const studentsPerBus = totalBuses > 0 ? Math.round(totalStudents / totalBuses) : 0;
 
   return (
-      <>
+    <>
       <div className="space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -443,7 +443,7 @@ export default function SchoolManagement(): JSX.Element {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">
-                          {school.principalName || "Not assigned"}
+                          {school.principalName || 'Not assigned'}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -550,12 +550,12 @@ export default function SchoolManagement(): JSX.Element {
         onClose={() => setModalOpen(false)}
         onSave={(data) => handleCreateSchool(data)}
       />
-      </>
+    </>
   );
 }
 
 // Render the details modal
-function SchoolModalHost({ open, mode, school, onClose, onSave }: { open: boolean; mode: "view" | "create" | "edit"; school: any; onClose: () => void; onSave: (s: Partial<School>) => void }) {
+function SchoolModalHost({ open, mode, school, onClose, onSave }: { open: boolean; mode: 'view' | 'create' | 'edit'; school: any; onClose: () => void; onSave: (s: Partial<School>) => void }) {
   return (
     <SchoolDetailsModal
       isOpen={open}

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { doc, onSnapshot, collection, query, where, orderBy, limit, getDocs, getDoc, Timestamp } from 'firebase/firestore';
 import { GoogleMap, Marker, useJsApiLoader } from '@react-google-maps/api';
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Clock, Navigation, StopCircle, ArrowLeft, Wifi, WifiOff, Loader2 } from 'lucide-react';
 import { useProfile } from '@/lib/useProfileSimple';
@@ -16,7 +16,7 @@ import { db } from '@/lib/firebase';
 const useResponsiveMapSize = () => {
   const [mapSize, setMapSize] = useState({
     width: '100%',
-    height: '400px'
+    height: '400px',
   });
 
   useEffect(() => {
@@ -24,7 +24,7 @@ const useResponsiveMapSize = () => {
       const width = window.innerWidth;
       setMapSize({
         width: '100%',
-        height: width < 640 ? '300px' : width < 1024 ? '350px' : '400px'
+        height: width < 640 ? '300px' : width < 1024 ? '350px' : '400px',
       });
     };
 
@@ -64,12 +64,12 @@ interface ETAData {
 
 const mapContainerStyle = {
   width: '100%',
-  height: '400px'
+  height: '400px',
 };
 
 const defaultCenter = {
   lat: 40.7128,
-  lng: -74.0060
+  lng: -74.0060,
 };
 
 export default function TrackStudentPage() {
@@ -93,7 +93,7 @@ export default function TrackStudentPage() {
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
   });
 
   // Fetch student data for home location
@@ -120,11 +120,11 @@ export default function TrackStudentPage() {
         setConnectionStatus('disconnected');
         setIsLoadingStudent(false);
         toast({
-          title: "Connection Error",
-          description: "Unable to load student data. Please check your connection.",
-          variant: "destructive",
+          title: 'Connection Error',
+          description: 'Unable to load student data. Please check your connection.',
+          variant: 'destructive',
         });
-      }
+      },
     );
 
     return unsubscribe;
@@ -143,8 +143,8 @@ export default function TrackStudentPage() {
     // Query for active trips today
     const tripsQuery = query(
       collection(db, `schools/${profile.schoolId}/trips`),
-      where("startedAt", ">=", startOfToday()),
-      orderBy("startedAt", "desc")
+      where('startedAt', '>=', startOfToday()),
+      orderBy('startedAt', 'desc'),
     );
 
     const unsubscribe = onSnapshot(tripsQuery, async (snapshot) => {
@@ -159,10 +159,10 @@ export default function TrackStudentPage() {
         const tripData = tripDoc.data();
         
         // Check if trip is active and not ended
-        if (tripData.status === "active" && !tripData.endedAt) {
+        if (tripData.status === 'active' && !tripData.endedAt) {
           // Check if this student is in the trip's passengers
           const passengersRef = collection(db, `schools/${profile.schoolId}/trips/${tripDoc.id}/passengers`);
-          const passengerQuery = query(passengersRef, where("studentId", "==", studentId));
+          const passengerQuery = query(passengersRef, where('studentId', '==', studentId));
           const passengerSnap = await getDocs(passengerQuery);
           
           if (!passengerSnap.empty) {
@@ -193,7 +193,7 @@ export default function TrackStudentPage() {
             lat: tripData.currentLocation.lat,
             lng: tripData.currentLocation.lng,
             timestamp: tripData.updatedAt || new Date(),
-            direction: tripData.direction || 'toSchool'
+            direction: tripData.direction || 'toSchool',
           };
           setLiveLocation(liveLocationData);
           setLastUpdated(new Date());
@@ -217,7 +217,7 @@ export default function TrackStudentPage() {
         const eventsQuery = query(
           collection(db, `schools/${profile.schoolId}/trips`),
           orderBy('createdAt', 'desc'),
-          limit(10)
+          limit(10),
         );
 
         const tripsSnap = await getDocs(eventsQuery);
@@ -230,7 +230,7 @@ export default function TrackStudentPage() {
             where('studentId', '==', studentId),
             where('type', 'in', ['boarded', 'dropped', 'arrived', 'approaching']),
             orderBy('timestamp', 'desc'),
-            limit(5)
+            limit(5),
           );
 
           const eventsSnap = await getDocs(studentEventsQuery);
@@ -238,7 +238,7 @@ export default function TrackStudentPage() {
             allEvents.push({
               id: doc.id,
               tripId: tripDoc.id,
-              ...doc.data()
+              ...doc.data(),
             } as TripEvent);
           });
         }
@@ -275,19 +275,19 @@ export default function TrackStudentPage() {
             body: JSON.stringify({
               driverLocation: {
                 latitude: liveLocation.lat,
-                longitude: liveLocation.lng
+                longitude: liveLocation.lng,
               },
               targetStudentId: studentId,
               tripId: activeTrip.id,
-              schoolId: profile.schoolId
-            })
+              schoolId: profile.schoolId,
+            }),
           });
 
           if (routeResponse.ok) {
             const routeEtaData = await routeResponse.json();
             setEta({ 
               etaMins: routeEtaData.etaMins, 
-              distanceM: routeEtaData.distanceM 
+              distanceM: routeEtaData.distanceM, 
             });
             return;
           }
@@ -299,8 +299,8 @@ export default function TrackStudentPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             origin: { lat: liveLocation.lat, lng: liveLocation.lng },
-            destination: studentLocation
-          })
+            destination: studentLocation,
+          }),
         });
 
         if (response.ok) {
@@ -310,7 +310,7 @@ export default function TrackStudentPage() {
           // Final fallback: calculate simple straight-line ETA
           const distance = calculateDistance(
             liveLocation.lat, liveLocation.lng,
-            studentLocation.lat, studentLocation.lng
+            studentLocation.lat, studentLocation.lng,
           );
           const avgSpeed = 30; // km/h average speed
           const etaMins = Math.round((distance / avgSpeed) * 60);
@@ -321,7 +321,7 @@ export default function TrackStudentPage() {
         // Fallback calculation
         const distance = calculateDistance(
           liveLocation.lat, liveLocation.lng,
-          studentLocation.lat, studentLocation.lng
+          studentLocation.lat, studentLocation.lng,
         );
         const avgSpeed = 30; // km/h average speed
         const etaMins = Math.round((distance / avgSpeed) * 60);
@@ -353,8 +353,8 @@ export default function TrackStudentPage() {
   const handleStartTracking = useCallback(() => {
     setIsTracking(true);
     toast({
-      title: "Tracking started",
-      description: "Now tracking your child's bus location"
+      title: 'Tracking started',
+      description: "Now tracking your child's bus location",
     });
   }, [toast]);
 
@@ -364,28 +364,28 @@ export default function TrackStudentPage() {
     setLastUpdated(null);
     setEta(null);
     toast({
-      title: "Tracking stopped",
-      description: "Bus tracking has been stopped"
+      title: 'Tracking stopped',
+      description: 'Bus tracking has been stopped',
     });
   }, [toast]);
 
   const formatEventType = (type: string) => {
     switch (type) {
-      case 'boarded': return 'Boarded Bus';
-      case 'dropped': return 'Dropped Off';
-      case 'arrived': return 'Bus Arrived';
-      case 'approaching': return 'Bus Approaching';
-      default: return type;
+    case 'boarded': return 'Boarded Bus';
+    case 'dropped': return 'Dropped Off';
+    case 'arrived': return 'Bus Arrived';
+    case 'approaching': return 'Bus Approaching';
+    default: return type;
     }
   };
 
   const getEventColor = (type: string) => {
     switch (type) {
-      case 'boarded': return 'bg-green-500';
-      case 'dropped': return 'bg-blue-500';
-      case 'arrived': return 'bg-orange-500';
-      case 'approaching': return 'bg-yellow-500';
-      default: return 'bg-gray-500';
+    case 'boarded': return 'bg-green-500';
+    case 'dropped': return 'bg-blue-500';
+    case 'arrived': return 'bg-orange-500';
+    case 'approaching': return 'bg-yellow-500';
+    default: return 'bg-gray-500';
     }
   };
 
@@ -412,43 +412,43 @@ export default function TrackStudentPage() {
               </Button>
               
               <div className="space-y-1">
-                 <div className="flex items-center gap-2">
-                   <h1 className="text-xl sm:text-2xl font-bold">
-                     {isLoadingStudent ? (
-                       <span className="flex items-center gap-2">
-                         <Loader2 className="w-5 h-5 animate-spin" />
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-bold">
+                    {isLoadingStudent ? (
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin" />
                          Loading...
-                       </span>
-                     ) : (
-                       `Track ${studentData?.name || 'Student'}`
-                     )}
-                   </h1>
+                      </span>
+                    ) : (
+                      `Track ${studentData?.name || 'Student'}`
+                    )}
+                  </h1>
                    
-                   {/* Connection Status Indicator */}
-                   <div className="flex items-center">
-                     {connectionStatus === 'connected' && (
-                       <Wifi className="w-4 h-4 text-green-500" title="Connected" />
-                     )}
-                     {connectionStatus === 'connecting' && (
-                       <Loader2 className="w-4 h-4 animate-spin text-yellow-500" title="Connecting..." />
-                     )}
-                     {connectionStatus === 'disconnected' && (
-                       <WifiOff className="w-4 h-4 text-red-500" title="Disconnected" />
-                     )}
-                   </div>
-                 </div>
-                 <p className="text-sm sm:text-base text-muted-foreground">Real-time bus location tracking</p>
-               </div>
-             </div>
+                  {/* Connection Status Indicator */}
+                  <div className="flex items-center">
+                    {connectionStatus === 'connected' && (
+                      <Wifi className="w-4 h-4 text-green-500" title="Connected" />
+                    )}
+                    {connectionStatus === 'connecting' && (
+                      <Loader2 className="w-4 h-4 animate-spin text-yellow-500" title="Connecting..." />
+                    )}
+                    {connectionStatus === 'disconnected' && (
+                      <WifiOff className="w-4 h-4 text-red-500" title="Disconnected" />
+                    )}
+                  </div>
+                </div>
+                <p className="text-sm sm:text-base text-muted-foreground">Real-time bus location tracking</p>
+              </div>
+            </div>
              
-             {/* Status and Controls - Stack on mobile */}
-             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-               {activeTrip && (
-                 <Badge variant="outline" className="flex items-center gap-2 px-3 py-1">
-                   <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            {/* Status and Controls - Stack on mobile */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              {activeTrip && (
+                <Badge variant="outline" className="flex items-center gap-2 px-3 py-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                    Active Trip
-                 </Badge>
-               )}
+                </Badge>
+              )}
               {!isTracking ? (
                 <Button 
                   onClick={handleStartTracking} 
@@ -481,153 +481,153 @@ export default function TrackStudentPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0 sm:p-6 sm:pt-0">
-            {liveLocation ? (
-              <div className="space-y-4">
-                <div className="relative">
-                  <GoogleMap
-                    mapContainerStyle={mapSize}
-                    center={{ lat: liveLocation.lat, lng: liveLocation.lng }}
-                    zoom={13}
-                    options={{
-                      zoomControl: true,
-                      mapTypeControl: false,
-                      streetViewControl: false,
-                      fullscreenControl: false
-                    }}
-                  >
-                  {/* Bus marker */}
-                  <Marker
-                    position={{ lat: liveLocation.lat, lng: liveLocation.lng }}
-                    icon={{
-                      url: 'https://maps.google.com/mapfiles/ms/icons/bus.png',
-                      scaledSize: new google.maps.Size(40, 40)
-                    }}
-                    title="Bus Location"
-                  />
+                {liveLocation ? (
+                  <div className="space-y-4">
+                    <div className="relative">
+                      <GoogleMap
+                        mapContainerStyle={mapSize}
+                        center={{ lat: liveLocation.lat, lng: liveLocation.lng }}
+                        zoom={13}
+                        options={{
+                          zoomControl: true,
+                          mapTypeControl: false,
+                          streetViewControl: false,
+                          fullscreenControl: false,
+                        }}
+                      >
+                        {/* Bus marker */}
+                        <Marker
+                          position={{ lat: liveLocation.lat, lng: liveLocation.lng }}
+                          icon={{
+                            url: 'https://maps.google.com/mapfiles/ms/icons/bus.png',
+                            scaledSize: new google.maps.Size(40, 40),
+                          }}
+                          title="Bus Location"
+                        />
                   
-                  {/* Student home location marker */}
-                  {(studentData?.pickupLat && studentData?.pickupLng) || studentData?.coordinates ? (
-                    <Marker
-                      position={{ 
-                        lat: studentData?.coordinates?.lat || studentData?.pickupLat || 0, 
-                        lng: studentData?.coordinates?.lng || studentData?.pickupLng || 0
-                      }}
-                      icon={{
-                        url: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
-                        scaledSize: new google.maps.Size(32, 32)
-                      }}
-                      title={`${studentData?.name || 'Student'} Home`}
-                    />
-                  ) : null}
-                   </GoogleMap>
-                 </div>
-                
-                {/* Mobile-friendly info panel */}
-                <div className="p-4 sm:p-0 sm:pt-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">
-                        Updated {lastUpdated ? `${Math.round((Date.now() - lastUpdated.getTime()) / 1000)}s ago` : 'just now'}
-                      </span>
+                        {/* Student home location marker */}
+                        {(studentData?.pickupLat && studentData?.pickupLng) || studentData?.coordinates ? (
+                          <Marker
+                            position={{ 
+                              lat: studentData?.coordinates?.lat || studentData?.pickupLat || 0, 
+                              lng: studentData?.coordinates?.lng || studentData?.pickupLng || 0,
+                            }}
+                            icon={{
+                              url: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                              scaledSize: new google.maps.Size(32, 32),
+                            }}
+                            title={`${studentData?.name || 'Student'} Home`}
+                          />
+                        ) : null}
+                      </GoogleMap>
                     </div>
+                
+                    {/* Mobile-friendly info panel */}
+                    <div className="p-4 sm:p-0 sm:pt-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground">
+                        Updated {lastUpdated ? `${Math.round((Date.now() - lastUpdated.getTime()) / 1000)}s ago` : 'just now'}
+                          </span>
+                        </div>
                     
-                    {eta && (
-                      <div className="flex flex-col sm:items-end gap-1">
-                        <Badge variant="outline" className="flex items-center gap-1 w-fit">
-                          <Navigation className="w-3 h-3" />
+                        {eta && (
+                          <div className="flex flex-col sm:items-end gap-1">
+                            <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                              <Navigation className="w-3 h-3" />
                           ETA: {eta.etaMins} min
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
+                            </Badge>
+                            <span className="text-xs text-muted-foreground">
                           Arrives at {new Date(Date.now() + eta.etaMins * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ) : activeTrip ? (
-               <div className="text-center py-12 px-4">
-                 <div className="flex flex-col items-center gap-4">
-                   <div className="relative">
-                     <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary/20 border-t-primary"></div>
-                     <MapPin className="absolute inset-0 m-auto h-6 w-6 text-primary" />
-                   </div>
-                   <div className="space-y-1 text-center">
-                     <p className="font-medium">Waiting for bus location...</p>
-                     <p className="text-sm text-muted-foreground">
-                       {connectionStatus === 'connected' ? 
-                         'Connected - waiting for GPS data' : 
-                         'Establishing connection...'
-                       }
-                     </p>
-                   </div>
-                 </div>
-               </div>
-             ) : (
-               <div className="text-center py-12 px-4">
-                 <div className="flex flex-col items-center gap-3">
-                   <div className="rounded-full bg-muted p-3">
-                     <StopCircle className="h-6 w-6 text-muted-foreground" />
-                   </div>
-                   <div className="space-y-1 text-center">
-                     <p className="font-medium">No Active Trip</p>
-                     <p className="text-sm text-muted-foreground">Trip not in progress</p>
-                   </div>
-                 </div>
-               </div>
-             )}
+                ) : activeTrip ? (
+                  <div className="text-center py-12 px-4">
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="relative">
+                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary/20 border-t-primary"></div>
+                        <MapPin className="absolute inset-0 m-auto h-6 w-6 text-primary" />
+                      </div>
+                      <div className="space-y-1 text-center">
+                        <p className="font-medium">Waiting for bus location...</p>
+                        <p className="text-sm text-muted-foreground">
+                          {connectionStatus === 'connected' ? 
+                            'Connected - waiting for GPS data' : 
+                            'Establishing connection...'
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 px-4">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="rounded-full bg-muted p-3">
+                        <StopCircle className="h-6 w-6 text-muted-foreground" />
+                      </div>
+                      <div className="space-y-1 text-center">
+                        <p className="font-medium">No Active Trip</p>
+                        <p className="text-sm text-muted-foreground">Trip not in progress</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
 
           <Card>
-             <CardHeader>
-               <CardTitle className="text-lg flex items-center gap-2">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
                  Recent Activity
-                 {connectionStatus === 'connecting' && (
-                   <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                 )}
-               </CardTitle>
-             </CardHeader>
-             <CardContent className="p-4 sm:p-6">
-               {isLoadingStudent ? (
-                 // Loading skeleton
-                 <div className="space-y-3">
-                   {[1, 2, 3].map((i) => (
-                     <div key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg animate-pulse">
-                       <div className="flex items-center gap-3">
-                         <div className="w-3 h-3 rounded-full bg-muted flex-shrink-0" />
-                         <div className="h-4 bg-muted rounded w-32" />
-                       </div>
-                       <div className="h-3 bg-muted rounded w-24 ml-6 sm:ml-0" />
-                     </div>
-                   ))}
-                 </div>
-               ) : recentEvents.length > 0 ? (
-                 <div className="space-y-3">
-                   {recentEvents.map((event) => (
-                     <div key={event.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg">
-                       <div className="flex items-center gap-3">
-                         <div className={`w-3 h-3 rounded-full flex-shrink-0 ${getEventColor(event.type)}`} />
-                         <span className="font-medium text-sm sm:text-base">{formatEventType(event.type)}</span>
-                       </div>
-                       <span className="text-xs sm:text-sm text-muted-foreground ml-6 sm:ml-0">
-                         {event.timestamp?.toDate?.()?.toLocaleString() || 'Unknown time'}
-                       </span>
-                     </div>
-                   ))}
-                 </div>
-               ) : (
-                 <div className="text-center py-8">
-                   <div className="flex flex-col items-center gap-2">
-                     <Clock className="w-8 h-8 text-muted-foreground" />
-                     <span className="text-muted-foreground">No recent activity</span>
-                   </div>
-                 </div>
-               )}
-             </CardContent>
-           </Card>
+                {connectionStatus === 'connecting' && (
+                  <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-6">
+              {isLoadingStudent ? (
+              // Loading skeleton
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg animate-pulse">
+                      <div className="flex items-center gap-3">
+                        <div className="w-3 h-3 rounded-full bg-muted flex-shrink-0" />
+                        <div className="h-4 bg-muted rounded w-32" />
+                      </div>
+                      <div className="h-3 bg-muted rounded w-24 ml-6 sm:ml-0" />
+                    </div>
+                  ))}
+                </div>
+              ) : recentEvents.length > 0 ? (
+                <div className="space-y-3">
+                  {recentEvents.map((event) => (
+                    <div key={event.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full flex-shrink-0 ${getEventColor(event.type)}`} />
+                        <span className="font-medium text-sm sm:text-base">{formatEventType(event.type)}</span>
+                      </div>
+                      <span className="text-xs sm:text-sm text-muted-foreground ml-6 sm:ml-0">
+                        {event.timestamp?.toDate?.()?.toLocaleString() || 'Unknown time'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <div className="flex flex-col items-center gap-2">
+                    <Clock className="w-8 h-8 text-muted-foreground" />
+                    <span className="text-muted-foreground">No recent activity</span>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

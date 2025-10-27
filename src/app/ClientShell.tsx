@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useProfile } from "@/lib/useProfileSimple";
-import { canAccessSuperAdmin } from "@/lib/roles";
-import Link from "next/link";
+import { useProfile } from '@/lib/useProfileSimple';
+import { canAccessSuperAdmin } from '@/lib/roles';
+import Link from 'next/link';
 
 type Props = {
-  section?: "admin" | "driver" | "supervisor" | "parent" | "superadmin";
+  section?: 'admin' | 'driver' | 'supervisor' | 'parent' | 'superadmin';
   children: React.ReactNode;
 };
 
@@ -26,11 +26,11 @@ export default function ClientShell({ section, children }: Props): JSX.Element {
 
   const roleAllowed =
     !section ||
-    (section === "admin" && role === "admin") ||
-    (section === "driver" && role === "driver") ||
-    (section === "supervisor" && role === "supervisor") ||
-    (section === "parent" && role === "parent") ||
-    (section === "superadmin" && canAccessSuperAdmin(profile));
+    (section === 'admin' && role === 'admin') ||
+    (section === 'driver' && role === 'driver') ||
+    (section === 'supervisor' && role === 'supervisor') ||
+    (section === 'parent' && role === 'parent') ||
+    (section === 'superadmin' && canAccessSuperAdmin(profile));
 
   // 1) Always render a visible loading state
   if (loading) {
@@ -39,7 +39,7 @@ export default function ClientShell({ section, children }: Props): JSX.Element {
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           <p className="text-sm text-muted-foreground">
-            Authenticating{waitedMs > 4000 ? "… still waiting (check network & rules)" : "…"}
+            Authenticating{waitedMs > 4000 ? '… still waiting (check network & rules)' : '…'}
           </p>
         </div>
       </div>
@@ -53,7 +53,7 @@ export default function ClientShell({ section, children }: Props): JSX.Element {
         <div className="max-w-lg w-full rounded-lg border p-6 bg-background">
           <h2 className="text-lg font-semibold mb-1">Authentication Error</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            {error.message || "Missing or insufficient permissions."}
+            {error.message || 'Missing or insufficient permissions.'}
           </p>
           <div className="flex items-center gap-3">
             <button
@@ -95,7 +95,7 @@ export default function ClientShell({ section, children }: Props): JSX.Element {
         <div className="max-w-lg w-full rounded-lg border p-6 bg-background">
           <h2 className="text-lg font-semibold mb-1">Access denied</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Your role (<code>{role ?? "unknown"}</code>) is not allowed to view this area.
+            Your role (<code>{role ?? 'unknown'}</code>) is not allowed to view this area.
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href="/" className="px-3 py-2 rounded-md border hover:bg-muted">

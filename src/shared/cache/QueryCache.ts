@@ -70,7 +70,7 @@ class QueryCacheService {
   async get<T>(
     key: string,
     queryFn: () => Promise<T>,
-    options: QueryCacheOptions = {}
+    options: QueryCacheOptions = {},
   ): Promise<T> {
     // Defensive check for queryFn
     if (typeof queryFn !== 'function') {
@@ -325,7 +325,7 @@ class QueryCacheService {
   private async executeQuery<T>(
     key: string,
     queryFn: () => Promise<T>,
-    options: QueryCacheOptions
+    options: QueryCacheOptions,
   ): Promise<T> {
     const { ttl = this.config.defaultTTL, tags = [] } = options;
 
@@ -345,14 +345,14 @@ class QueryCacheService {
         this.set(key, result, { ttl, tags });
         return result;
       },
-      { cacheKey: key, tags }
+      { cacheKey: key, tags },
     );
   }
 
   private async refreshInBackground<T>(
     key: string,
     queryFn: () => Promise<T>,
-    options: QueryCacheOptions
+    options: QueryCacheOptions,
   ): Promise<void> {
     try {
       // Defensive check for queryFn

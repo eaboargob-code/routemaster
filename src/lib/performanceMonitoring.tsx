@@ -289,7 +289,7 @@ export function usePerformanceMonitoring() {
 // Component wrapper for automatic render time tracking
 export function withPerformanceTracking<P extends object>(
   Component: React.ComponentType<P>,
-  componentName: string
+  componentName: string,
 ) {
   return React.forwardRef<any, P>((props, ref) => {
     const { trackComponentRender } = usePerformanceMonitoring();

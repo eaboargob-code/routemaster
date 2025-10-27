@@ -1,10 +1,10 @@
 
-"use client";
+'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import {
   collection,
   addDoc,
@@ -17,21 +17,21 @@ import {
   type DocumentData,
   Timestamp,
   writeBatch,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useProfile } from "@/lib/useProfileSimple";
-import { listUsersForSchool } from "@/lib/firestoreQueries";
-import { scol } from "@/lib/schoolPath";
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useProfile } from '@/lib/useProfileSimple';
+import { listUsersForSchool } from '@/lib/firestoreQueries';
+import { scol } from '@/lib/schoolPath';
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -39,9 +39,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import {
   Table,
   TableBody,
@@ -49,7 +49,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -58,29 +58,29 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-  DialogClose
-} from "@/components/ui/dialog";
+  DialogClose,
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Pencil, Shield, CaseSensitive, PersonStanding, Users, Send, Camera, User, Save, X, Video, Square } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Label } from "@/components/ui/label";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage } from "@/lib/firebase";
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { UserPlus, Pencil, Shield, CaseSensitive, PersonStanding, Users, Send, Camera, User, Save, X, Video, Square } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Label } from '@/components/ui/label';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '@/lib/firebase';
 
-const UserRole = z.enum(["admin", "driver", "supervisor", "parent"]);
+const UserRole = z.enum(['admin', 'driver', 'supervisor', 'parent']);
 type UserRoleType = z.infer<typeof UserRole>;
 
 const inviteSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
+  email: z.string().email({ message: 'Invalid email address.' }),
   role: UserRole,
 });
 
@@ -99,10 +99,10 @@ interface User extends DocumentData {
 }
 
 const roleIcons: Record<UserRoleType, React.ElementType> = {
-    admin: Shield,
-    driver: CaseSensitive,
-    supervisor: PersonStanding,
-    parent: Users,
+  admin: Shield,
+  driver: CaseSensitive,
+  supervisor: PersonStanding,
+  parent: Users,
 };
 
 function InviteUserDialog({ onUserInvited, schoolId }: { onUserInvited: () => void, schoolId: string }) {
@@ -112,61 +112,61 @@ function InviteUserDialog({ onUserInvited, schoolId }: { onUserInvited: () => vo
   const form = useForm<InviteFormValues>({
     resolver: zodResolver(inviteSchema),
     defaultValues: {
-      email: "",
-      role: "driver",
+      email: '',
+      role: 'driver',
     },
   });
 
   const onSubmit = async (data: InviteFormValues) => {
     setIsSubmitting(true);
     if (!schoolId) {
-        toast({ variant: "destructive", title: "Error", description: "School ID is missing." });
-        setIsSubmitting(false);
-        return;
+      toast({ variant: 'destructive', title: 'Error', description: 'School ID is missing.' });
+      setIsSubmitting(false);
+      return;
     }
 
     try {
-      const usersRef = collection(db, "users");
-      const q = query(usersRef, where("email", "==", data.email), where("schoolId", "==", schoolId), limit(1));
+      const usersRef = collection(db, 'users');
+      const q = query(usersRef, where('email', '==', data.email), where('schoolId', '==', schoolId), limit(1));
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
         const existingUserDoc = querySnapshot.docs[0];
-        await updateDoc(doc(db, "users", existingUserDoc.id), {
+        await updateDoc(doc(db, 'users', existingUserDoc.id), {
           role: data.role,
         });
         toast({
-            title: "User Updated",
-            description: `User ${data.email}'s role has been updated to ${data.role}.`,
-            className: 'bg-accent text-accent-foreground border-0',
+          title: 'User Updated',
+          description: `User ${data.email}'s role has been updated to ${data.role}.`,
+          className: 'bg-accent text-accent-foreground border-0',
         });
 
       } else {
         const batch = writeBatch(db);
-        const newUserRef = doc(collection(db, "users")); // create a new doc ref with auto-id
+        const newUserRef = doc(collection(db, 'users')); // create a new doc ref with auto-id
         
         batch.set(newUserRef, {
-            email: data.email,
-            role: data.role,
-            schoolId: schoolId,
-            pending: true,
-            active: false,
-            displayName: "Invited User",
-            invitedAt: Timestamp.now(),
+          email: data.email,
+          role: data.role,
+          schoolId: schoolId,
+          pending: true,
+          active: false,
+          displayName: 'Invited User',
+          invitedAt: Timestamp.now(),
         });
         
         // If the new user is a parent, also create their parentStudents doc
         if (data.role === 'parent') {
-            const parentLinkRef = doc(scol(schoolId, "parentStudents"), newUserRef.id);
-            batch.set(parentLinkRef, { studentIds: [] });
+          const parentLinkRef = doc(scol(schoolId, 'parentStudents'), newUserRef.id);
+          batch.set(parentLinkRef, { studentIds: [] });
         }
         
         await batch.commit();
 
         toast({
-            title: "Invitation Sent!",
-            description: `An invitation has been sent to ${data.email}.`,
-            className: 'bg-accent text-accent-foreground border-0',
+          title: 'Invitation Sent!',
+          description: `An invitation has been sent to ${data.email}.`,
+          className: 'bg-accent text-accent-foreground border-0',
         });
       }
       
@@ -174,11 +174,11 @@ function InviteUserDialog({ onUserInvited, schoolId }: { onUserInvited: () => vo
       onUserInvited();
       setIsOpen(false);
     } catch (error) {
-      console.error("[users invite]", error);
+      console.error('[users invite]', error);
       toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: "There was a problem sending the invitation.",
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'There was a problem sending the invitation.',
       });
     } finally {
       setIsSubmitting(false);
@@ -194,68 +194,68 @@ function InviteUserDialog({ onUserInvited, schoolId }: { onUserInvited: () => vo
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
-         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-                <DialogHeader>
-                    <DialogTitle>Invite New User</DialogTitle>
-                    <DialogDescription>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <DialogHeader>
+              <DialogTitle>Invite New User</DialogTitle>
+              <DialogDescription>
                         Enter the email and role for the new user. They will receive an email to complete their registration.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                            <Input placeholder="user@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Role</FormLabel>
-                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a role" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {UserRole.options.map((role) => {
-                                        const Icon = roleIcons[role];
-                                        return (
-                                            <SelectItem key={role} value={role}>
-                                                <div className="flex items-center gap-2">
-                                                   <Icon className="h-4 w-4 text-muted-foreground" />
-                                                   <span className="capitalize">{role}</span>
-                                                </div>
-                                            </SelectItem>
-                                        )
-                                    })}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
-                 <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="ghost">Cancel</Button>
-                    </DialogClose>
-                    <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? "Sending..." : "Send Invite"}
-                    </Button>
-                </DialogFooter>
-            </form>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="user@example.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {UserRole.options.map((role) => {
+                          const Icon = roleIcons[role];
+                          return (
+                            <SelectItem key={role} value={role}>
+                              <div className="flex items-center gap-2">
+                                <Icon className="h-4 w-4 text-muted-foreground" />
+                                <span className="capitalize">{role}</span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="ghost">Cancel</Button>
+              </DialogClose>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Sending...' : 'Send Invite'}
+              </Button>
+            </DialogFooter>
+          </form>
         </Form>
       </DialogContent>
     </Dialog>
@@ -268,8 +268,8 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [formData, setFormData] = useState({
-    displayName: user.displayName || "",
-    phoneNumber: user.phoneNumber || "",
+    displayName: user.displayName || '',
+    phoneNumber: user.phoneNumber || '',
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -283,8 +283,8 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
   useEffect(() => {
     if (isOpen) {
       setFormData({
-        displayName: user.displayName || "",
-        phoneNumber: user.phoneNumber || "",
+        displayName: user.displayName || '',
+        phoneNumber: user.phoneNumber || '',
       });
       setSelectedFile(null);
       setPreviewUrl(null);
@@ -315,16 +315,16 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
         video: { 
           facingMode: 'user',
           width: { ideal: 640 },
-          height: { ideal: 480 }
+          height: { ideal: 480 },
         }, 
-        audio: false 
+        audio: false, 
       });
       
       console.log('✅ Camera access granted, setting up video stream...');
       console.log('📊 Stream details:', {
         active: mediaStream.active,
         tracks: mediaStream.getTracks().length,
-        videoTracks: mediaStream.getVideoTracks().length
+        videoTracks: mediaStream.getVideoTracks().length,
       });
       
       setStream(mediaStream);
@@ -377,7 +377,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
       }, 5000);
       
     } catch (error: any) {
-      console.error("❌ Camera access error:", error);
+      console.error('❌ Camera access error:', error);
       setCameraLoading(false);
       setShowCamera(false); // Hide camera UI on error
       
@@ -396,9 +396,9 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
       }
       
       toast({
-        variant: "destructive",
-        title: "Camera Error",
-        description: errorMessage
+        variant: 'destructive',
+        title: 'Camera Error',
+        description: errorMessage,
       });
     }
   };
@@ -444,7 +444,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
     canvas.toBlob((blob) => {
       if (blob) {
         const file = new File([blob], `camera-capture-${Date.now()}.jpg`, {
-          type: 'image/jpeg'
+          type: 'image/jpeg',
         });
         
         setSelectedFile(file);
@@ -455,8 +455,8 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
         stopCamera();
         
         toast({
-          title: "Photo captured",
-          description: "Photo has been captured successfully.",
+          title: 'Photo captured',
+          description: 'Photo has been captured successfully.',
         });
       }
     }, 'image/jpeg', 0.9);
@@ -465,18 +465,18 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
   const handleFileSelect = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
       toast({
-        title: "Invalid file type",
-        description: "Please select an image file.",
-        variant: "destructive",
+        title: 'Invalid file type',
+        description: 'Please select an image file.',
+        variant: 'destructive',
       });
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) { // 5MB limit
       toast({
-        title: "File too large",
-        description: "Please select an image smaller than 5MB.",
-        variant: "destructive",
+        title: 'File too large',
+        description: 'Please select an image smaller than 5MB.',
+        variant: 'destructive',
       });
       return;
     }
@@ -515,11 +515,11 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
       
       return downloadURL;
     } catch (error) {
-      console.error("Error uploading photo:", error);
+      console.error('Error uploading photo:', error);
       toast({
-        title: "Upload failed",
-        description: "Failed to upload photo. Please try again.",
-        variant: "destructive",
+        title: 'Upload failed',
+        description: 'Failed to upload photo. Please try again.',
+        variant: 'destructive',
       });
       return null;
     } finally {
@@ -557,18 +557,18 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
       await updateDoc(schoolUserRef, updateData);
 
       toast({
-        title: "User updated",
-        description: "User profile has been updated successfully.",
+        title: 'User updated',
+        description: 'User profile has been updated successfully.',
       });
 
       setIsOpen(false);
       onUpdate();
     } catch (error) {
-      console.error("Error updating user:", error);
+      console.error('Error updating user:', error);
       toast({
-        title: "Update failed",
-        description: "Failed to update user profile. Please try again.",
-        variant: "destructive",
+        title: 'Update failed',
+        description: 'Failed to update user profile. Please try again.',
+        variant: 'destructive',
       });
     } finally {
       setIsSaving(false);
@@ -578,8 +578,8 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
   const handleCancel = () => {
     setIsOpen(false);
     setFormData({
-      displayName: user.displayName || "",
-      phoneNumber: user.phoneNumber || "",
+      displayName: user.displayName || '',
+      phoneNumber: user.phoneNumber || '',
     });
     setSelectedFile(null);
     setPreviewUrl(null);
@@ -615,7 +615,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
               <Avatar className="h-20 w-20">
                 <AvatarImage 
                   src={previewUrl || user.photoUrl} 
-                  alt={user.displayName || "Profile"} 
+                  alt={user.displayName || 'Profile'} 
                 />
                 <AvatarFallback>
                   <User className="h-8 w-8" />
@@ -656,7 +656,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
                         className="flex-1"
                       >
                         <Video className="h-4 w-4 mr-2" />
-                        {cameraLoading ? "Starting Camera..." : "Use Camera"}
+                        {cameraLoading ? 'Starting Camera...' : 'Use Camera'}
                       </Button>
                     </div>
                     {selectedFile && (
@@ -680,7 +680,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
                           height: '192px',
                           backgroundColor: '#000',
                           borderRadius: '8px',
-                          objectFit: 'cover'
+                          objectFit: 'cover',
                         }}
                         className="block"
                       />
@@ -779,7 +779,7 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
             disabled={isSaving || isUploading}
           >
             <Save className="h-4 w-4 mr-2" />
-            {isSaving ? "Saving..." : "Save Changes"}
+            {isSaving ? 'Saving...' : 'Save Changes'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -788,134 +788,134 @@ function EditUserDialog({ user, onUpdate, schoolId }: { user: User, onUpdate: ()
 }
 
 function EditableUserRow({ user, onUpdate, schoolId }: { user: User, onUpdate: () => void, schoolId: string }) {
-    const { toast } = useToast();
+  const { toast } = useToast();
 
-    const handleActiveToggle = async (newActiveState: boolean) => {
-        const userRef = doc(db, `schools/${schoolId}/users`, user.id);
-        try {
-            await updateDoc(userRef, { 
-                active: newActiveState,
-                ...(user.pending && newActiveState && { pending: false })
-            });
-            toast({
-                title: "Success!",
-                description: `User has been ${newActiveState ? 'activated' : 'deactivated'}.`,
-                className: 'bg-accent text-accent-foreground border-0',
-            });
-            onUpdate();
-        } catch (error) {
-            console.error("[users toggle active]", error);
-            toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: "There was a problem updating the user.",
-            });
-        }
-    };
+  const handleActiveToggle = async (newActiveState: boolean) => {
+    const userRef = doc(db, `schools/${schoolId}/users`, user.id);
+    try {
+      await updateDoc(userRef, { 
+        active: newActiveState,
+        ...(user.pending && newActiveState && { pending: false }),
+      });
+      toast({
+        title: 'Success!',
+        description: `User has been ${newActiveState ? 'activated' : 'deactivated'}.`,
+        className: 'bg-accent text-accent-foreground border-0',
+      });
+      onUpdate();
+    } catch (error) {
+      console.error('[users toggle active]', error);
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'There was a problem updating the user.',
+      });
+    }
+  };
     
-    const handleRoleUpdate = async (newRole: UserRoleType) => {
-        const userRef = doc(db, `schools/${schoolId}/users`, user.id);
-        try {
-            await updateDoc(userRef, { role: newRole });
-            toast({
-                title: "Success!",
-                description: `User role has been updated.`,
-                className: 'bg-accent text-accent-foreground border-0',
-            });
-            onUpdate();
-        } catch (error) {
-            console.error("[users update role]", error);
-            toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: "There was a problem updating the user role.",
-            });
-        }
-    };
+  const handleRoleUpdate = async (newRole: UserRoleType) => {
+    const userRef = doc(db, `schools/${schoolId}/users`, user.id);
+    try {
+      await updateDoc(userRef, { role: newRole });
+      toast({
+        title: 'Success!',
+        description: 'User role has been updated.',
+        className: 'bg-accent text-accent-foreground border-0',
+      });
+      onUpdate();
+    } catch (error) {
+      console.error('[users update role]', error);
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'There was a problem updating the user role.',
+      });
+    }
+  };
 
-    const handleResendInvite = async () => {
-        const userRef = doc(db, "users", user.id);
-        try {
-            await updateDoc(userRef, {
-                invitedAt: Timestamp.now(),
-            });
-            toast({
-                title: "Invite Resent",
-                description: `A new invitation has been sent to ${user.email}.`,
-                className: 'bg-accent text-accent-foreground border-0',
-            });
-            onUpdate();
-        } catch (error) {
-            console.error("[users resend invite]", error);
-            toast({
-                variant: "destructive",
-                title: "Invite Failed",
-                description: "There was a problem resending the invitation.",
-            });
-        }
-    };
+  const handleResendInvite = async () => {
+    const userRef = doc(db, 'users', user.id);
+    try {
+      await updateDoc(userRef, {
+        invitedAt: Timestamp.now(),
+      });
+      toast({
+        title: 'Invite Resent',
+        description: `A new invitation has been sent to ${user.email}.`,
+        className: 'bg-accent text-accent-foreground border-0',
+      });
+      onUpdate();
+    } catch (error) {
+      console.error('[users resend invite]', error);
+      toast({
+        variant: 'destructive',
+        title: 'Invite Failed',
+        description: 'There was a problem resending the invitation.',
+      });
+    }
+  };
     
-    const RoleIcon = roleIcons[user.role] || Users;
+  const RoleIcon = roleIcons[user.role] || Users;
     
-    const getStatusBadge = () => {
-        if (user.pending) {
-            return (
-                <div className="flex items-center gap-2">
-                     <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-200">Pending</Badge>
-                     <Button variant="ghost" size="sm" onClick={handleResendInvite} className="h-7 gap-1 text-xs">
-                        <Send className="h-3 w-3" />
+  const getStatusBadge = () => {
+    if (user.pending) {
+      return (
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-200">Pending</Badge>
+          <Button variant="ghost" size="sm" onClick={handleResendInvite} className="h-7 gap-1 text-xs">
+            <Send className="h-3 w-3" />
                         Resend Invite
-                     </Button>
-                </div>
-            );
-        }
-        if (user.active) {
-            return <Badge className="bg-green-100 text-green-800 hover:bg-green-100/80 border-green-200">Active</Badge>;
-        }
-        return <Badge variant="secondary">Inactive</Badge>;
-    };
+          </Button>
+        </div>
+      );
+    }
+    if (user.active) {
+      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100/80 border-green-200">Active</Badge>;
+    }
+    return <Badge variant="secondary">Inactive</Badge>;
+  };
 
-    return (
-        <TableRow key={user.id}>
-            <TableCell className="font-medium">{user.displayName || 'Invited User'}</TableCell>
-            <TableCell>{user.email}</TableCell>
-            <TableCell>
-                <div className="flex items-center gap-2">
-                   <RoleIcon className="h-4 w-4 text-muted-foreground" />
-                   <span className="capitalize">{user.role}</span>
-                </div>
-            </TableCell>
-             <TableCell>
-                <Switch
-                    checked={!!user.active}
-                    onCheckedChange={handleActiveToggle}
-                    aria-label="Toggle Active Status"
-                    disabled={user.pending}
-                />
-            </TableCell>
-            <TableCell className="text-right">
-                {getStatusBadge()}
-            </TableCell>
-            <TableCell className="text-right">
-                <div className="flex items-center gap-2 justify-end">
-                     <EditUserDialog user={user} onUpdate={onUpdate} schoolId={schoolId} />
-                    <Select onValueChange={handleRoleUpdate} defaultValue={user.role}>
-                        <SelectTrigger className="w-[120px] h-9">
-                            <div className="flex items-center gap-1">
-                               <Pencil className="h-3 w-3" />
-                               <span>Edit Role</span>
-                            </div>
-                        </SelectTrigger>
-                        <SelectContent>
-                            {UserRole.options.map((role) => (
-                                 <SelectItem key={role} value={role} className="capitalize">{role}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            </TableCell>
-        </TableRow>
-    );
+  return (
+    <TableRow key={user.id}>
+      <TableCell className="font-medium">{user.displayName || 'Invited User'}</TableCell>
+      <TableCell>{user.email}</TableCell>
+      <TableCell>
+        <div className="flex items-center gap-2">
+          <RoleIcon className="h-4 w-4 text-muted-foreground" />
+          <span className="capitalize">{user.role}</span>
+        </div>
+      </TableCell>
+      <TableCell>
+        <Switch
+          checked={!!user.active}
+          onCheckedChange={handleActiveToggle}
+          aria-label="Toggle Active Status"
+          disabled={user.pending}
+        />
+      </TableCell>
+      <TableCell className="text-right">
+        {getStatusBadge()}
+      </TableCell>
+      <TableCell className="text-right">
+        <div className="flex items-center gap-2 justify-end">
+          <EditUserDialog user={user} onUpdate={onUpdate} schoolId={schoolId} />
+          <Select onValueChange={handleRoleUpdate} defaultValue={user.role}>
+            <SelectTrigger className="w-[120px] h-9">
+              <div className="flex items-center gap-1">
+                <Pencil className="h-3 w-3" />
+                <span>Edit Role</span>
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              {UserRole.options.map((role) => (
+                <SelectItem key={role} value={role} className="capitalize">{role}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
 }
 
 function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, schoolId: string }) {
@@ -925,24 +925,24 @@ function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, sch
 
   useEffect(() => {
     const loadUsers = async () => {
-        if (!schoolId) {
-            setIsLoading(false);
-            return;
-        };
-        setIsLoading(true);
-        setError(null);
-        try {
-            const usersData = await listUsersForSchool(schoolId);
-            setUsers(usersData as User[]);
-        } catch (e: any) {
-            console.error("[users load]", e);
-            const errorMessage = e.code === 'permission-denied'
-                ? "You do not have permission to view users."
-                : e.message ?? "An unknown error occurred.";
-            setError(errorMessage);
-        } finally {
-            setIsLoading(false);
-        }
+      if (!schoolId) {
+        setIsLoading(false);
+        return;
+      }
+      setIsLoading(true);
+      setError(null);
+      try {
+        const usersData = await listUsersForSchool(schoolId);
+        setUsers(usersData as User[]);
+      } catch (e: any) {
+        console.error('[users load]', e);
+        const errorMessage = e.code === 'permission-denied'
+          ? 'You do not have permission to view users.'
+          : e.message ?? 'An unknown error occurred.';
+        setError(errorMessage);
+      } finally {
+        setIsLoading(false);
+      }
     };
     loadUsers();
   }, [schoolId, onUserInvited]);
@@ -951,10 +951,10 @@ function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, sch
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-            <CardTitle>User Management</CardTitle>
-            <CardDescription>
+          <CardTitle>User Management</CardTitle>
+          <CardDescription>
             Invite and manage users for school {schoolId}.
-            </CardDescription>
+          </CardDescription>
         </div>
         <InviteUserDialog onUserInvited={onUserInvited} schoolId={schoolId} />
       </CardHeader>
@@ -962,37 +962,37 @@ function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, sch
         {error && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
         {/* Mobile responsive table wrapper */}
         <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="min-w-[150px]">Display Name</TableHead>
-              <TableHead className="min-w-[200px]">Email</TableHead>
-              <TableHead className="min-w-[100px]">Role</TableHead>
-              <TableHead className="min-w-[80px]">Active</TableHead>
-              <TableHead className="text-right min-w-[100px]">Status</TableHead>
-              <TableHead className="text-right min-w-[120px]">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
-                  <Skeleton className="h-4 w-1/2 mx-auto" />
-                </TableCell>
+                <TableHead className="min-w-[150px]">Display Name</TableHead>
+                <TableHead className="min-w-[200px]">Email</TableHead>
+                <TableHead className="min-w-[100px]">Role</TableHead>
+                <TableHead className="min-w-[80px]">Active</TableHead>
+                <TableHead className="text-right min-w-[100px]">Status</TableHead>
+                <TableHead className="text-right min-w-[120px]">Actions</TableHead>
               </TableRow>
-            ) : users.length > 0 ? (
-              users.map((user) => (
-                <EditableUserRow key={user.id} user={user} onUpdate={onUserInvited} schoolId={schoolId} />
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    <Skeleton className="h-4 w-1/2 mx-auto" />
+                  </TableCell>
+                </TableRow>
+              ) : users.length > 0 ? (
+                users.map((user) => (
+                  <EditableUserRow key={user.id} user={user} onUpdate={onUserInvited} schoolId={schoolId} />
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
                   No users found for this school. Invite one to get started!
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       </CardContent>
     </Card>
@@ -1000,37 +1000,37 @@ function UsersList({ onUserInvited, schoolId }: { onUserInvited: () => void, sch
 }
 
 export default function UsersPage(): JSX.Element {
-    const { profile, loading: profileLoading, error: profileError } = useProfile();
-    const [key, setKey] = useState(0);
-    const forceRerender = useCallback(() => setKey(k => k + 1), []);
+  const { profile, loading: profileLoading, error: profileError } = useProfile();
+  const [key, setKey] = useState(0);
+  const forceRerender = useCallback(() => setKey(k => k + 1), []);
 
-    if (profileLoading) {
-        return (
-             <Card>
-                <CardHeader>
-                    <Skeleton className="h-8 w-1/4" />
-                    <Skeleton className="h-4 w-1/2" />
-                </CardHeader>
-                <CardContent>
-                    <Skeleton className="h-40 w-full" />
-                </CardContent>
-            </Card>
-        )
-    }
-
-    if (profileError) {
-        return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{profileError.message}</AlertDescription></Alert>
-    }
-
-    if (!profile) {
-        return <Alert><AlertTitle>Access Denied</AlertTitle><AlertDescription>No user profile found.</AlertDescription></Alert>
-    }
-
+  if (profileLoading) {
     return (
-        <div className="grid gap-8">
-            <UsersList key={key} onUserInvited={forceRerender} schoolId={profile.schoolId} />
-        </div>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-8 w-1/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-40 w-full" />
+        </CardContent>
+      </Card>
     );
+  }
+
+  if (profileError) {
+    return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{profileError.message}</AlertDescription></Alert>;
+  }
+
+  if (!profile) {
+    return <Alert><AlertTitle>Access Denied</AlertTitle><AlertDescription>No user profile found.</AlertDescription></Alert>;
+  }
+
+  return (
+    <div className="grid gap-8">
+      <UsersList key={key} onUserInvited={forceRerender} schoolId={profile.schoolId} />
+    </div>
+  );
 }
 
     

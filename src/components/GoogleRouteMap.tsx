@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Wrapper, Status } from '@googlemaps/react-wrapper';
@@ -17,7 +17,7 @@ import {
   AlertCircle,
   Phone,
   Play,
-  Square
+  Square,
 } from 'lucide-react';
 import { 
   StudentLocation, 
@@ -26,7 +26,7 @@ import {
   OptimizedStop, 
   optimizeRoute, 
   getRouteStatistics,
-  getNextStop
+  getNextStop,
 } from '@/lib/routeOptimization';
 import { useMemoryManager, MemoryMonitor } from '@/lib/memoryManagement';
 
@@ -89,7 +89,7 @@ function GoogleMap({
   currentStopIndex = 0,
   onNavigateToStop,
   tripStarted = false,
-  routeCoordinates
+  routeCoordinates,
 }: {
   students: {
     studentId: string;
@@ -325,11 +325,11 @@ function GoogleMap({
         gestureHandling: 'greedy', // Better for mobile touch
         styles: [
           {
-            featureType: "poi",
-            elementType: "labels",
-            stylers: [{ visibility: "off" }]
-          }
-        ]
+            featureType: 'poi',
+            elementType: 'labels',
+            stylers: [{ visibility: 'off' }],
+          },
+        ],
       });
       
       const service = new google.maps.DirectionsService();
@@ -338,8 +338,8 @@ function GoogleMap({
         polylineOptions: {
           strokeColor: '#3b82f6',
           strokeWeight: 4,
-          strokeOpacity: 0.8
-        }
+          strokeOpacity: 0.8,
+        },
       });
       
       renderer.setMap(newMap);
@@ -401,7 +401,7 @@ function GoogleMap({
           position: schoolLocation,
           map: map,
           title: 'School',
-          content: markerContent
+          content: markerContent,
         });
       } else {
         // Fallback to regular Marker
@@ -412,8 +412,8 @@ function GoogleMap({
           icon: {
             url: createSchoolMarker(),
             scaledSize: new google.maps.Size(45, 45),
-            anchor: new google.maps.Point(22.5, 22.5)
-          }
+            anchor: new google.maps.Point(22.5, 22.5),
+          },
         });
       }
       
@@ -442,7 +442,7 @@ function GoogleMap({
           position: activeDriverLocation,
           map: map,
           title: 'Driver Location (You)',
-          content: driverMarkerContent
+          content: driverMarkerContent,
         });
       } else {
         // Fallback to regular Marker
@@ -453,8 +453,8 @@ function GoogleMap({
           icon: {
             url: createDriverBusMarker(),
             scaledSize: new google.maps.Size(50, 50),
-            anchor: new google.maps.Point(25, 25)
-          }
+            anchor: new google.maps.Point(25, 25),
+          },
         });
       }
       
@@ -470,7 +470,7 @@ function GoogleMap({
       studentsToShow = validStops.map((stop, index) => ({
         ...stop.student,
         order: index,
-        isOptimized: true
+        isOptimized: true,
       }));
     } else if (students && students.length > 0) {
       // Fallback to students prop if no optimized stops
@@ -480,7 +480,7 @@ function GoogleMap({
         !isNaN(student.lat) && 
         !isNaN(student.lng) &&
         student.lat !== 0 && 
-        student.lng !== 0
+        student.lng !== 0,
       );
       studentsToShow = validStudents.map((student, index) => ({
         id: student.studentId,
@@ -489,7 +489,7 @@ function GoogleMap({
         longitude: student.lng,
         photoUrl: student.photoUrl,
         order: index,
-        isOptimized: false
+        isOptimized: false,
       }));
     }
 
@@ -514,7 +514,7 @@ function GoogleMap({
           position: { lat: student.latitude, lng: student.longitude },
           map: map,
           title: student.name,
-          content: studentMarkerContent
+          content: studentMarkerContent,
         });
       } else {
         // Fallback to regular Marker
@@ -525,8 +525,8 @@ function GoogleMap({
           icon: {
             url: createStudentPhotoMarker(student.photoUrl, status, index, currentStopIndex),
             scaledSize: new google.maps.Size(40, 40),
-            anchor: new google.maps.Point(20, 20)
-          }
+            anchor: new google.maps.Point(20, 20),
+          },
         });
       }
 
@@ -563,7 +563,7 @@ function GoogleMap({
         top: 50,
         right: 50,
         bottom: 50,
-        left: 50
+        left: 50,
       };
       
       // Use setTimeout to ensure bounds calculation happens after map is fully rendered
@@ -592,7 +592,7 @@ function GoogleMap({
     // Create waypoints from route coordinates (excluding start and end)
     const waypoints = routeCoordinates.slice(1, -1).map(coord => ({
       location: coord,
-      stopover: true
+      stopover: true,
     }));
 
     const request: google.maps.DirectionsRequest = {
@@ -600,7 +600,7 @@ function GoogleMap({
       destination: routeCoordinates[routeCoordinates.length - 1],
       waypoints: waypoints,
       optimizeWaypoints: false, // We already have optimized order
-      travelMode: google.maps.TravelMode.DRIVING
+      travelMode: google.maps.TravelMode.DRIVING,
     };
 
     directionsService.route(request, (result, status) => {
@@ -613,8 +613,8 @@ function GoogleMap({
 
   }, [map, directionsService, directionsRenderer, tripStarted, routeCoordinates]);
  
-   return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
-  }
+  return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
+}
 
 // Loading component
 const MapLoading = ({ status }: { status: Status }) => {
@@ -663,11 +663,11 @@ export default function GoogleRouteMap({
         (position) => {
           resolve({
             lat: position.coords.latitude,
-            lng: position.coords.longitude
+            lng: position.coords.longitude,
           });
         },
         (error) => reject(error),
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
       );
     });
   };
@@ -709,7 +709,7 @@ export default function GoogleRouteMap({
       .forEach(stop => {
         routeCoordinates.push({
           lat: stop.student.latitude,
-          lng: stop.student.longitude
+          lng: stop.student.longitude,
         });
       });
     

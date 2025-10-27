@@ -1,10 +1,10 @@
 
-"use client";
+'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import {
   addDoc,
   updateDoc,
@@ -12,25 +12,25 @@ import {
   doc,
   writeBatch,
   type DocumentData,
-} from "firebase/firestore";
-import { useProfile } from "@/lib/useProfileSimple";
-import { useToast } from "@/hooks/use-toast";
-import { listRoutesForSchool } from "@/lib/firestoreQueries";
-import { scol, sdoc } from "@/lib/schoolPath";
+} from 'firebase/firestore';
+import { useProfile } from '@/lib/useProfileSimple';
+import { useToast } from '@/hooks/use-toast';
+import { listRoutesForSchool } from '@/lib/firestoreQueries';
+import { scol, sdoc } from '@/lib/schoolPath';
 import Link from 'next/link';
-import RouteDetails from "./RouteDetails";
+import RouteDetails from './RouteDetails';
 
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -38,18 +38,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import {
   Dialog,
   DialogContent,
@@ -59,7 +59,7 @@ import {
   DialogTrigger,
   DialogFooter,
   DialogClose,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
@@ -68,20 +68,20 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { PlusCircle, Trash2, Edit, X, Check, ArrowUpDown, Search, Wrench, Pin, Eye, ArrowLeft } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/components/ui/form';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { PlusCircle, Trash2, Edit, X, Check, ArrowUpDown, Search, Wrench, Pin, Eye, ArrowLeft } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface RouteDoc extends DocumentData {
   id: string;
   name: string;
   schoolId?: string;
   active: boolean;
-};
+}
 
 const routeSchema = z.object({
-  name: z.string().min(1, { message: "Route name is required." }),
+  name: z.string().min(1, { message: 'Route name is required.' }),
   active: z.boolean(),
 });
 type RouteFormValues = z.infer<typeof routeSchema>;
@@ -92,38 +92,38 @@ function AddRouteForm({ schoolId, onComplete }: { schoolId: string, onComplete: 
 
   const form = useForm<RouteFormValues>({
     resolver: zodResolver(routeSchema),
-    defaultValues: { name: "", active: true },
+    defaultValues: { name: '', active: true },
   });
 
   async function onSubmit(values: RouteFormValues) {
     setIsSubmitting(true);
     if (!schoolId) {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "School ID is missing. Cannot add route.",
-        });
-        setIsSubmitting(false);
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'School ID is missing. Cannot add route.',
+      });
+      setIsSubmitting(false);
+      return;
     }
     try {
-      await addDoc(scol(schoolId, "routes"), { ...values });
+      await addDoc(scol(schoolId, 'routes'), { ...values });
       toast({
-        title: "Route Added",
+        title: 'Route Added',
         description: `Route "${values.name}" has been successfully created.`,
-        className: "bg-accent text-accent-foreground",
+        className: 'bg-accent text-accent-foreground',
       });
       form.reset();
       onComplete();
     } catch (e: any) {
-      console.error("addRoute error:", e);
+      console.error('addRoute error:', e);
       toast({
-        variant: "destructive",
-        title: "Failed to add route",
+        variant: 'destructive',
+        title: 'Failed to add route',
         description: e.message ?? String(e),
       });
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -168,7 +168,7 @@ function AddRouteForm({ schoolId, onComplete }: { schoolId: string, onComplete: 
             <Button type="button" variant="ghost">Cancel</Button>
           </DialogClose>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Adding..." : "Add Route"}
+            {isSubmitting ? 'Adding...' : 'Add Route'}
           </Button>
         </DialogFooter>
       </form>
@@ -182,13 +182,13 @@ export default function RoutesPage(): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState("");
+  const [editingName, setEditingName] = useState('');
   const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isAddModalOpen, setAddModalOpen] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<RouteDoc | null>(null);
-  const [viewMode, setViewMode] = useState<"list" | "details">("list");
+  const [viewMode, setViewMode] = useState<'list' | 'details'>('list');
   
   const schoolId = profile?.schoolId;
 
@@ -196,17 +196,17 @@ export default function RoutesPage(): JSX.Element {
     setLoading(true);
     setErr(null);
     try {
-        const routesData = await listRoutesForSchool(schId);
-        setRoutes(routesData as RouteDoc[]);
+      const routesData = await listRoutesForSchool(schId);
+      setRoutes(routesData as RouteDoc[]);
     } catch (e: any) {
-        console.error("[routes load]", e);
-        const errorMessage = e.code === 'permission-denied' 
-            ? "You do not have permission to view these routes."
-            : e.message ?? "An unknown error occurred.";
-        setErr(errorMessage);
-        toast({ variant: "destructive", title: "Error fetching routes", description: errorMessage });
+      console.error('[routes load]', e);
+      const errorMessage = e.code === 'permission-denied' 
+        ? 'You do not have permission to view these routes.'
+        : e.message ?? 'An unknown error occurred.';
+      setErr(errorMessage);
+      toast({ variant: 'destructive', title: 'Error fetching routes', description: errorMessage });
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -221,19 +221,19 @@ export default function RoutesPage(): JSX.Element {
   const sortedAndFilteredRoutes = useMemo(() => {
     return routes
       .filter((route) =>
-        (route.name || "").toLowerCase().includes(searchTerm.toLowerCase())
+        (route.name || '').toLowerCase().includes(searchTerm.toLowerCase()),
       )
       .sort((a, b) => {
-        const nameA = (a.name || "").toLowerCase();
-        const nameB = (b.name || "").toLowerCase();
-        if (nameA < nameB) return sortOrder === "asc" ? -1 : 1;
-        if (nameA > nameB) return sortOrder === "asc" ? 1 : -1;
+        const nameA = (a.name || '').toLowerCase();
+        const nameB = (b.name || '').toLowerCase();
+        if (nameA < nameB) return sortOrder === 'asc' ? -1 : 1;
+        if (nameA > nameB) return sortOrder === 'asc' ? 1 : -1;
         return 0;
       });
   }, [routes, searchTerm, sortOrder]);
 
   const handleToggleSortOrder = () => {
-    setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
   };
 
   const handleEdit = (route: RouteDoc) => {
@@ -243,89 +243,89 @@ export default function RoutesPage(): JSX.Element {
 
   const handleCancelEdit = () => {
     setEditingId(null);
-    setEditingName("");
+    setEditingName('');
   };
 
   const handleSaveName = async (id: string) => {
     if (!schoolId || !editingName.trim()) {
-        toast({ variant: "destructive", title: "Route name cannot be empty" });
-        return;
+      toast({ variant: 'destructive', title: 'Route name cannot be empty' });
+      return;
     }
     try {
-      const routeRef = sdoc(schoolId, "routes", id);
+      const routeRef = sdoc(schoolId, 'routes', id);
       await updateDoc(routeRef, { name: editingName.trim() });
-      toast({ title: "Route updated successfully" });
+      toast({ title: 'Route updated successfully' });
       await loadRoutes(schoolId);
       handleCancelEdit();
     } catch (e: any) {
-      console.error("update name error:", e);
-      toast({ variant: "destructive", title: "Failed to update route", description: e.message });
+      console.error('update name error:', e);
+      toast({ variant: 'destructive', title: 'Failed to update route', description: e.message });
     }
   };
 
   async function toggleActive(id: string, next: boolean) {
     if (!schoolId) return;
     try {
-      const routeRef = sdoc(schoolId, "routes", id);
+      const routeRef = sdoc(schoolId, 'routes', id);
       await updateDoc(routeRef, { active: next });
       toast({ title: `Route ${next ? 'activated' : 'deactivated'}` });
       await loadRoutes(schoolId);
     } catch (e: any) {
-      console.error("toggleActive error:", e);
-      toast({ variant: "destructive", title: "Failed to update status", description: e.message });
+      console.error('toggleActive error:', e);
+      toast({ variant: 'destructive', title: 'Failed to update status', description: e.message });
     }
   }
 
   async function removeRoute(id: string) {
     if (!schoolId) return;
     try {
-      await deleteDoc(sdoc(schoolId, "routes", id));
-      toast({ title: "Route deleted successfully" });
+      await deleteDoc(sdoc(schoolId, 'routes', id));
+      toast({ title: 'Route deleted successfully' });
       await loadRoutes(schoolId);
     } catch (e: any) {
-      console.error("removeRoute error:", e);
-      toast({ variant: "destructive", title: "Failed to delete route", description: e.message });
+      console.error('removeRoute error:', e);
+      toast({ variant: 'destructive', title: 'Failed to delete route', description: e.message });
     }
   }
   
   const handleAddComplete = () => {
     setAddModalOpen(false);
     if(schoolId) loadRoutes(schoolId);
-  }
+  };
 
   const handleViewDetails = (route: RouteDoc) => {
     setSelectedRoute(route);
-    setViewMode("details");
+    setViewMode('details');
   };
 
   const handleBackToList = () => {
     setSelectedRoute(null);
-    setViewMode("list");
+    setViewMode('list');
   };
 
   if (profileLoading) {
     return (
-        <Card>
-            <CardHeader>
-                <Skeleton className="h-8 w-1/4" />
-                <Skeleton className="h-4 w-1/2" />
-            </CardHeader>
-            <CardContent>
-                <Skeleton className="h-40 w-full" />
-            </CardContent>
-        </Card>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-8 w-1/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-40 w-full" />
+        </CardContent>
+      </Card>
     );
   }
 
   if (profileError) {
-      return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{profileError.message}</AlertDescription></Alert>
+    return <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{profileError.message}</AlertDescription></Alert>;
   }
 
   if (!profile || !schoolId) {
-      return <Alert><AlertTitle>Access Denied</AlertTitle><AlertDescription>No user profile found.</AlertDescription></Alert>
+    return <Alert><AlertTitle>Access Denied</AlertTitle><AlertDescription>No user profile found.</AlertDescription></Alert>;
   }
 
-  if (viewMode === "details" && selectedRoute) {
+  if (viewMode === 'details' && selectedRoute) {
     return (
       <Card>
         <CardHeader>
@@ -360,39 +360,39 @@ export default function RoutesPage(): JSX.Element {
     <Card>
       <CardHeader>
         <div className="flex justify-between items-start">
-            <div>
-                <CardTitle>Manage Routes</CardTitle>
-                <CardDescription>
+          <div>
+            <CardTitle>Manage Routes</CardTitle>
+            <CardDescription>
                     View, create, and manage bus routes for school {profile.schoolId}.
-                </CardDescription>
-            </div>
-            <Dialog open={isAddModalOpen} onOpenChange={setAddModalOpen}>
-                <DialogTrigger asChild>
-                    <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Route</Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Add New Route</DialogTitle>
-                        <DialogDescription>
+            </CardDescription>
+          </div>
+          <Dialog open={isAddModalOpen} onOpenChange={setAddModalOpen}>
+            <DialogTrigger asChild>
+              <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Route</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Route</DialogTitle>
+                <DialogDescription>
                             Enter the details for your new route.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <AddRouteForm schoolId={profile.schoolId} onComplete={handleAddComplete} />
-                </DialogContent>
-            </Dialog>
+                </DialogDescription>
+              </DialogHeader>
+              <AddRouteForm schoolId={profile.schoolId} onComplete={handleAddComplete} />
+            </DialogContent>
+          </Dialog>
         </div>
       </CardHeader>
       <CardContent>
         <div className="flex justify-between items-center mb-4">
-            <div className="relative w-full max-w-sm">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                    placeholder="Search routes..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8"
-                />
-            </div>
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search routes..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-8"
+            />
+          </div>
         </div>
         <Table>
           <TableHeader>
@@ -411,15 +411,15 @@ export default function RoutesPage(): JSX.Element {
             {loading ? (
               <TableRow>
                 <TableCell colSpan={3} className="h-24 text-center">
-                    <Skeleton className="h-4 w-1/2 mx-auto" />
+                  <Skeleton className="h-4 w-1/2 mx-auto" />
                 </TableCell>
               </TableRow>
             ) : err ? (
-                <TableRow>
-                    <TableCell colSpan={3} className="h-24 text-center text-red-500">
-                        <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{err}</AlertDescription></Alert>
-                    </TableCell>
-                </TableRow>
+              <TableRow>
+                <TableCell colSpan={3} className="h-24 text-center text-red-500">
+                  <Alert variant="destructive"><AlertTitle>Error</AlertTitle><AlertDescription>{err}</AlertDescription></Alert>
+                </TableCell>
+              </TableRow>
             ) : sortedAndFilteredRoutes.length > 0 ? (
               sortedAndFilteredRoutes.map((route) => (
                 <TableRow key={route.id}>
@@ -449,41 +449,41 @@ export default function RoutesPage(): JSX.Element {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => handleViewDetails(route)}
-                        >
-                          <Eye className="h-4 w-4 mr-2" />
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleViewDetails(route)}
+                      >
+                        <Eye className="h-4 w-4 mr-2" />
                           View Details
-                        </Button>
-                        <Button asChild variant="outline" size="sm">
-                            <Link href={`/admin/routes/${route.id}/stops`}>
-                                <Pin className="h-4 w-4 mr-2" />
+                      </Button>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/admin/routes/${route.id}/stops`}>
+                          <Pin className="h-4 w-4 mr-2" />
                                 Manage Stops
-                            </Link>
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                              <AlertDialogHeader>
-                                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                  <AlertDialogDescription>
+                        </Link>
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
                                       This will permanently delete the route "{route.name}". This action cannot be undone.
-                                  </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => removeRoute(route.id)} className="bg-destructive hover:bg-destructive/90">
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => removeRoute(route.id)} className="bg-destructive hover:bg-destructive/90">
                                       Delete
-                                  </AlertDialogAction>
-                              </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </TableCell>
                 </TableRow>

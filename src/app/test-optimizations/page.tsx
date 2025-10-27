@@ -14,7 +14,7 @@ import {
   calculateDistance,
   type StudentLocation,
   type DriverLocation,
-  type SchoolLocation
+  type SchoolLocation,
 } from '@/lib/routeOptimization';
 
 // Mock data for old optimization approach
@@ -22,17 +22,17 @@ const mockStudents: StudentLocation[] = [
   { id: 'student1', name: 'Alice Johnson', latitude: 40.7158, longitude: -74.0090, status: 'pending' },
   { id: 'student2', name: 'Bob Smith', latitude: 40.7098, longitude: -74.0030, status: 'pending' },
   { id: 'student3', name: 'Carol Davis', latitude: 40.7148, longitude: -74.0020, status: 'pending' },
-  { id: 'student4', name: 'David Wilson', latitude: 40.7108, longitude: -74.0080, status: 'pending' }
+  { id: 'student4', name: 'David Wilson', latitude: 40.7108, longitude: -74.0080, status: 'pending' },
 ];
 
 const mockDriverLocation: DriverLocation = {
   latitude: 40.7128,
-  longitude: -74.0060
+  longitude: -74.0060,
 };
 
 const mockSchoolLocation: SchoolLocation = {
   latitude: 40.7200,
-  longitude: -74.0100
+  longitude: -74.0100,
 };
 
 export default function TestOptimizationsPage(): JSX.Element {
@@ -50,7 +50,7 @@ export default function TestOptimizationsPage(): JSX.Element {
       const optimizedStops = optimizeRouteWithDriverLocation(
         mockStudents,
         mockDriverLocation,
-        mockSchoolLocation
+        mockSchoolLocation,
       );
       
       console.log('Optimization completed:', optimizedStops);
@@ -63,8 +63,8 @@ Total distance: ${totalDistance.toFixed(2)}km
 
 Optimized route order:
 ${optimizedStops.map((stop, index) => 
-  `${index + 1}. ${stop.student.name} (${stop.distanceFromSchool.toFixed(2)}km from school)`
-).join('\n')}`);
+    `${index + 1}. ${stop.student.name} (${stop.distanceFromSchool.toFixed(2)}km from school)`,
+  ).join('\n')}`);
       
     } catch (error) {
       console.error('Route optimization error:', error);

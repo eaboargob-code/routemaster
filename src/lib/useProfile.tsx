@@ -1,17 +1,17 @@
 // src/lib/useProfile.ts
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { onAuthStateChanged, getIdTokenResult, User as FirebaseUser } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { onAuthStateChanged, getIdTokenResult, User as FirebaseUser } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
 import {
   doc,
   getDoc,
   onSnapshot,
   DocumentData,
-} from "firebase/firestore";
-import { getSchoolProfile } from "./firestoreQueries";
-import { FirebaseListenerManager } from "./memoryManagement";
+} from 'firebase/firestore';
+import { getSchoolProfile } from './firestoreQueries';
+import { FirebaseListenerManager } from './memoryManagement';
 
 // Debug function to verify user membership and role
 async function debugUserMembership(schoolId: string, uid: string) {
@@ -19,57 +19,57 @@ async function debugUserMembership(schoolId: string, uid: string) {
   
   try {
     // Check usersIndex
-    const usersIndexRef = doc(db, "usersIndex", uid);
+    const usersIndexRef = doc(db, 'usersIndex', uid);
     const usersIndexSnap = await getDoc(usersIndexRef);
     console.log(`[Debug] usersIndex/${uid}:`, {
       exists: usersIndexSnap.exists(),
-      data: usersIndexSnap.exists() ? usersIndexSnap.data() : null
+      data: usersIndexSnap.exists() ? usersIndexSnap.data() : null,
     });
 
     // Check school user document
-    const schoolUserRef = doc(db, "schools", schoolId, "users", uid);
+    const schoolUserRef = doc(db, 'schools', schoolId, 'users', uid);
     const schoolUserSnap = await getDoc(schoolUserRef);
     console.log(`[Debug] schools/${schoolId}/users/${uid}:`, {
       exists: schoolUserSnap.exists(),
-      data: schoolUserSnap.exists() ? schoolUserSnap.data() : null
+      data: schoolUserSnap.exists() ? schoolUserSnap.data() : null,
     });
 
     // Check legacy users collection
-    const legacyUserRef = doc(db, "users", uid);
+    const legacyUserRef = doc(db, 'users', uid);
     const legacyUserSnap = await getDoc(legacyUserRef);
     console.log(`[Debug] users/${uid}:`, {
       exists: legacyUserSnap.exists(),
-      data: legacyUserSnap.exists() ? legacyUserSnap.data() : null
+      data: legacyUserSnap.exists() ? legacyUserSnap.data() : null,
     });
 
     // Check school profile access
     try {
       const schoolProfile = await getSchoolProfile(schoolId);
-      console.log(`[Debug] School profile access successful:`, {
+      console.log('[Debug] School profile access successful:', {
         schoolId,
-        profile: schoolProfile
+        profile: schoolProfile,
       });
     } catch (error) {
-      console.error(`[Debug] School profile access failed:`, {
+      console.error('[Debug] School profile access failed:', {
         schoolId,
         error,
         code: (error as any)?.code,
-        message: (error as any)?.message
+        message: (error as any)?.message,
       });
     }
 
   } catch (error) {
-    console.error(`[Debug] Error during user membership check:`, {
+    console.error('[Debug] Error during user membership check:', {
       schoolId,
       uid,
       error,
       code: (error as any)?.code,
-      message: (error as any)?.message
+      message: (error as any)?.message,
     });
   }
 }
 
-export type UserRole = "admin" | "driver" | "supervisor" | "parent" | "superadmin";
+export type UserRole = 'admin' | 'driver' | 'supervisor' | 'parent' | 'superadmin';
 
 export interface UserProfile {
   uid: string;
@@ -97,16 +97,16 @@ type UseProfileState = {
 async function resolveSchoolId(u: FirebaseUser): Promise<string | null> {
   // Validate user object
   if (!u || !u.uid) {
-    console.error(`[Profile] Invalid user object passed to resolveSchoolId:`, u);
+    console.error('[Profile] Invalid user object passed to resolveSchoolId:', u);
     return null;
   }
 
   // Check if user has getIdToken method (Firebase user object validation)
   if (typeof u.getIdToken !== 'function') {
-    console.error(`[Profile] User object missing getIdToken method:`, {
+    console.error('[Profile] User object missing getIdToken method:', {
       uid: u.uid,
       email: u.email,
-      methods: Object.getOwnPropertyNames(u)
+      methods: Object.getOwnPropertyNames(u),
     });
     return null;
   }
@@ -133,7 +133,7 @@ async function resolveSchoolId(u: FirebaseUser): Promise<string | null> {
       
       // For superadmin without specific schoolId, we'll need to handle this case
       // For now, continue to usersIndex to find their primary school
-      console.log(`[Profile] Superadmin without schoolId in claims, checking usersIndex`);
+      console.log('[Profile] Superadmin without schoolId in claims, checking usersIndex');
     }
     
     // Check if regular user has schoolId in custom claims
@@ -149,15 +149,15 @@ async function resolveSchoolId(u: FirebaseUser): Promise<string | null> {
   // 2) fallback to usersIndex/{uid}
   try {
     if (!u || !u.uid) {
-      console.error(`[Profile] Cannot read usersIndex: user or uid is undefined`);
+      console.error('[Profile] Cannot read usersIndex: user or uid is undefined');
       return null;
     }
     
-    const idxSnap = await getDoc(doc(db, "usersIndex", u.uid));
+    const idxSnap = await getDoc(doc(db, 'usersIndex', u.uid));
     if (idxSnap.exists()) {
       const data = idxSnap.data();
       const si = data?.schoolId as string | undefined;
-      console.log(`[Profile] UsersIndex data:`, { uid: u.uid, data, schoolId: si });
+      console.log('[Profile] UsersIndex data:', { uid: u.uid, data, schoolId: si });
       if (si) {
         console.log(`[Profile] Using schoolId from usersIndex: ${si}`);
         return si;
@@ -166,30 +166,30 @@ async function resolveSchoolId(u: FirebaseUser): Promise<string | null> {
       console.log(`[Profile] No usersIndex document found for ${u.uid}`);
     }
   } catch (err) {
-    console.error(`[Profile] Error reading usersIndex:`, err);
+    console.error('[Profile] Error reading usersIndex:', err);
   }
   
   // 3) Fallback: read from /users/{uid} (for older data structures)
   try {
     if (!u || !u.uid) {
-      console.error(`[Profile] Cannot read legacy users: user or uid is undefined`);
+      console.error('[Profile] Cannot read legacy users: user or uid is undefined');
       return null;
     }
     
-    const userSnap = await getDoc(doc(db, "users", u.uid));
+    const userSnap = await getDoc(doc(db, 'users', u.uid));
     if (userSnap.exists()) {
-        const data = userSnap.data();
-        const schoolIdFromUserDoc = data?.schoolId as string | undefined;
-        console.log(`[Profile] Legacy users data:`, { uid: u.uid, data, schoolId: schoolIdFromUserDoc });
-        if(schoolIdFromUserDoc) {
-          console.log(`[Profile] Using schoolId from legacy users: ${schoolIdFromUserDoc}`);
-          return schoolIdFromUserDoc;
-        }
+      const data = userSnap.data();
+      const schoolIdFromUserDoc = data?.schoolId as string | undefined;
+      console.log('[Profile] Legacy users data:', { uid: u.uid, data, schoolId: schoolIdFromUserDoc });
+      if(schoolIdFromUserDoc) {
+        console.log(`[Profile] Using schoolId from legacy users: ${schoolIdFromUserDoc}`);
+        return schoolIdFromUserDoc;
+      }
     } else {
       console.log(`[Profile] No legacy users document found for ${u.uid}`);
     }
   } catch (err) {
-      console.error(`[Profile] Error reading legacy users:`, err);
+    console.error('[Profile] Error reading legacy users:', err);
   }
 
   console.log(`[Profile] No schoolId found for user ${u.uid}`);
@@ -200,7 +200,7 @@ async function resolveSchoolId(u: FirebaseUser): Promise<string | null> {
 export async function fetchProfile(u: FirebaseUser): Promise<UserProfile | null> {
   // Validate user object first
   if (!u || !u.uid) {
-    console.error(`[Profile] Invalid user object passed to fetchProfile:`, u);
+    console.error('[Profile] Invalid user object passed to fetchProfile:', u);
     return null;
   }
 
@@ -227,7 +227,7 @@ export async function fetchProfile(u: FirebaseUser): Promise<UserProfile | null>
     if (schoolProfile) {
       schoolName = schoolProfile.name;
       schoolLocation = schoolProfile.city;
-      console.log(`[Profile] Successfully fetched school profile:`, { schoolId, name: schoolName, city: schoolLocation });
+      console.log('[Profile] Successfully fetched school profile:', { schoolId, name: schoolName, city: schoolLocation });
     } else {
       console.log(`[Profile] School profile returned null for schoolId: ${schoolId}`);
     }
@@ -237,59 +237,26 @@ export async function fetchProfile(u: FirebaseUser): Promise<UserProfile | null>
       error,
       code: (error as any)?.code,
       message: (error as any)?.message,
-      userId: u.uid
+      userId: u.uid,
     });
   }
 
   // Look for the user's profile within the school's subcollection first.
-  const schoolUserRef = doc(db, "schools", schoolId, "users", u.uid);
+  const schoolUserRef = doc(db, 'schools', schoolId, 'users', u.uid);
   console.log(`[Profile] Attempting to fetch user profile from school path: schools/${schoolId}/users/${u.uid}`);
   
   try {
     const schoolUserSnap = await getDoc(schoolUserRef);
     if (schoolUserSnap.exists()) {
-        const data = schoolUserSnap.data() as DocumentData;
-        console.log(`[Profile] Successfully fetched user profile from school:`, { 
-          uid: u.uid, 
-          schoolId, 
-          role: data.role, 
-          active: data.active,
-          pending: data.pending 
-        });
-        return {
-          uid: u.uid,
-          email: u.email,
-          displayName: data.displayName ?? u.displayName ?? undefined,
-          role: data.role as UserRole,
-          schoolId: schoolId,
-          schoolName,
-          schoolLocation,
-          active: data.active,
-          pending: data.pending,
-          photoUrl: data.photoUrl,
-          phoneNumber: data.phoneNumber,
-          supervisorMode: data.supervisorMode,
-        };
-    } else {
-      console.log(`[Profile] No user profile found in school path: schools/${schoolId}/users/${u.uid}`);
-    }
-  } catch (error) {
-    console.error(`[Profile] Error fetching user profile from school path:`, {
-      error,
-      code: (error as any)?.code,
-      message: (error as any)?.message,
-      path: `schools/${schoolId}/users/${u.uid}`,
-      userId: u.uid,
-      schoolId
-    });
-  }
-  
-  // Fallback to the root users collection
-  const rootUserRef = doc(db, "users", u.uid);
-  const rootUserSnap = await getDoc(rootUserRef);
-  if (rootUserSnap.exists()) {
-      const data = rootUserSnap.data() as DocumentData;
-       return {
+      const data = schoolUserSnap.data() as DocumentData;
+      console.log('[Profile] Successfully fetched user profile from school:', { 
+        uid: u.uid, 
+        schoolId, 
+        role: data.role, 
+        active: data.active,
+        pending: data.pending, 
+      });
+      return {
         uid: u.uid,
         email: u.email,
         displayName: data.displayName ?? u.displayName ?? undefined,
@@ -303,6 +270,39 @@ export async function fetchProfile(u: FirebaseUser): Promise<UserProfile | null>
         phoneNumber: data.phoneNumber,
         supervisorMode: data.supervisorMode,
       };
+    } else {
+      console.log(`[Profile] No user profile found in school path: schools/${schoolId}/users/${u.uid}`);
+    }
+  } catch (error) {
+    console.error('[Profile] Error fetching user profile from school path:', {
+      error,
+      code: (error as any)?.code,
+      message: (error as any)?.message,
+      path: `schools/${schoolId}/users/${u.uid}`,
+      userId: u.uid,
+      schoolId,
+    });
+  }
+  
+  // Fallback to the root users collection
+  const rootUserRef = doc(db, 'users', u.uid);
+  const rootUserSnap = await getDoc(rootUserRef);
+  if (rootUserSnap.exists()) {
+    const data = rootUserSnap.data() as DocumentData;
+    return {
+      uid: u.uid,
+      email: u.email,
+      displayName: data.displayName ?? u.displayName ?? undefined,
+      role: data.role as UserRole,
+      schoolId: schoolId,
+      schoolName,
+      schoolLocation,
+      active: data.active,
+      pending: data.pending,
+      photoUrl: data.photoUrl,
+      phoneNumber: data.phoneNumber,
+      supervisorMode: data.supervisorMode,
+    };
   }
 
   throw new Error(`User document not found for uid ${u.uid} in school ${schoolId} or at the root.`);
@@ -361,7 +361,7 @@ export function useProfile() {
         }
 
         // Subscribe to the school-scoped user document with memory management
-        const schoolUserRef = doc(db, "schools", schoolId, "users", u.uid);
+        const schoolUserRef = doc(db, 'schools', schoolId, 'users', u.uid);
         profileUnsubscribe = listenerManager.addListener(
           `profile-${u.uid}`,
           schoolUserRef,
@@ -386,7 +386,7 @@ export function useProfile() {
               setState(prev => ({ ...prev, profile, loading: false, error: null }));
             } else {
               // Document doesn't exist, try fallback to root users collection
-              const rootUserRef = doc(db, "users", u.uid);
+              const rootUserRef = doc(db, 'users', u.uid);
               getDoc(rootUserRef).then((rootUserSnap) => {
                 if (rootUserSnap.exists()) {
                   const data = rootUserSnap.data() as DocumentData;
@@ -417,7 +417,7 @@ export function useProfile() {
           },
           (error) => {
             setState(prev => ({ ...prev, profile: null, loading: false, error }));
-          }
+          },
         );
       } catch (err: any) {
         setState(prev => ({ ...prev, profile: null, loading: false, error: err }));
@@ -442,8 +442,8 @@ export function useProfile() {
   
   const setProfile = useCallback((profile: UserProfile) => {
     if (state.user) {
-        profileCache.set(state.user.uid, profile);
-        setState(prev => ({...prev, profile}));
+      profileCache.set(state.user.uid, profile);
+      setState(prev => ({...prev, profile}));
     }
   }, [state.user]);
 

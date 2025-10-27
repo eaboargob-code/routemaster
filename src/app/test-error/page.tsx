@@ -18,7 +18,7 @@ import {
   ErrorType,
   ErrorSeverity,
   useErrorHandler,
-  type AppError 
+  type AppError, 
 } from '@/shared/error/ErrorHandler';
 
 export default function TestErrorPage(): JSX.Element {
@@ -71,7 +71,7 @@ export default function TestErrorPage(): JSX.Element {
         const err = new Error('Service unavailable');
         (err as any).status = 503;
         throw err;
-      }
+      },
     ];
     
     const randomError = errors[Math.floor(Math.random() * errors.length)];
@@ -118,7 +118,7 @@ export default function TestErrorPage(): JSX.Element {
         backoffFactor: 2,
         onRetry: (error, retryCount) => {
           addResult(`⏳ Retry ${retryCount}: ${error.message}`);
-        }
+        },
       });
       addResult(`✅ Retry success: ${result}`);
     } catch (error) {
@@ -136,12 +136,12 @@ export default function TestErrorPage(): JSX.Element {
           userId: 'test-user-123',
           schoolId: 'test-school-456',
           action: 'test-error-handling',
-          component: 'TestErrorPage'
+          component: 'TestErrorPage',
         },
         {
           maxRetries: 2,
-          baseDelay: 200
-        }
+          baseDelay: 200,
+        },
       );
     } catch (error) {
       if (error instanceof Error) {
@@ -163,7 +163,7 @@ export default function TestErrorPage(): JSX.Element {
     try {
       await handleError(new Error('Test listener error'), {
         action: 'test-listener',
-        component: 'TestErrorPage'
+        component: 'TestErrorPage',
       });
     } catch (error) {
       // Expected
@@ -183,7 +183,7 @@ export default function TestErrorPage(): JSX.Element {
       
       await handleError(criticalError, {
         action: 'critical-test',
-        component: 'TestErrorPage'
+        component: 'TestErrorPage',
       });
     } catch (error) {
       addResult(`✅ Critical error handled: ${error}`);
@@ -213,20 +213,20 @@ export default function TestErrorPage(): JSX.Element {
     setIsLoading(true);
     try {
       switch (errorType) {
-        case 'network':
-          await executeWithHandling(mockNetworkError, { action: 'manual-network-test' });
-          break;
-        case 'auth':
-          await executeWithHandling(mockAuthError, { action: 'manual-auth-test' });
-          break;
-        case 'validation':
-          await executeWithHandling(mockValidationError, { action: 'manual-validation-test' });
-          break;
-        case 'database':
-          await executeWithHandling(mockDatabaseError, { action: 'manual-database-test' });
-          break;
-        default:
-          await executeWithHandling(mockRandomError, { action: 'manual-random-test' });
+      case 'network':
+        await executeWithHandling(mockNetworkError, { action: 'manual-network-test' });
+        break;
+      case 'auth':
+        await executeWithHandling(mockAuthError, { action: 'manual-auth-test' });
+        break;
+      case 'validation':
+        await executeWithHandling(mockValidationError, { action: 'manual-validation-test' });
+        break;
+      case 'database':
+        await executeWithHandling(mockDatabaseError, { action: 'manual-database-test' });
+        break;
+      default:
+        await executeWithHandling(mockRandomError, { action: 'manual-random-test' });
       }
     } catch (error) {
       addResult(`Manual test triggered: ${errorType}`);
@@ -237,23 +237,23 @@ export default function TestErrorPage(): JSX.Element {
 
   const getSeverityColor = (severity: ErrorSeverity) => {
     switch (severity) {
-      case ErrorSeverity.LOW: return 'bg-blue-100 text-blue-800';
-      case ErrorSeverity.MEDIUM: return 'bg-yellow-100 text-yellow-800';
-      case ErrorSeverity.HIGH: return 'bg-orange-100 text-orange-800';
-      case ErrorSeverity.CRITICAL: return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+    case ErrorSeverity.LOW: return 'bg-blue-100 text-blue-800';
+    case ErrorSeverity.MEDIUM: return 'bg-yellow-100 text-yellow-800';
+    case ErrorSeverity.HIGH: return 'bg-orange-100 text-orange-800';
+    case ErrorSeverity.CRITICAL: return 'bg-red-100 text-red-800';
+    default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getTypeColor = (type: ErrorType) => {
     switch (type) {
-      case ErrorType.NETWORK: return 'bg-purple-100 text-purple-800';
-      case ErrorType.AUTHENTICATION: return 'bg-red-100 text-red-800';
-      case ErrorType.AUTHORIZATION: return 'bg-orange-100 text-orange-800';
-      case ErrorType.VALIDATION: return 'bg-yellow-100 text-yellow-800';
-      case ErrorType.DATABASE: return 'bg-blue-100 text-blue-800';
-      case ErrorType.EXTERNAL_API: return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+    case ErrorType.NETWORK: return 'bg-purple-100 text-purple-800';
+    case ErrorType.AUTHENTICATION: return 'bg-red-100 text-red-800';
+    case ErrorType.AUTHORIZATION: return 'bg-orange-100 text-orange-800';
+    case ErrorType.VALIDATION: return 'bg-yellow-100 text-yellow-800';
+    case ErrorType.DATABASE: return 'bg-blue-100 text-blue-800';
+    case ErrorType.EXTERNAL_API: return 'bg-green-100 text-green-800';
+    default: return 'bg-gray-100 text-gray-800';
     }
   };
 

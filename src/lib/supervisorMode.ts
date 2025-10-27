@@ -74,7 +74,7 @@ class SupervisorModeService {
   async startSupervisorSession(
     driverId: string,
     driverName: string,
-    permissions: Partial<SupervisorPermissions> = {}
+    permissions: Partial<SupervisorPermissions> = {},
   ): Promise<SupervisorSession> {
     const defaultPermissions: SupervisorPermissions = {
       canScanQR: true,
@@ -176,7 +176,7 @@ class SupervisorModeService {
         entry.studentId,
         entry.studentName,
         entry.action === 'boarding' || entry.action === 'dropping' ? entry.action : 'boarding',
-        entry.tripId
+        entry.tripId,
       );
     } catch (error) {
       console.warn('Failed to cache audit entry for sync:', error);
@@ -240,7 +240,7 @@ class SupervisorModeService {
     const recentScans = this.auditLog.filter(
       entry => 
         entry.studentId === studentId && 
-        Date.now() - entry.timestamp < 30000 // 30 seconds
+        Date.now() - entry.timestamp < 30000, // 30 seconds
     );
 
     if (recentScans.length > 0 && !this.hasPermission('canOverrideTimeValidation')) {
@@ -261,7 +261,7 @@ class SupervisorModeService {
     action: 'boarding' | 'dropping',
     tripId?: string,
     location?: { latitude: number; longitude: number },
-    override?: boolean
+    override?: boolean,
   ): Promise<{
     success: boolean;
     auditId?: string;
@@ -311,7 +311,7 @@ class SupervisorModeService {
       action: 'boarding' | 'dropping';
     }>,
     tripId?: string,
-    location?: { latitude: number; longitude: number }
+    location?: { latitude: number; longitude: number },
   ): Promise<{
     success: boolean;
     processed: number;
@@ -418,7 +418,7 @@ export const initializeSupervisorMode = async (): Promise<void> => {
 export const startDriverSupervisorSession = async (
   driverId: string,
   driverName: string,
-  permissions?: Partial<SupervisorPermissions>
+  permissions?: Partial<SupervisorPermissions>,
 ): Promise<SupervisorSession> => {
   return await supervisorModeService.startSupervisorSession(driverId, driverName, permissions);
 };
@@ -437,7 +437,7 @@ export const performDriverQRScan = async (
   action: 'boarding' | 'dropping',
   tripId?: string,
   location?: { latitude: number; longitude: number },
-  override?: boolean
+  override?: boolean,
 ): Promise<{ success: boolean; auditId?: string; error?: string }> => {
   return await supervisorModeService.performSupervisedScan(
     studentId,
@@ -445,6 +445,6 @@ export const performDriverQRScan = async (
     action,
     tripId,
     location,
-    override
+    override,
   );
 };

@@ -1,8 +1,8 @@
-import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
-import config from "../config/environment";
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
+import config from '../config/environment';
 
 // Check if Firebase configuration is available via centralized config
 const hasFirebaseConfig = !!(
@@ -20,7 +20,7 @@ if (!hasFirebaseConfig) {
     '- NEXT_PUBLIC_FIREBASE_PROJECT_ID\n' +
     '- NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET\n' +
     '- NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID\n' +
-    '- NEXT_PUBLIC_FIREBASE_APP_ID'
+    '- NEXT_PUBLIC_FIREBASE_APP_ID',
   );
 }
 

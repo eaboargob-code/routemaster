@@ -19,7 +19,7 @@ import {
   generateCacheKey,
   cacheTags,
   useQueryCache,
-  type CacheStats 
+  type CacheStats, 
 } from '@/shared/cache/QueryCache';
 
 export default function TestCachePage(): JSX.Element {
@@ -51,7 +51,7 @@ export default function TestCachePage(): JSX.Element {
     const result1 = await cacheGet(
       generateCacheKey.user('test-user-1'),
       () => mockApiCall('User Data 1'),
-      { ttl: 30000, tags: cacheTags.user('test-user-1') }
+      { ttl: 30000, tags: cacheTags.user('test-user-1') },
     );
     const time1 = Date.now() - start1;
     addResult(`✅ First call: ${time1}ms - ${result1.substring(0, 50)}...`);
@@ -61,7 +61,7 @@ export default function TestCachePage(): JSX.Element {
     const result2 = await cacheGet(
       generateCacheKey.user('test-user-1'),
       () => mockApiCall('User Data 1'),
-      { ttl: 30000, tags: cacheTags.user('test-user-1') }
+      { ttl: 30000, tags: cacheTags.user('test-user-1') },
     );
     const time2 = Date.now() - start2;
     addResult(`✅ Cached call: ${time2}ms - Same data: ${result1 === result2}`);
@@ -77,7 +77,7 @@ export default function TestCachePage(): JSX.Element {
     await cacheGet(
       key,
       () => mockApiCall('School Data', 500),
-      { ttl: 2000 } // 2 seconds
+      { ttl: 2000 }, // 2 seconds
     );
     addResult('✅ Data cached with 2s TTL');
     
@@ -90,7 +90,7 @@ export default function TestCachePage(): JSX.Element {
     await cacheGet(
       key,
       () => mockApiCall('School Data Fresh', 500),
-      { ttl: 2000 }
+      { ttl: 2000 },
     );
     const time = Date.now() - start;
     addResult(`✅ After expiration: ${time}ms (should be ~500ms)`);
@@ -107,18 +107,18 @@ export default function TestCachePage(): JSX.Element {
       cacheGet(
         generateCacheKey.students(schoolId),
         () => mockApiCall('Students Data', 300),
-        { tags: cacheTags.students(schoolId) }
+        { tags: cacheTags.students(schoolId) },
       ),
       cacheGet(
         generateCacheKey.buses(schoolId),
         () => mockApiCall('Buses Data', 300),
-        { tags: cacheTags.buses(schoolId) }
+        { tags: cacheTags.buses(schoolId) },
       ),
       cacheGet(
         generateCacheKey.drivers(schoolId),
         () => mockApiCall('Drivers Data', 300),
-        { tags: cacheTags.drivers(schoolId) }
-      )
+        { tags: cacheTags.drivers(schoolId) },
+      ),
     ]);
     addResult('✅ Cached students, buses, and drivers data');
     
@@ -131,7 +131,7 @@ export default function TestCachePage(): JSX.Element {
     await cacheGet(
       generateCacheKey.students(schoolId),
       () => mockApiCall('Students Data Fresh', 300),
-      { tags: cacheTags.students(schoolId) }
+      { tags: cacheTags.students(schoolId) },
     );
     const time = Date.now() - start;
     addResult(`✅ Students refetch: ${time}ms (should be ~300ms)`);
@@ -155,7 +155,7 @@ export default function TestCachePage(): JSX.Element {
         optimizedRoute: studentIds.reverse(),
         totalDistance: 15.7,
         estimatedTime: 25,
-        calculatedAt: new Date().toISOString()
+        calculatedAt: new Date().toISOString(),
       };
     };
     
@@ -163,7 +163,7 @@ export default function TestCachePage(): JSX.Element {
     const result1 = await cacheGet(
       key,
       mockRouteOptimization,
-      { ttl: 300000, tags: ['route-optimization', `school:${schoolId}`] }
+      { ttl: 300000, tags: ['route-optimization', `school:${schoolId}`] },
     );
     const time1 = Date.now() - start1;
     addResult(`✅ Route optimization: ${time1}ms - Distance: ${result1.totalDistance}km`);
@@ -173,7 +173,7 @@ export default function TestCachePage(): JSX.Element {
     const result2 = await cacheGet(
       key,
       mockRouteOptimization,
-      { ttl: 300000, tags: ['route-optimization', `school:${schoolId}`] }
+      { ttl: 300000, tags: ['route-optimization', `school:${schoolId}`] },
     );
     const time2 = Date.now() - start2;
     addResult(`✅ Cached route: ${time2}ms - Same result: ${result1.calculatedAt === result2.calculatedAt}`);
@@ -191,8 +191,8 @@ export default function TestCachePage(): JSX.Element {
         cacheGet(
           `test-memory-${i}`,
           () => mockApiCall(`Data ${i}`, 10),
-          { ttl: 60000 }
-        )
+          { ttl: 60000 },
+        ),
       );
     }
     

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { ReactNode } from 'react';
 import { useAuth } from '@/shared/contexts/AuthContext';
@@ -82,7 +82,7 @@ export function AuthGuard({
   fallback, 
   showFallback = true,
   loadingComponent,
-  redirectTo 
+  redirectTo, 
 }: AuthGuardProps) {
   const { isAuthenticated, loading } = useAuth();
 
@@ -113,7 +113,7 @@ export function RoleGuard({
   requireAll = false,
   fallback, 
   showFallback = true,
-  loadingComponent 
+  loadingComponent, 
 }: RoleGuardProps) {
   const { profile, loading, hasRole, hasAnyRole } = useAuth();
 
@@ -152,7 +152,7 @@ export function PermissionGuard({
   context,
   fallback, 
   showFallback = true,
-  loadingComponent 
+  loadingComponent, 
 }: PermissionGuardProps) {
   const { profile, loading } = useAuth();
 
@@ -237,7 +237,7 @@ export function IfPermission({
   permission, 
   children, 
   fallback, 
-  context 
+  context, 
 }: { 
   permission: Permission; 
   children: ReactNode; 
@@ -260,7 +260,7 @@ export function IfAnyPermission({
   permissions, 
   children, 
   fallback, 
-  context 
+  context, 
 }: { 
   permissions: Permission[]; 
   children: ReactNode; 

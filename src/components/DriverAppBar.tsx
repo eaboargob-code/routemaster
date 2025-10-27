@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Menu, Bell } from "lucide-react";
+import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Menu, Bell } from 'lucide-react';
 
 interface DriverAppBarProps {
   onOpenDrawer: () => void;
@@ -15,11 +15,11 @@ interface DriverAppBarProps {
   isOnline?: boolean;
 }
 
-export function DriverAppBar({ onOpenDrawer, onBellClick, unreadCount = 0, name = "Driver", avatarUrl, isOnline = true }: DriverAppBarProps) {
-  const initials = (name || "Driver")
-    .split(" ")
+export function DriverAppBar({ onOpenDrawer, onBellClick, unreadCount = 0, name = 'Driver', avatarUrl, isOnline = true }: DriverAppBarProps) {
+  const initials = (name || 'Driver')
+    .split(' ')
     .map((s) => s[0])
-    .join("")
+    .join('')
     .slice(0, 2)
     .toUpperCase();
 
@@ -52,7 +52,7 @@ export function DriverAppBar({ onOpenDrawer, onBellClick, unreadCount = 0, name 
           <Link href="/driver/profile" aria-label="Open profile" className="flex items-center">
             <Avatar className="h-7 w-7">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
-              <AvatarFallback>{initials || "DR"}</AvatarFallback>
+              <AvatarFallback>{initials || 'DR'}</AvatarFallback>
             </Avatar>
           </Link>
         </div>

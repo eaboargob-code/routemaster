@@ -1,12 +1,12 @@
 // Simplified useProfile hook without blocking operations
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
-import { doc, getDoc, onSnapshot } from "firebase/firestore";
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 
-export type UserRole = "admin" | "driver" | "supervisor" | "parent" | "superadmin";
+export type UserRole = 'admin' | 'driver' | 'supervisor' | 'parent' | 'superadmin';
 
 export interface UserProfile {
   uid: string;
@@ -66,7 +66,7 @@ export function useProfile() {
 
       try {
         // Simple profile resolution - just check usersIndex
-        const usersIndexRef = doc(db, "usersIndex", user.uid);
+        const usersIndexRef = doc(db, 'usersIndex', user.uid);
         const usersIndexSnap = await getDoc(usersIndexRef);
         
         if (usersIndexSnap.exists()) {
@@ -77,9 +77,9 @@ export function useProfile() {
             uid: user.uid,
             email: user.email,
             displayName: indexData.displayName || user.displayName || undefined,
-            role: indexData.role || "parent", // Default to parent
-            schoolId: indexData.schoolId || "default",
-            schoolName: indexData.schoolName || "Unknown School",
+            role: indexData.role || 'parent', // Default to parent
+            schoolId: indexData.schoolId || 'default',
+            schoolName: indexData.schoolName || 'Unknown School',
             active: indexData.active !== false, // Default to true
             pending: indexData.pending === true, // Default to false
             photoUrl: indexData.photoUrl,
@@ -89,7 +89,7 @@ export function useProfile() {
 
           // Set up real-time listener for the user's profile document in the school collection
           if (indexData.schoolId) {
-            const userProfileRef = doc(db, "schools", indexData.schoolId, "users", user.uid);
+            const userProfileRef = doc(db, 'schools', indexData.schoolId, 'users', user.uid);
             profileUnsubscribe = onSnapshot(userProfileRef, (profileSnap) => {
               const profileData = profileSnap.exists() ? profileSnap.data() : {};
               console.log('[useProfileSimple] Profile document updated:', profileData);
@@ -102,9 +102,9 @@ export function useProfile() {
                 // Ensure core fields from usersIndex are preserved
                 uid: user.uid,
                 email: user.email,
-                role: indexData.role || "parent",
-                schoolId: indexData.schoolId || "default",
-                schoolName: indexData.schoolName || "Unknown School",
+                role: indexData.role || 'parent',
+                schoolId: indexData.schoolId || 'default',
+                schoolName: indexData.schoolName || 'Unknown School',
               };
 
               setState({
@@ -140,9 +140,9 @@ export function useProfile() {
             uid: user.uid,
             email: user.email,
             displayName: user.displayName || undefined,
-            role: "parent",
-            schoolId: "default",
-            schoolName: "Default School",
+            role: 'parent',
+            schoolId: 'default',
+            schoolName: 'Default School',
             active: true,
             pending: true, // Mark as pending since they're not in the system
             supervisorMode: false,
@@ -188,7 +188,7 @@ export async function fetchProfile(user: FirebaseUser): Promise<UserProfile | nu
     console.log('[fetchProfile] Fetching profile for user:', user.uid);
     
     // Simple profile resolution - just check usersIndex
-    const usersIndexRef = doc(db, "usersIndex", user.uid);
+    const usersIndexRef = doc(db, 'usersIndex', user.uid);
     const usersIndexSnap = await getDoc(usersIndexRef);
     
     if (usersIndexSnap.exists()) {
@@ -199,9 +199,9 @@ export async function fetchProfile(user: FirebaseUser): Promise<UserProfile | nu
         uid: user.uid,
         email: user.email,
         displayName: indexData.displayName || user.displayName || undefined,
-        role: indexData.role || "parent",
-        schoolId: indexData.schoolId || "default",
-        schoolName: indexData.schoolName || "Unknown School",
+        role: indexData.role || 'parent',
+        schoolId: indexData.schoolId || 'default',
+        schoolName: indexData.schoolName || 'Unknown School',
         active: indexData.active !== false,
         pending: indexData.pending === true,
         photoUrl: indexData.photoUrl,
@@ -215,9 +215,9 @@ export async function fetchProfile(user: FirebaseUser): Promise<UserProfile | nu
         uid: user.uid,
         email: user.email,
         displayName: user.displayName || undefined,
-        role: "parent",
-        schoolId: "default",
-        schoolName: "Default School",
+        role: 'parent',
+        schoolId: 'default',
+        schoolName: 'Default School',
         active: true,
         pending: true,
         supervisorMode: false,

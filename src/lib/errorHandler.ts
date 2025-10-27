@@ -1,5 +1,5 @@
 // src/lib/errorHandler.ts
-import { toast } from "@/hooks/use-toast";
+import { toast } from '@/hooks/use-toast';
 
 export enum ErrorSeverity {
   LOW = 'low',
@@ -55,7 +55,7 @@ class ErrorHandler {
     showUserNotifications: true,
     enableReporting: true,
     logLevel: 'error',
-    environment: 'development'
+    environment: 'development',
   };
 
   private constructor() {
@@ -81,7 +81,7 @@ class ErrorHandler {
         new Error(event.reason?.message || 'Unhandled promise rejection'),
         ErrorCategory.UNKNOWN,
         ErrorSeverity.HIGH,
-        { action: 'unhandled_promise_rejection' }
+        { action: 'unhandled_promise_rejection' },
       );
     });
 
@@ -95,8 +95,8 @@ class ErrorHandler {
           action: 'global_error',
           filename: event.filename,
           lineno: event.lineno,
-          colno: event.colno
-        }
+          colno: event.colno,
+        },
       );
     });
   }
@@ -105,7 +105,7 @@ class ErrorHandler {
     error: Error,
     category: ErrorCategory = ErrorCategory.UNKNOWN,
     severity: ErrorSeverity = ErrorSeverity.MEDIUM,
-    context: ErrorContext = {}
+    context: ErrorContext = {},
   ): string {
     const errorId = this.generateErrorId();
     
@@ -118,7 +118,7 @@ class ErrorHandler {
       context,
       timestamp: new Date(),
       userAgent: navigator.userAgent,
-      url: window.location.href
+      url: window.location.href,
     };
 
     // Add to queue
@@ -159,21 +159,21 @@ class ErrorHandler {
       severity: error.severity,
       context: error.context,
       timestamp: error.timestamp,
-      stack: error.originalError.stack
+      stack: error.originalError.stack,
     });
   }
 
   private getLogLevel(severity: ErrorSeverity): 'error' | 'warn' | 'info' {
     switch (severity) {
-      case ErrorSeverity.CRITICAL:
-      case ErrorSeverity.HIGH:
-        return 'error';
-      case ErrorSeverity.MEDIUM:
-        return 'warn';
-      case ErrorSeverity.LOW:
-        return 'info';
-      default:
-        return 'error';
+    case ErrorSeverity.CRITICAL:
+    case ErrorSeverity.HIGH:
+      return 'error';
+    case ErrorSeverity.MEDIUM:
+      return 'warn';
+    case ErrorSeverity.LOW:
+      return 'info';
+    default:
+      return 'error';
     }
   }
 
@@ -190,31 +190,31 @@ class ErrorHandler {
     }
 
     toast({
-      variant: "destructive",
-      title: "Something went wrong",
+      variant: 'destructive',
+      title: 'Something went wrong',
       description: userMessage,
-      duration: error.severity === ErrorSeverity.CRITICAL ? 10000 : 5000
+      duration: error.severity === ErrorSeverity.CRITICAL ? 10000 : 5000,
     });
   }
 
   private getUserFriendlyMessage(error: AppError): string {
     switch (error.category) {
-      case ErrorCategory.NETWORK:
-        return "Network connection issue. Please check your internet connection and try again.";
-      case ErrorCategory.AUTHENTICATION:
-        return "Authentication failed. Please sign in again.";
-      case ErrorCategory.PERMISSION:
-        return "You don't have permission to perform this action.";
-      case ErrorCategory.VALIDATION:
-        return "Please check your input and try again.";
-      case ErrorCategory.FIRESTORE:
-        return "Database error. Please try again in a moment.";
-      case ErrorCategory.GEOLOCATION:
-        return "Location access is required for this feature.";
-      case ErrorCategory.QR_SCANNER:
-        return "QR code scanning failed. Please try again.";
-      default:
-        return "An unexpected error occurred. Please try again.";
+    case ErrorCategory.NETWORK:
+      return 'Network connection issue. Please check your internet connection and try again.';
+    case ErrorCategory.AUTHENTICATION:
+      return 'Authentication failed. Please sign in again.';
+    case ErrorCategory.PERMISSION:
+      return "You don't have permission to perform this action.";
+    case ErrorCategory.VALIDATION:
+      return 'Please check your input and try again.';
+    case ErrorCategory.FIRESTORE:
+      return 'Database error. Please try again in a moment.';
+    case ErrorCategory.GEOLOCATION:
+      return 'Location access is required for this feature.';
+    case ErrorCategory.QR_SCANNER:
+      return 'QR code scanning failed. Please try again.';
+    default:
+      return 'An unexpected error occurred. Please try again.';
     }
   }
 
@@ -228,7 +228,7 @@ class ErrorHandler {
           category: error.category,
           severity: error.severity,
           message: error.message,
-          context: error.context
+          context: error.context,
         });
       } catch (e) {
         console.warn('Failed to report error to analytics:', e);
@@ -271,7 +271,7 @@ class ErrorHandler {
     byCategory: Record<ErrorCategory, number>;
     bySeverity: Record<ErrorSeverity, number>;
     recent: AppError[];
-  } {
+    } {
     const byCategory = {} as Record<ErrorCategory, number>;
     const bySeverity = {} as Record<ErrorSeverity, number>;
 
@@ -289,7 +289,7 @@ class ErrorHandler {
       total: this.errorQueue.length,
       byCategory,
       bySeverity,
-      recent: this.errorQueue.slice(-10) // Last 10 errors
+      recent: this.errorQueue.slice(-10), // Last 10 errors
     };
   }
 
@@ -317,7 +317,7 @@ export function handleError(
   error: Error,
   category?: ErrorCategory,
   severity?: ErrorSeverity,
-  context?: ErrorContext
+  context?: ErrorContext,
 ): string {
   return errorHandler.handleError(error, category, severity, context);
 }

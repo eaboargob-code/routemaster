@@ -27,7 +27,7 @@ export function OptimisticActionButton({
   errorText,
   className = '',
   disabled = false,
-  rollbackOnError = true
+  rollbackOnError = true,
 }: OptimisticActionButtonProps) {
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [optimisticId, setOptimisticId] = useState<string | null>(null);
@@ -87,14 +87,14 @@ export function OptimisticActionButton({
 
   const getButtonText = () => {
     switch (state) {
-      case 'loading':
-        return loadingText;
-      case 'success':
-        return successText || children;
-      case 'error':
-        return errorText || children;
-      default:
-        return children;
+    case 'loading':
+      return loadingText;
+    case 'success':
+      return successText || children;
+    case 'error':
+      return errorText || children;
+    default:
+      return children;
     }
   };
 
@@ -102,14 +102,14 @@ export function OptimisticActionButton({
     const baseClass = `px-4 py-2 rounded-md font-medium transition-all duration-200 ${className}`;
     
     switch (state) {
-      case 'loading':
-        return `${baseClass} bg-blue-500 text-white cursor-not-allowed opacity-75`;
-      case 'success':
-        return `${baseClass} bg-green-500 text-white`;
-      case 'error':
-        return `${baseClass} bg-red-500 text-white`;
-      default:
-        return `${baseClass} bg-blue-600 hover:bg-blue-700 text-white ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`;
+    case 'loading':
+      return `${baseClass} bg-blue-500 text-white cursor-not-allowed opacity-75`;
+    case 'success':
+      return `${baseClass} bg-green-500 text-white`;
+    case 'error':
+      return `${baseClass} bg-red-500 text-white`;
+    default:
+      return `${baseClass} bg-blue-600 hover:bg-blue-700 text-white ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`;
     }
   };
 
@@ -152,7 +152,7 @@ export function OptimisticList<T extends { id: string }>({
   renderEmpty,
   renderLoading,
   renderError,
-  className = ''
+  className = '',
 }: OptimisticListProps<T>) {
   const {
     data,
@@ -161,12 +161,12 @@ export function OptimisticList<T extends { id: string }>({
     optimisticUpdates,
     addOptimisticUpdate,
     removeOptimisticUpdate,
-    rollbackOptimisticUpdate
+    rollbackOptimisticUpdate,
   } = useRealtimeCollection<T>(collectionName, {
     filters,
     orderBy,
     limit,
-    enableOptimistic: true
+    enableOptimistic: true,
   });
 
   if (isLoading && renderLoading) {
@@ -188,7 +188,7 @@ export function OptimisticList<T extends { id: string }>({
     <div className={`optimistic-list ${className}`}>
       {safeData.map(item => {
         const isOptimistic = Array.from(optimisticUpdates.keys()).some(id => 
-          optimisticUpdates.get(id)?.data?.id === item.id
+          optimisticUpdates.get(id)?.data?.id === item.id,
         );
         
         return (
@@ -197,7 +197,7 @@ export function OptimisticList<T extends { id: string }>({
             className={`optimistic-list-item ${isOptimistic ? 'optimistic-pending' : ''}`}
             style={{
               opacity: isOptimistic ? 0.7 : 1,
-              transition: 'opacity 0.2s ease-in-out'
+              transition: 'opacity 0.2s ease-in-out',
             }}
           >
             {renderItem(item, isOptimistic)}
@@ -228,7 +228,7 @@ export function OptimisticForm({
   collectionName,
   children,
   onOptimisticUpdate,
-  resetOnSuccess = true
+  resetOnSuccess = true,
 }: OptimisticFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<Error | null>(null);
@@ -329,13 +329,13 @@ export function OptimisticDataDisplay<T>({
   renderData,
   renderLoading,
   renderError,
-  enableOptimistic = true
+  enableOptimistic = true,
 }: OptimisticDataDisplayProps<T>) {
   const {
     data,
     isLoading,
     error,
-    addOptimisticUpdate
+    addOptimisticUpdate,
   } = useRealtimeDocument<T>(collectionName, documentId, enableOptimistic);
 
   // Check if this document has pending optimistic updates
@@ -379,7 +379,7 @@ export function OptimisticBatchActions({
   selectedItems,
   onBatchAction,
   actions,
-  className = ''
+  className = '',
 }: OptimisticBatchActionsProps) {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
@@ -395,7 +395,7 @@ export function OptimisticBatchActions({
       getErrorHandler().handleError(error as Error, {
         context: 'batch_action',
         actionId,
-        itemCount: selectedItems.length
+        itemCount: selectedItems.length,
       });
     } finally {
       setLoadingAction(null);
@@ -422,11 +422,11 @@ export function OptimisticBatchActions({
               className={`
                 px-3 py-1 rounded text-sm font-medium transition-colors
                 ${action.variant === 'danger' 
-                  ? 'bg-red-600 hover:bg-red-700 text-white' 
-                  : action.variant === 'secondary'
-                  ? 'bg-gray-600 hover:bg-gray-700 text-white'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
-                }
+              ? 'bg-red-600 hover:bg-red-700 text-white' 
+              : action.variant === 'secondary'
+                ? 'bg-gray-600 hover:bg-gray-700 text-white'
+                : 'bg-blue-600 hover:bg-blue-700 text-white'
+            }
                 ${loadingAction ? 'opacity-50 cursor-not-allowed' : ''}
               `}
             >
@@ -460,7 +460,7 @@ export function OptimisticToast({
   type,
   onDismiss,
   autoHide = true,
-  duration = 3000
+  duration = 3000,
 }: OptimisticToastProps) {
   useEffect(() => {
     if (autoHide && type !== 'pending') {
@@ -476,14 +476,14 @@ export function OptimisticToast({
     const baseClass = 'fixed bottom-4 right-4 px-4 py-3 rounded-md shadow-lg z-50 transition-all duration-300';
     
     switch (type) {
-      case 'success':
-        return `${baseClass} bg-green-500 text-white`;
-      case 'error':
-        return `${baseClass} bg-red-500 text-white`;
-      case 'pending':
-        return `${baseClass} bg-blue-500 text-white`;
-      default:
-        return `${baseClass} bg-gray-500 text-white`;
+    case 'success':
+      return `${baseClass} bg-green-500 text-white`;
+    case 'error':
+      return `${baseClass} bg-red-500 text-white`;
+    case 'pending':
+      return `${baseClass} bg-blue-500 text-white`;
+    default:
+      return `${baseClass} bg-gray-500 text-white`;
     }
   };
 

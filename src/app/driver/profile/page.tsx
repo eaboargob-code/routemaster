@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useProfile } from "@/lib/useProfileSimple";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { User } from "lucide-react";
-import { collection, query, where, getDocs, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { getRouteById } from "@/lib/firestoreQueries";
-import { Bus, Route as RouteIcon } from "lucide-react";
+import { useProfile } from '@/lib/useProfileSimple';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { User } from 'lucide-react';
+import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { getRouteById } from '@/lib/firestoreQueries';
+import { Bus, Route as RouteIcon } from 'lucide-react';
 
 export default function DriverProfilePage(): JSX.Element {
   const { user, profile, loading: profileLoading } = useProfile();
@@ -39,9 +39,9 @@ export default function DriverProfilePage(): JSX.Element {
     const load = async () => {
       if (!user?.uid || !profile?.schoolId) return;
       const busQ = query(
-        collection(db, "schools", profile.schoolId, "buses"),
-        where("driverId", "==", user.uid),
-        limit(1)
+        collection(db, 'schools', profile.schoolId, 'buses'),
+        where('driverId', '==', user.uid),
+        limit(1),
       );
       const busSnap = await getDocs(busQ);
       if (busSnap.empty) {
@@ -151,7 +151,7 @@ export default function DriverProfilePage(): JSX.Element {
               <Avatar className="h-20 w-20">
                 <AvatarImage 
                   src={profile.photoUrl} 
-                  alt={profile.displayName || "Profile"} 
+                  alt={profile.displayName || 'Profile'} 
                 />
                 <AvatarFallback>
                   <User className="h-8 w-8" />
@@ -165,7 +165,7 @@ export default function DriverProfilePage(): JSX.Element {
             <div className="space-y-2">
               <Label>Display Name</Label>
               <p className="text-sm py-2 px-3 bg-muted rounded-md">
-                {profile.displayName || "Not set"}
+                {profile.displayName || 'Not set'}
               </p>
             </div>
 
@@ -179,7 +179,7 @@ export default function DriverProfilePage(): JSX.Element {
             <div className="space-y-2">
               <Label>Phone Number</Label>
               <p className="text-sm py-2 px-3 bg-muted rounded-md">
-                {profile.phoneNumber || "Not set"}
+                {profile.phoneNumber || 'Not set'}
               </p>
             </div>
 
@@ -221,11 +221,11 @@ export default function DriverProfilePage(): JSX.Element {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Plate:</span>
-                    <span className="font-medium">{bus.plate || "N/A"}</span>
+                    <span className="font-medium">{bus.plate || 'N/A'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Capacity:</span>
-                    <span className="font-medium">{(bus as any).capacity || "N/A"} seats</span>
+                    <span className="font-medium">{(bus as any).capacity || 'N/A'} seats</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Status:</span>

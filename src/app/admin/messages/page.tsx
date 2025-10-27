@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React from 'react';
 
@@ -8,9 +8,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { MessageSquare } from "lucide-react";
+} from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { MessageSquare } from 'lucide-react';
 
 export default function MessagesPage(): JSX.Element {
   // TODO: Implement the logic for this page.
@@ -21,7 +21,7 @@ export default function MessagesPage(): JSX.Element {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <MessageSquare />
+          <MessageSquare />
             My Inbox
         </CardTitle>
         <CardDescription>

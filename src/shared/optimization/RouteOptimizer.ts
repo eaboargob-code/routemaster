@@ -101,7 +101,7 @@ export class RouteOptimizerService {
   async getDistance(
     coord1: Coordinates, 
     coord2: Coordinates, 
-    useGoogleMaps: boolean = false
+    useGoogleMaps: boolean = false,
   ): Promise<{ distance: number; duration: number }> {
     const cacheKey = this.getDistanceCacheKey(coord1, coord2);
     const now = Date.now();
@@ -142,7 +142,7 @@ export class RouteOptimizerService {
    */
   private async getGoogleMapsDistance(
     coord1: Coordinates, 
-    coord2: Coordinates
+    coord2: Coordinates,
   ): Promise<{ distance: number; duration: number }> {
     return trackOperation('routeOptimizer:googleMaps', 'network', async () => {
       // This is a placeholder - implement actual Google Maps API call
@@ -162,7 +162,7 @@ export class RouteOptimizerService {
    */
   async buildDistanceMatrix(
     stops: RouteStop[], 
-    useGoogleMaps: boolean = false
+    useGoogleMaps: boolean = false,
   ): Promise<number[][]> {
     return trackOperation('routeOptimizer:buildMatrix', 'calculation', async () => {
       const matrix: number[][] = [];
@@ -182,7 +182,7 @@ export class RouteOptimizerService {
               // Use direct Haversine calculation without async overhead
               matrix[i][j] = this.calculateHaversineDistance(
                 stops[i].coordinates,
-                stops[j].coordinates
+                stops[j].coordinates,
               );
             }
           }
@@ -202,10 +202,10 @@ export class RouteOptimizerService {
               this.getDistance(
                 stops[i].coordinates,
                 stops[j].coordinates,
-                useGoogleMaps
+                useGoogleMaps,
               ).then(({ distance }) => {
                 matrix[i][j] = distance;
-              })
+              }),
             );
           }
         }
@@ -222,7 +222,7 @@ export class RouteOptimizerService {
   optimizeRouteNearestNeighbor(
     stops: RouteStop[],
     distanceMatrix: number[][],
-    startIndex: number = 0
+    startIndex: number = 0,
   ): OptimizedRoute {
     return trackOperation('routeOptimizer:nearestNeighbor', 'calculation', () => {
       if (stops.length <= 1) {
@@ -281,7 +281,7 @@ export class RouteOptimizerService {
   optimizeRoute2Opt(
     stops: RouteStop[],
     distanceMatrix: number[][],
-    maxIterations: number = 100
+    maxIterations: number = 100,
   ): OptimizedRoute {
     return trackOperation('routeOptimizer:2opt', 'calculation', () => {
       if (stops.length <= 3) {
@@ -289,9 +289,9 @@ export class RouteOptimizerService {
       }
 
       // Start with nearest neighbor solution
-      let currentRoute = this.optimizeRouteNearestNeighbor(stops, distanceMatrix);
+      const currentRoute = this.optimizeRouteNearestNeighbor(stops, distanceMatrix);
       let currentOrder = currentRoute.stops.map(stop => 
-        stops.findIndex(s => s.id === stop.id)
+        stops.findIndex(s => s.id === stop.id),
       );
 
       let improved = true;
@@ -315,7 +315,7 @@ export class RouteOptimizerService {
               currentRoute.segments = this.buildRouteSegments(
                 currentRoute.stops, 
                 distanceMatrix, 
-                newOrder
+                newOrder,
               );
               improved = true;
             }
@@ -325,7 +325,7 @@ export class RouteOptimizerService {
 
       currentRoute.optimizationScore = this.calculateOptimizationScore(
         currentRoute.stops, 
-        currentRoute.totalDistance
+        currentRoute.totalDistance,
       );
 
       return currentRoute;
@@ -365,7 +365,7 @@ export class RouteOptimizerService {
   private buildRouteSegments(
     stops: RouteStop[], 
     distanceMatrix: number[][], 
-    order: number[]
+    order: number[],
   ): RouteSegment[] {
     const segments: RouteSegment[] = [];
     
@@ -400,7 +400,7 @@ export class RouteOptimizerService {
    */
   async optimizeRouteCached(
     stops: RouteStop[],
-    options: RouteOptimizationOptions = {}
+    options: RouteOptimizationOptions = {},
   ): Promise<OptimizedRoute> {
     const {
       enableCache = true,
@@ -421,7 +421,7 @@ export class RouteOptimizerService {
       {
         ttl: cacheTimeout,
         tags: ['routes', 'optimization'],
-      }
+      },
     );
   }
 
@@ -430,7 +430,7 @@ export class RouteOptimizerService {
    */
   private async optimizeRouteInternal(
     stops: RouteStop[],
-    options: RouteOptimizationOptions
+    options: RouteOptimizationOptions,
   ): Promise<OptimizedRoute> {
     return trackOperation('routeOptimizer:optimize', 'calculation', async () => {
       if (stops.length === 0) {
@@ -451,7 +451,7 @@ export class RouteOptimizerService {
       // Build distance matrix
       const distanceMatrix = await this.buildDistanceMatrix(
         limitedStops, 
-        options.avoidTraffic
+        options.avoidTraffic,
       );
 
       // Choose optimization algorithm based on stop count

@@ -68,7 +68,7 @@ export default function TestAudioPage(): JSX.Element {
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium">Audio Enabled</span>
               <Button
-                variant={isEnabled ? "default" : "outline"}
+                variant={isEnabled ? 'default' : 'outline'}
                 size="sm"
                 onClick={toggleAudio}
                 className="flex items-center gap-2"

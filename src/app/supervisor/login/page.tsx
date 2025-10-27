@@ -1,22 +1,22 @@
 
-"use client";
+'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -24,15 +24,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
-import { Eye } from "lucide-react";
-import Link from "next/link";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { Eye } from 'lucide-react';
+import Link from 'next/link';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  email: z.string().email({ message: 'Invalid email address.' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -45,8 +45,8 @@ export default function SupervisorLoginPage(): JSX.Element {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
     },
   });
 
@@ -54,13 +54,13 @@ export default function SupervisorLoginPage(): JSX.Element {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      router.replace("/supervisor");
+      router.replace('/supervisor');
     } catch (error) {
-      console.error("Login failed:", error);
+      console.error('Login failed:', error);
       toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "Invalid credentials. Please try again.",
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Invalid credentials. Please try again.',
       });
     } finally {
       setIsLoading(false);
@@ -72,7 +72,7 @@ export default function SupervisorLoginPage(): JSX.Element {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Eye className="h-6 w-6 text-primary" />
+            <Eye className="h-6 w-6 text-primary" />
           </div>
           <CardTitle className="text-2xl font-bold">RouteMaster Supervisor</CardTitle>
           <CardDescription>Enter your credentials to access the supervisor portal.</CardDescription>
@@ -107,16 +107,16 @@ export default function SupervisorLoginPage(): JSX.Element {
                 )}
               />
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing In..." : "Sign In"}
+                {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
           </Form>
-           <div className="mt-4 text-center text-sm">
-            Are you an admin?{" "}
+          <div className="mt-4 text-center text-sm">
+            Are you an admin?{' '}
             <Link href="/login" className="underline">
                 Go to Admin Login
             </Link>
-           </div>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -106,7 +106,7 @@ class PWAManagerService {
         console.log('[PWA] No existing service worker found, registering firebase-messaging-sw.js...');
         this.registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', {
           scope: '/',
-          updateViaCache: 'none'
+          updateViaCache: 'none',
         });
       } else {
         console.log('[PWA] Using existing service worker registration:', this.registration);
@@ -269,14 +269,14 @@ class PWAManagerService {
       return { 
         success: true, 
         result: result.outcome, 
-        message: `Install prompt ${result.outcome}` 
+        message: `Install prompt ${result.outcome}`, 
       };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('[PWA] Install prompt failed:', errorMessage);
       return { 
         success: false, 
-        message: `Install prompt failed: ${errorMessage}` 
+        message: `Install prompt failed: ${errorMessage}`, 
       };
     }
   }
@@ -290,7 +290,7 @@ class PWAManagerService {
       isInstallable: !!this.installPrompt,
       isUpdateAvailable: !!(this.registration?.waiting),
       isOnline: navigator.onLine,
-      installPrompt: this.installPrompt
+      installPrompt: this.installPrompt,
     };
   }
 
@@ -361,7 +361,7 @@ class PWAManagerService {
     // Initialize listener maps
     const eventTypes: PWAEventType[] = [
       'installed', 'installable', 'updateavailable', 
-      'updated', 'offline', 'online', 'error'
+      'updated', 'offline', 'online', 'error',
     ];
     
     eventTypes.forEach(type => {
@@ -443,7 +443,7 @@ export function getPWAManager(): PWAManagerService {
 
 export function usePWA() {
   const [status, setStatus] = useState<PWAStatus>(() => 
-    getPWAManager().getStatus()
+    getPWAManager().getStatus(),
   );
   const [isLoading, setIsLoading] = useState(true);
 
@@ -510,6 +510,6 @@ export function usePWA() {
     isLoading,
     install,
     update,
-    checkForUpdates
+    checkForUpdates,
   };
 }

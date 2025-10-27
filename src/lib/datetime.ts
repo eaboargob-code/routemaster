@@ -16,6 +16,6 @@ export function relativeFrom(v?: Timestamp | { toMillis: () => number } | Date |
   const d = fromAnyTs(v);
   if (!d) return '';
   const ms = Date.now() - d.getTime();
-  if (ms < 60_000) return "just now";
+  if (ms < 60_000) return 'just now';
   return formatDistanceToNow(d, { addSuffix: true });
 }

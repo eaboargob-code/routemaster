@@ -6,7 +6,7 @@ import {
   estimateTravelTime,
   type StudentLocation,
   type DriverLocation,
-  type SchoolLocation 
+  type SchoolLocation, 
 } from '../../../lib/routeOptimization';
 
 interface DriverRouteETARequest {
@@ -38,14 +38,14 @@ export async function POST(request: NextRequest) {
     if (!driverLocation?.latitude || !driverLocation?.longitude) {
       return NextResponse.json(
         { error: 'Invalid driver location' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!targetStudentId || !tripId || !schoolId) {
       return NextResponse.json(
         { error: 'Missing required parameters' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     if (passengersSnap.empty) {
       return NextResponse.json(
         { error: 'No passengers found for trip' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -74,15 +74,15 @@ export async function POST(request: NextRequest) {
         const location = student?.pickupLat && student?.pickupLng 
           ? { lat: student.pickupLat, lng: student.pickupLng }
           : student?.homeLat && student?.homeLng 
-          ? { lat: student.homeLat, lng: student.homeLng }
-          : null;
+            ? { lat: student.homeLat, lng: student.homeLng }
+            : null;
         
         if (location) {
           students.push({
             id: passengerData.studentId,
             latitude: location.lat,
             longitude: location.lng,
-            status: passengerData.status || 'pending'
+            status: passengerData.status || 'pending',
           });
         }
       }
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     if (students.length === 0) {
       return NextResponse.json(
         { error: 'No valid student locations found' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -102,14 +102,14 @@ export async function POST(request: NextRequest) {
     if (!schoolSnap.exists) {
       return NextResponse.json(
         { error: 'School not found' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const schoolData = schoolSnap.data();
     const schoolLocation: SchoolLocation = {
       latitude: schoolData?.latitude || schoolData?.lat || 0,
-      longitude: schoolData?.longitude || schoolData?.lng || 0
+      longitude: schoolData?.longitude || schoolData?.lng || 0,
     };
 
     // Find the target student
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
     if (!targetStudent) {
       return NextResponse.json(
         { error: 'Target student not found in trip' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
     if (optimizedStops.length === 0) {
       return NextResponse.json(
         { error: 'No valid route found' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
     if (targetStopIndex === -1) {
       return NextResponse.json(
         { error: 'Target student not found in route' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
         currentLocation.latitude,
         currentLocation.longitude,
         stop.student.latitude,
-        stop.student.longitude
+        stop.student.longitude,
       );
       
       totalDistance += distanceToStop;
@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
       // Update current location to this stop
       currentLocation = {
         latitude: stop.student.latitude,
-        longitude: stop.student.longitude
+        longitude: stop.student.longitude,
       };
       
       // Count stops before target (excluding the target itself)
@@ -188,8 +188,8 @@ export async function POST(request: NextRequest) {
         totalStops: optimizedStops.length,
         currentStopIndex: startIndex,
         targetStopIndex,
-        remainingDistance: totalDistance
-      }
+        remainingDistance: totalDistance,
+      },
     };
 
     return NextResponse.json(result);
@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
     console.error('Driver Route ETA API error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

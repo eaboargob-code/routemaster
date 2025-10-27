@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Building2, 
   MapPin, 
@@ -21,10 +21,10 @@ import {
   Route,
   Calendar,
   Activity,
-  Settings
-} from "lucide-react";
-import { getSchoolProfile, getSchoolLocation, setSchoolProfile, setSchoolLocation } from "@/lib/superadmin/firestore";
-import { toast } from "@/hooks/use-toast";
+  Settings,
+} from 'lucide-react';
+import { getSchoolProfile, getSchoolLocation, setSchoolProfile, setSchoolLocation } from '@/lib/superadmin/firestore';
+import { toast } from '@/hooks/use-toast';
 
 interface School {
   id: string;
@@ -68,7 +68,7 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
     principalEmail: '',
     status: 'setup',
     description: '',
-    website: ''
+    website: '',
   });
   const [newSchoolId, setNewSchoolId] = useState<string>('');
 
@@ -84,7 +84,7 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
           // Load profile and location docs
           const [profile, location] = await Promise.all([
             getSchoolProfile(school.id),
-            getSchoolLocation(school.id)
+            getSchoolLocation(school.id),
           ]);
           if (profile) {
             merged = {
@@ -111,8 +111,8 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
           }
           setFormData(merged);
         } catch (err) {
-          console.error("Failed to load school details", err);
-          toast({ title: "Failed to load details", description: String(err), variant: "destructive" });
+          console.error('Failed to load school details', err);
+          toast({ title: 'Failed to load details', description: String(err), variant: 'destructive' });
           setFormData(school);
         } finally {
           setLoading(false);
@@ -130,7 +130,7 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
           principalEmail: '',
           status: 'setup',
           description: '',
-          website: ''
+          website: '',
         });
         setNewSchoolId('');
       }
@@ -163,16 +163,16 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
           setSchoolProfile(school.id, profile),
           setSchoolLocation(school.id, location),
         ]);
-        toast({ title: "Saved", description: "School details updated." });
+        toast({ title: 'Saved', description: 'School details updated.' });
       } else {
         // Delegate create to parent if in create mode
         await onSave({ id: newSchoolId.trim(), ...formData });
-        toast({ title: "Created", description: "School created." });
+        toast({ title: 'Created', description: 'School created.' });
       }
       onClose();
     } catch (error) {
       console.error('Error saving school:', error);
-      toast({ title: "Save failed", description: String(error), variant: "destructive" });
+      toast({ title: 'Save failed', description: String(error), variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -183,10 +183,10 @@ export function SchoolDetailsModal({ school, isOpen, onClose, onSave, mode }: Sc
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case "active": return "default";
-      case "inactive": return "secondary";
-      case "setup": return "outline";
-      default: return "outline";
+    case 'active': return 'default';
+    case 'inactive': return 'secondary';
+    case 'setup': return 'outline';
+    default: return 'outline';
     }
   };
 

@@ -21,7 +21,7 @@ import {
   AlertTriangle,
   Download,
   Upload,
-  QrCode
+  QrCode,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supervisorModeService, isDriverSupervisorActive } from '@/lib/supervisorMode';
@@ -186,7 +186,7 @@ export const BulkQROperations: React.FC<BulkQROperationsProps> = ({
       const result = await supervisorModeService.performBulkOperation(
         operationsData,
         tripId,
-        undefined // Location can be added here if available
+        undefined, // Location can be added here if available
       );
 
       // Update operation statuses based on results
@@ -266,7 +266,7 @@ export const BulkQROperations: React.FC<BulkQROperationsProps> = ({
         op.status,
         op.error || '',
         op.timestamp ? new Date(op.timestamp).toISOString() : '',
-      ])
+      ]),
     ].map(row => row.join(',')).join('\n');
 
     const blob = new Blob([csvData], { type: 'text/csv' });
@@ -283,14 +283,14 @@ export const BulkQROperations: React.FC<BulkQROperationsProps> = ({
   // Get status icon
   const getStatusIcon = (status: BulkOperation['status']) => {
     switch (status) {
-      case 'completed':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'failed':
-        return <XCircle className="h-4 w-4 text-red-500" />;
-      case 'processing':
-        return <QrCode className="h-4 w-4 text-blue-500 animate-pulse" />;
-      default:
-        return <QrCode className="h-4 w-4 text-gray-500" />;
+    case 'completed':
+      return <CheckCircle className="h-4 w-4 text-green-500" />;
+    case 'failed':
+      return <XCircle className="h-4 w-4 text-red-500" />;
+    case 'processing':
+      return <QrCode className="h-4 w-4 text-blue-500 animate-pulse" />;
+    default:
+      return <QrCode className="h-4 w-4 text-gray-500" />;
     }
   };
 
@@ -466,8 +466,8 @@ export const BulkQROperations: React.FC<BulkQROperationsProps> = ({
                     <div className="flex items-center gap-2">
                       <Badge variant={
                         operation.status === 'completed' ? 'default' :
-                        operation.status === 'failed' ? 'destructive' :
-                        operation.status === 'processing' ? 'secondary' : 'outline'
+                          operation.status === 'failed' ? 'destructive' :
+                            operation.status === 'processing' ? 'secondary' : 'outline'
                       }>
                         {operation.status}
                       </Badge>

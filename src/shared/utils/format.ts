@@ -12,7 +12,7 @@
 export function formatCurrency(
   amount: number,
   currency: string = 'USD',
-  locale: string = 'en-US'
+  locale: string = 'en-US',
 ): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -40,7 +40,7 @@ export function formatNumber(num: number, locale: string = 'en-US'): string {
 export function formatPercentage(
   value: number,
   decimals: number = 1,
-  locale: string = 'en-US'
+  locale: string = 'en-US',
 ): string {
   return new Intl.NumberFormat(locale, {
     style: 'percent',
@@ -157,7 +157,7 @@ export function formatList(items: string[], conjunction: string = 'and'): string
 export function formatName(
   firstName?: string | null,
   lastName?: string | null,
-  fallback: string = 'Unknown'
+  fallback: string = 'Unknown',
 ): string {
   const first = firstName?.trim();
   const last = lastName?.trim();
@@ -189,7 +189,7 @@ export function formatAddress(address: {
     address.street,
     address.city,
     address.state && address.zipCode ? `${address.state} ${address.zipCode}` : address.state || address.zipCode,
-    address.country
+    address.country,
   ].filter(Boolean);
   
   return parts.join(', ');

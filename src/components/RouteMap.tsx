@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
@@ -17,7 +17,7 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  Phone
+  Phone,
 } from 'lucide-react';
 import { 
   StudentLocation, 
@@ -26,7 +26,7 @@ import {
   OptimizedStop, 
   optimizeRoute, 
   getRouteStatistics,
-  getNextStop
+  getNextStop,
 } from '@/lib/routeOptimization';
 
 // Fix for default markers in Leaflet with Next.js
@@ -113,7 +113,7 @@ export function RouteMap({
   currentStopIndex = 0,
   onNavigateToStop,
   onCallParent,
-  className = ""
+  className = '',
 }: RouteMapProps) {
   // Validate school location coordinates
   const isValidLocation = schoolLocation && 
@@ -151,35 +151,35 @@ export function RouteMap({
   // Get status badge for passenger status
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'boarded':
-        return (
-          <Badge variant="default" className="bg-green-100 text-green-800">
-            <CheckCircle className="h-3 w-3 mr-1" />
+    case 'boarded':
+      return (
+        <Badge variant="default" className="bg-green-100 text-green-800">
+          <CheckCircle className="h-3 w-3 mr-1" />
             Boarded
-          </Badge>
-        );
-      case 'dropped':
-        return (
-          <Badge variant="default" className="bg-blue-100 text-blue-800">
-            <CheckCircle className="h-3 w-3 mr-1" />
+        </Badge>
+      );
+    case 'dropped':
+      return (
+        <Badge variant="default" className="bg-blue-100 text-blue-800">
+          <CheckCircle className="h-3 w-3 mr-1" />
             Dropped
-          </Badge>
-        );
-      case 'absent':
-        return (
-          <Badge variant="destructive" className="bg-red-100 text-red-800">
-            <XCircle className="h-3 w-3 mr-1" />
+        </Badge>
+      );
+    case 'absent':
+      return (
+        <Badge variant="destructive" className="bg-red-100 text-red-800">
+          <XCircle className="h-3 w-3 mr-1" />
             Absent
-          </Badge>
-        );
-      case 'pending':
-      default:
-        return (
-          <Badge variant="outline" className="bg-yellow-100 text-yellow-800">
-            <Clock className="h-3 w-3 mr-1" />
+        </Badge>
+      );
+    case 'pending':
+    default:
+      return (
+        <Badge variant="outline" className="bg-yellow-100 text-yellow-800">
+          <Clock className="h-3 w-3 mr-1" />
             Pending
-          </Badge>
-        );
+        </Badge>
+      );
     }
   };
 
@@ -195,14 +195,14 @@ export function RouteMap({
     }
     
     switch (status) {
-      case 'boarded':
-        return pickedUpIcon;
-      case 'dropped':
-        return pickedUpIcon;
-      case 'absent':
-        return createCustomIcon('#f59e0b', '✗');
-      default:
-        return studentIcon;
+    case 'boarded':
+      return pickedUpIcon;
+    case 'dropped':
+      return pickedUpIcon;
+    case 'absent':
+      return createCustomIcon('#f59e0b', '✗');
+    default:
+      return studentIcon;
     }
   };
 
@@ -215,12 +215,12 @@ export function RouteMap({
         typeof s.lat === 'number' && 
         typeof s.lng === 'number' && 
         !isNaN(s.lat) && 
-        !isNaN(s.lng)
+        !isNaN(s.lng),
       );
       
       const latLngs: [number, number][] = [
         [schoolLocation.lat, schoolLocation.lng],
-        ...validStudents.map(s => [s.lat, s.lng] as [number, number])
+        ...validStudents.map(s => [s.lat, s.lng] as [number, number]),
       ];
       
       // Include driver location in bounds if available and valid
@@ -246,10 +246,10 @@ export function RouteMap({
         typeof stop.student.latitude === 'number' && 
         typeof stop.student.longitude === 'number' && 
         !isNaN(stop.student.latitude) && 
-        !isNaN(stop.student.longitude)
+        !isNaN(stop.student.longitude),
       )
       .map(stop => [stop.student.latitude, stop.student.longitude] as [number, number]),
-    [schoolLocation.lat, schoolLocation.lng]
+    [schoolLocation.lat, schoolLocation.lng],
   ] : [];
 
 
@@ -379,73 +379,73 @@ export function RouteMap({
                   typeof stop.student.latitude === 'number' && 
                   typeof stop.student.longitude === 'number' && 
                   !isNaN(stop.student.latitude) && 
-                  !isNaN(stop.student.longitude)
+                  !isNaN(stop.student.longitude),
                 )
                 .map((stop, index) => {
-                const status = getPassengerStatus(stop.student.id);
-                const isCurrent = index === currentStopIndex;
-                const isNext = index === currentStopIndex + 1;
+                  const status = getPassengerStatus(stop.student.id);
+                  const isCurrent = index === currentStopIndex;
+                  const isNext = index === currentStopIndex + 1;
                 
-                return (
-                  <Marker
-                    key={stop.student.id}
-                    position={[stop.student.latitude, stop.student.longitude]}
-                    icon={getMarkerIcon(stop, index)}
-                  >
-                    <Popup>
-                      <div className="space-y-3 min-w-[200px]">
-                        <div>
-                          <h3 className="font-semibold">{stop.student.name}</h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="outline">Stop #{stop.order}</Badge>
-                            <Badge 
-                              variant={
-                                status === 'boarded' ? 'default' :
-                                status === 'absent' ? 'destructive' :
-                                isCurrent ? 'secondary' : 'outline'
-                              }
-                            >
-                              {isCurrent ? 'Current Stop' : 
-                               isNext ? 'Next Stop' :
-                               status === 'boarded' ? 'Picked Up' :
-                               status === 'absent' ? 'Absent' : 'Pending'}
-                            </Badge>
+                  return (
+                    <Marker
+                      key={stop.student.id}
+                      position={[stop.student.latitude, stop.student.longitude]}
+                      icon={getMarkerIcon(stop, index)}
+                    >
+                      <Popup>
+                        <div className="space-y-3 min-w-[200px]">
+                          <div>
+                            <h3 className="font-semibold">{stop.student.name}</h3>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="outline">Stop #{stop.order}</Badge>
+                              <Badge 
+                                variant={
+                                  status === 'boarded' ? 'default' :
+                                    status === 'absent' ? 'destructive' :
+                                      isCurrent ? 'secondary' : 'outline'
+                                }
+                              >
+                                {isCurrent ? 'Current Stop' : 
+                                  isNext ? 'Next Stop' :
+                                    status === 'boarded' ? 'Picked Up' :
+                                      status === 'absent' ? 'Absent' : 'Pending'}
+                              </Badge>
+                            </div>
+                          </div>
+                        
+                          <div className="text-sm text-muted-foreground">
+                            <p>{stop.distanceFromSchool.toFixed(1)} km from school</p>
+                            <p>Coordinates: {stop.student.latitude.toFixed(4)}, {stop.student.longitude.toFixed(4)}</p>
+                          </div>
+
+                          <div className="flex gap-2">
+                            {onNavigateToStop && (
+                              <Button 
+                                size="sm" 
+                                onClick={() => onNavigateToStop(stop)}
+                                className="flex-1"
+                              >
+                                <Navigation className="h-3 w-3 mr-1" />
+                              Navigate
+                              </Button>
+                            )}
+                            {onCallParent && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => onCallParent(stop.student.id)}
+                                className="flex-1"
+                              >
+                                <Phone className="h-3 w-3 mr-1" />
+                              Call
+                              </Button>
+                            )}
                           </div>
                         </div>
-                        
-                        <div className="text-sm text-muted-foreground">
-                          <p>{stop.distanceFromSchool.toFixed(1)} km from school</p>
-                          <p>Coordinates: {stop.student.latitude.toFixed(4)}, {stop.student.longitude.toFixed(4)}</p>
-                        </div>
-
-                        <div className="flex gap-2">
-                          {onNavigateToStop && (
-                            <Button 
-                              size="sm" 
-                              onClick={() => onNavigateToStop(stop)}
-                              className="flex-1"
-                            >
-                              <Navigation className="h-3 w-3 mr-1" />
-                              Navigate
-                            </Button>
-                          )}
-                          {onCallParent && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => onCallParent(stop.student.id)}
-                              className="flex-1"
-                            >
-                              <Phone className="h-3 w-3 mr-1" />
-                              Call
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </Popup>
-                  </Marker>
-                );
-              })}
+                      </Popup>
+                    </Marker>
+                  );
+                })}
 
               {/* Route line */}
               {routeCoordinates.length > 1 && (

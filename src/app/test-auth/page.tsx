@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +19,7 @@ import {
   RefreshCw,
   LogOut,
   Eye,
-  EyeOff
+  EyeOff,
 } from 'lucide-react';
 
 // Import our new authentication system
@@ -35,7 +35,7 @@ import {
   IfAuthenticated,
   IfNotAuthenticated,
   IfRole,
-  IfPermission
+  IfPermission,
 } from '@/shared/components/AuthGuard';
 import { AuthMiddleware } from '@/shared/middleware/AuthMiddleware';
 import { Permission, createPermissionChecker } from '@/shared/auth/permissions';
@@ -53,7 +53,7 @@ function AuthStatusCard() {
     isAdmin, 
     isDriver, 
     isSupervisor, 
-    isParent 
+    isParent, 
   } = useAuth();
 
   return (
@@ -116,16 +116,16 @@ function AuthStatusCard() {
         <div className="space-y-2">
           <Label>Role Checks</Label>
           <div className="flex gap-2 flex-wrap">
-            <Badge variant={isAdmin ? "default" : "secondary"}>
+            <Badge variant={isAdmin ? 'default' : 'secondary'}>
               Admin: {isAdmin ? 'Yes' : 'No'}
             </Badge>
-            <Badge variant={isDriver ? "default" : "secondary"}>
+            <Badge variant={isDriver ? 'default' : 'secondary'}>
               Driver: {isDriver ? 'Yes' : 'No'}
             </Badge>
-            <Badge variant={isSupervisor ? "default" : "secondary"}>
+            <Badge variant={isSupervisor ? 'default' : 'secondary'}>
               Supervisor: {isSupervisor ? 'Yes' : 'No'}
             </Badge>
-            <Badge variant={isParent ? "default" : "secondary"}>
+            <Badge variant={isParent ? 'default' : 'secondary'}>
               Parent: {isParent ? 'Yes' : 'No'}
             </Badge>
           </div>
@@ -450,7 +450,7 @@ function LoginTestCard() {
               <div className="relative">
                 <Input
                   id="password"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
@@ -491,7 +491,7 @@ function LoginTestCard() {
         </IfAuthenticated>
 
         {message && (
-          <Alert variant={message.includes('successful') ? "default" : "destructive"}>
+          <Alert variant={message.includes('successful') ? 'default' : 'destructive'}>
             <AlertDescription>{message}</AlertDescription>
           </Alert>
         )}

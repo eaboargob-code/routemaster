@@ -53,7 +53,7 @@ export function calculateDistance(
   lat1: number,
   lon1: number,
   lat2: number,
-  lon2: number
+  lon2: number,
 ): number {
   return distanceCache.getDistance(lat1, lon1, lat2, lon2);
 }
@@ -73,7 +73,7 @@ export function clearDistanceCache(): void {
  */
 export function optimizeRoute(
   students: StudentLocation[],
-  school: SchoolLocation
+  school: SchoolLocation,
 ): OptimizedStop[] {
   // Filter out students without valid coordinates
   const validStudents = students.filter(
@@ -81,7 +81,7 @@ export function optimizeRoute(
       student.latitude && 
       student.longitude && 
       !isNaN(student.latitude) && 
-      !isNaN(student.longitude)
+      !isNaN(student.longitude),
   );
 
   if (validStudents.length === 0) return [];
@@ -93,9 +93,9 @@ export function optimizeRoute(
       school.latitude,
       school.longitude,
       student.latitude,
-      student.longitude
+      student.longitude,
     ),
-    order: 0 // Will be set after sorting
+    order: 0, // Will be set after sorting
   }));
 
   // Sort by distance from school (farthest first, nearest last)
@@ -105,7 +105,7 @@ export function optimizeRoute(
   // Assign order numbers (1 = farthest, last = nearest to school)
   return stopsWithDistance.map((stop, index) => ({
     ...stop,
-    order: index + 1
+    order: index + 1,
   }));
 }
 
@@ -118,7 +118,7 @@ export function optimizeRoute(
 export function optimizeRouteWithDriverLocation(
   students: StudentLocation[],
   driverLocation: DriverLocation,
-  school: SchoolLocation
+  school: SchoolLocation,
 ): OptimizedStopWithDriver[] {
   // Filter out students without valid coordinates
   const validStudents = students.filter(
@@ -126,7 +126,7 @@ export function optimizeRouteWithDriverLocation(
       student.latitude != null && 
       student.longitude != null && 
       !isNaN(student.latitude) && 
-      !isNaN(student.longitude)
+      !isNaN(student.longitude),
   );
 
   if (validStudents.length === 0) return [];
@@ -138,15 +138,15 @@ export function optimizeRouteWithDriverLocation(
       driverLocation.latitude,
       driverLocation.longitude,
       student.latitude,
-      student.longitude
+      student.longitude,
     ),
     distanceFromSchool: calculateDistance(
       school.latitude,
       school.longitude,
       student.latitude,
-      student.longitude
+      student.longitude,
     ),
-    order: 0 // Will be set after optimization
+    order: 0, // Will be set after optimization
   }));
 
   // Strategy: Find the farthest student from school that's reachable from driver
@@ -191,7 +191,7 @@ export function calculateTotalRouteDistance(optimizedStops: OptimizedStop[]): nu
       current.latitude,
       current.longitude,
       next.latitude,
-      next.longitude
+      next.longitude,
     );
   }
 
@@ -212,7 +212,7 @@ export function estimateTravelTime(distanceKm: number): number {
  */
 export function getCurrentStop(
   optimizedStops: OptimizedStop[],
-  currentStopIndex: number
+  currentStopIndex: number,
 ): OptimizedStop | null {
   if (currentStopIndex >= 0 && currentStopIndex < optimizedStops.length) {
     return optimizedStops[currentStopIndex];
@@ -225,7 +225,7 @@ export function getCurrentStop(
  */
 export function getNextStop(
   optimizedStops: OptimizedStop[],
-  currentStopIndex: number
+  currentStopIndex: number,
 ): OptimizedStop | null {
   const nextIndex = currentStopIndex + 1;
   if (nextIndex < optimizedStops.length) {
@@ -241,7 +241,7 @@ export function getNextStop(
 export function calculateTotalRouteDistanceWithDriver(
   optimizedStops: OptimizedStopWithDriver[],
   driverLocation: DriverLocation,
-  school: SchoolLocation
+  school: SchoolLocation,
 ): number {
   if (optimizedStops.length === 0) return 0;
 
@@ -254,14 +254,14 @@ export function calculateTotalRouteDistanceWithDriver(
       currentLocation.latitude,
       currentLocation.longitude,
       stop.student.latitude,
-      stop.student.longitude
+      stop.student.longitude,
     );
     totalDistance += distanceToStop;
     
     // Update current location to this stop
     currentLocation = {
       latitude: stop.student.latitude,
-      longitude: stop.student.longitude
+      longitude: stop.student.longitude,
     };
   }
 
@@ -272,7 +272,7 @@ export function calculateTotalRouteDistanceWithDriver(
       lastStop.student.latitude,
       lastStop.student.longitude,
       school.latitude,
-      school.longitude
+      school.longitude,
     );
     totalDistance += distanceToSchool;
   }
@@ -286,17 +286,17 @@ export function calculateTotalRouteDistanceWithDriver(
 export function getRouteStatisticsWithDriver(
   optimizedStops: OptimizedStopWithDriver[],
   driverLocation: DriverLocation,
-  school: SchoolLocation
+  school: SchoolLocation,
 ) {
   const totalStops = optimizedStops.length;
   const completedStops = optimizedStops.filter(
-    stop => stop.student.status === 'boarded' || stop.student.status === 'dropped'
+    stop => stop.student.status === 'boarded' || stop.student.status === 'dropped',
   ).length;
   const pendingStops = optimizedStops.filter(
-    stop => stop.student.status === 'pending'
+    stop => stop.student.status === 'pending',
   ).length;
   const absentStops = optimizedStops.filter(
-    stop => stop.student.status === 'absent'
+    stop => stop.student.status === 'absent',
   ).length;
 
   const totalDistance = calculateTotalRouteDistanceWithDriver(optimizedStops, driverLocation, school);
@@ -308,7 +308,7 @@ export function getRouteStatisticsWithDriver(
     pendingStops,
     absentStops,
     totalDistance: Math.round(totalDistance * 100) / 100, // Round to 2 decimal places
-    estimatedTime: Math.round(estimatedTime)
+    estimatedTime: Math.round(estimatedTime),
   };
 }
 
@@ -318,13 +318,13 @@ export function getRouteStatisticsWithDriver(
 export function getRouteStatistics(optimizedStops: OptimizedStop[]) {
   const totalStops = optimizedStops.length;
   const completedStops = optimizedStops.filter(
-    stop => stop.student.status === 'boarded' || stop.student.status === 'dropped'
+    stop => stop.student.status === 'boarded' || stop.student.status === 'dropped',
   ).length;
   const pendingStops = optimizedStops.filter(
-    stop => stop.student.status === 'pending'
+    stop => stop.student.status === 'pending',
   ).length;
   const absentStops = optimizedStops.filter(
-    stop => stop.student.status === 'absent'
+    stop => stop.student.status === 'absent',
   ).length;
 
   const totalDistance = calculateTotalRouteDistance(optimizedStops);
@@ -336,6 +336,6 @@ export function getRouteStatistics(optimizedStops: OptimizedStop[]) {
     pendingStops,
     absentStops,
     totalDistance: Math.round(totalDistance * 100) / 100, // Round to 2 decimal places
-    estimatedTime: Math.round(estimatedTime)
+    estimatedTime: Math.round(estimatedTime),
   };
 }

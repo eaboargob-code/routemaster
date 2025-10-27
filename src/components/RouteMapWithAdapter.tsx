@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useMemoryManager } from '@/lib/memoryManagement';
@@ -17,7 +17,7 @@ import {
   AlertCircle,
   Phone,
   Play,
-  Square
+  Square,
 } from 'lucide-react';
 import { 
   StudentLocation, 
@@ -26,7 +26,7 @@ import {
   OptimizedStop, 
   optimizeRoute, 
   getRouteStatistics,
-  getNextStop
+  getNextStop,
 } from '@/lib/routeOptimization';
 import { MapAdapter, Coordinates, MarkerConfig } from '@/lib/mapAdapter';
 import { createPreferredMapAdapter } from '@/lib/adapters/MapAdapterFactory';
@@ -37,7 +37,7 @@ import {
   formatDistance, 
   formatDuration,
   toSafeName,
-  createGoogleMapsUrl
+  createGoogleMapsUrl,
 } from '@/lib/mapHelpers';
 
 interface PassengerStatus {
@@ -86,7 +86,7 @@ export default function RouteMapWithAdapter({
   onNavigateToStop,
   tripStarted,
   routeCoordinates,
-  mapProvider
+  mapProvider,
 }: RouteMapWithAdapterProps) {
   // Memory management
   const { mapManager, logMemory } = useMemoryManager();
@@ -100,7 +100,7 @@ export default function RouteMapWithAdapter({
     totalDistance: 0,
     estimatedTime: 0,
     studentsCount: students.length,
-    completedStops: 0
+    completedStops: 0,
   });
 
   // Initialize map adapter
@@ -126,7 +126,7 @@ export default function RouteMapWithAdapter({
           
         await adapter.setViewport({
           center: centerLocation,
-          zoom: schoolLocation ? 12 : 10
+          zoom: schoolLocation ? 12 : 10,
         });
 
         setIsMapReady(true);
@@ -154,7 +154,7 @@ export default function RouteMapWithAdapter({
       mapManager.cleanup();
       logMemory('Map Adapter Component Cleanup');
     };
-   }, [schoolLocation, mapManager, logMemory]);
+  }, [schoolLocation, mapManager, logMemory]);
 
   // Update markers when data changes
   useEffect(() => {
@@ -172,7 +172,7 @@ export default function RouteMapWithAdapter({
         position: schoolLocation,
         title: 'School',
         icon: getMarkerIcon('school'),
-        color: getMarkerColor('school')
+        color: getMarkerColor('school'),
       });
     }
 
@@ -206,8 +206,8 @@ export default function RouteMapWithAdapter({
               ${student.grade ? `<p class="text-sm">Grade: ${student.grade}</p>` : ''}
               ${student.pickupTime ? `<p class="text-sm">Pickup: ${student.pickupTime}</p>` : ''}
             </div>
-          `
-        }
+          `,
+        },
       });
     });
 
@@ -218,7 +218,7 @@ export default function RouteMapWithAdapter({
         position: currentDriverLocation,
         title: 'Driver Location',
         icon: getMarkerIcon('driver'),
-        color: getMarkerColor('driver')
+        color: getMarkerColor('driver'),
       });
     }
 
@@ -238,7 +238,7 @@ export default function RouteMapWithAdapter({
       id: 'main-route',
       coordinates: routeCoordinates,
       color: '#3b82f6',
-      weight: 4
+      weight: 4,
     });
 
   }, [isMapReady, routeCoordinates]);
@@ -249,14 +249,14 @@ export default function RouteMapWithAdapter({
 
     const stats = getRouteStatistics(optimizedStops, schoolLocation);
     const completedStops = passengerStatuses.filter(p => 
-      p.status === 'boarded' || p.status === 'dropped'
+      p.status === 'boarded' || p.status === 'dropped',
     ).length;
 
     setRouteStats({
       totalDistance: stats.totalDistance,
       estimatedTime: stats.estimatedTime,
       studentsCount: students.length,
-      completedStops
+      completedStops,
     });
   }, [optimizedStops, schoolLocation, passengerStatuses, students.length]);
 
@@ -411,8 +411,8 @@ export default function RouteMapWithAdapter({
                   key={student.id}
                   className={`flex items-center justify-between p-3 rounded-lg border ${
                     isCurrentStop ? 'bg-blue-50 border-blue-200' :
-                    isNextStop ? 'bg-yellow-50 border-yellow-200' :
-                    'bg-gray-50 border-gray-200'
+                      isNextStop ? 'bg-yellow-50 border-yellow-200' :
+                        'bg-gray-50 border-gray-200'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -434,9 +434,9 @@ export default function RouteMapWithAdapter({
                   <div className="flex items-center gap-2">
                     <Badge variant={
                       status === 'boarded' ? 'default' :
-                      status === 'dropped' ? 'secondary' :
-                      status === 'absent' ? 'destructive' :
-                      'outline'
+                        status === 'dropped' ? 'secondary' :
+                          status === 'absent' ? 'destructive' :
+                            'outline'
                     }>
                       {status}
                     </Badge>

@@ -28,7 +28,7 @@ import {
   Plus,
   Filter,
   MoreHorizontal,
-  UserX
+  UserX,
 } from 'lucide-react';
 import { useAbsences } from '@/hooks/useAbsences';
 import { AbsenceCard } from '@/components/admin/absences/AbsenceCard';
@@ -78,27 +78,27 @@ export default function AbsencesPage(): JSX.Element {
   const handleApprove = useCallback(async (absenceId: string, notes?: string) => {
     try {
       await updateAbsenceStatus(absenceId, 'approved', notes);
-      toast({ title: "Success", description: "Absence approved successfully" });
+      toast({ title: 'Success', description: 'Absence approved successfully' });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to approve absence" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to approve absence' });
     }
   }, [updateAbsenceStatus]);
 
   const handleDeny = useCallback(async (absenceId: string, notes?: string) => {
     try {
       await updateAbsenceStatus(absenceId, 'denied', notes);
-      toast({ title: "Success", description: "Absence denied" });
+      toast({ title: 'Success', description: 'Absence denied' });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to deny absence" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to deny absence' });
     }
   }, [updateAbsenceStatus]);
 
   const handleDelete = useCallback(async (absenceId: string) => {
     try {
       await deleteAbsence(absenceId);
-      toast({ title: "Success", description: "Absence deleted successfully" });
+      toast({ title: 'Success', description: 'Absence deleted successfully' });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to delete absence" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to delete absence' });
     }
   }, [deleteAbsence]);
 
@@ -109,9 +109,9 @@ export default function AbsencesPage(): JSX.Element {
       await bulkUpdateStatus(selectedAbsences, 'approved', bulkNotes.trim() || undefined);
       setShowBulkApprovalDialog(false);
       setBulkNotes('');
-      toast({ title: "Success", description: `${selectedAbsences.length} absences approved` });
+      toast({ title: 'Success', description: `${selectedAbsences.length} absences approved` });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to approve absences" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to approve absences' });
     }
   };
 
@@ -122,9 +122,9 @@ export default function AbsencesPage(): JSX.Element {
       await bulkUpdateStatus(selectedAbsences, 'denied', bulkNotes.trim() || undefined);
       setShowBulkDenialDialog(false);
       setBulkNotes('');
-      toast({ title: "Success", description: `${selectedAbsences.length} absences denied` });
+      toast({ title: 'Success', description: `${selectedAbsences.length} absences denied` });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to deny absences" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to deny absences' });
     }
   };
 
@@ -134,26 +134,26 @@ export default function AbsencesPage(): JSX.Element {
     try {
       await bulkDelete(selectedAbsences);
       setShowBulkDeleteDialog(false);
-      toast({ title: "Success", description: `${selectedAbsences.length} absences deleted` });
+      toast({ title: 'Success', description: `${selectedAbsences.length} absences deleted` });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to delete absences" });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to delete absences' });
     }
   };
 
   const handleExport = () => {
     // TODO: Implement export functionality
-    toast({ title: "Info", description: "Export functionality coming soon" });
+    toast({ title: 'Info', description: 'Export functionality coming soon' });
   };
 
   const handleViewDetails = (absence: Absence) => {
     setSelectedAbsence(absence);
     // TODO: Open detailed view modal
-    toast({ title: "Info", description: "Detailed view coming soon" });
+    toast({ title: 'Info', description: 'Detailed view coming soon' });
   };
 
   const pendingAbsences = absences.filter(absence => absence.status === 'pending');
   const selectedPendingCount = selectedAbsences.filter(id => 
-    absences.find(absence => absence.id === id)?.status === 'pending'
+    absences.find(absence => absence.id === id)?.status === 'pending',
   ).length;
 
   if (!profile?.schoolId) {

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Search
+  Search,
 } from 'lucide-react';
 
 export interface Student {
@@ -38,10 +38,10 @@ export interface Student {
 
 export interface PassengerStatus {
   studentId: string;
-  status: "pending" | "boarded" | "dropped" | "absent" | "no_show";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent' | 'no_show';
   timestamp?: any;
   location?: { lat: number; lng: number };
-  method?: "qr" | "manual" | "auto";
+  method?: 'qr' | 'manual' | 'auto';
   notes?: string;
 }
 
@@ -60,7 +60,7 @@ const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = React.memo((
   onStatusUpdate,
   onCallParent,
   currentLocation,
-  tripActive
+  tripActive,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
@@ -77,7 +77,7 @@ const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = React.memo((
     let filtered = students.filter(student => 
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.grade?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.address?.toLowerCase().includes(searchTerm.toLowerCase())
+      student.address?.toLowerCase().includes(searchTerm.toLowerCase()),
     );
 
     // Filter by tab
@@ -85,16 +85,16 @@ const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = React.memo((
       filtered = filtered.filter(student => {
         const status = getStudentStatus(student.id);
         switch (selectedTab) {
-          case 'pending':
-            return status === 'pending';
-          case 'boarded':
-            return status === 'boarded';
-          case 'completed':
-            return status === 'dropped';
-          case 'issues':
-            return status === 'absent' || status === 'no_show';
-          default:
-            return true;
+        case 'pending':
+          return status === 'pending';
+        case 'boarded':
+          return status === 'boarded';
+        case 'completed':
+          return status === 'dropped';
+        case 'issues':
+          return status === 'absent' || status === 'no_show';
+        default:
+          return true;
         }
       });
     }
@@ -119,25 +119,25 @@ const EnhancedPassengerList: React.FC<EnhancedPassengerListProps> = React.memo((
       pending: 0,
       boarded: 0,
       completed: 0,
-      issues: 0
+      issues: 0,
     };
 
     students.forEach(student => {
       const status = getStudentStatus(student.id);
       switch (status) {
-        case 'pending':
-          counts.pending++;
-          break;
-        case 'boarded':
-          counts.boarded++;
-          break;
-        case 'dropped':
-          counts.completed++;
-          break;
-        case 'absent':
-        case 'no_show':
-          counts.issues++;
-          break;
+      case 'pending':
+        counts.pending++;
+        break;
+      case 'boarded':
+        counts.boarded++;
+        break;
+      case 'dropped':
+        counts.completed++;
+        break;
+      case 'absent':
+      case 'no_show':
+        counts.issues++;
+        break;
       }
     });
 

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User as FirebaseUser, onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
@@ -125,7 +125,7 @@ export interface WithAuthProps {
 
 export function withAuth<P extends object>(
   Component: React.ComponentType<P>,
-  options: WithAuthProps = {}
+  options: WithAuthProps = {},
 ) {
   const {
     requiredRoles = [],

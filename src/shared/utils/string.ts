@@ -76,7 +76,7 @@ export function cleanString(str: string): string {
  */
 export function generateRandomString(
   length: number,
-  charset: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+  charset: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
 ): string {
   let result = '';
   for (let i = 0; i < length; i++) {
@@ -167,7 +167,7 @@ export function maskString(
   str: string,
   visibleStart: number = 2,
   visibleEnd: number = 2,
-  maskChar: string = '*'
+  maskChar: string = '*',
 ): string {
   if (!str || str.length <= visibleStart + visibleEnd) return str;
   

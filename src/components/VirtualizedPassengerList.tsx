@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { 
-  Search, Phone, MapPin, Clock, AlertTriangle, User
+  Search, Phone, MapPin, Clock, AlertTriangle, User,
 } from 'lucide-react';
 import { useVirtualScrolling } from '@/hooks/useVirtualScrolling';
 
@@ -40,10 +40,10 @@ export interface Student {
 
 export interface PassengerStatus {
   studentId: string;
-  status: "pending" | "boarded" | "dropped" | "absent" | "no_show";
+  status: 'pending' | 'boarded' | 'dropped' | 'absent' | 'no_show';
   timestamp?: any;
   location?: { lat: number; lng: number };
-  method?: "qr" | "manual" | "auto";
+  method?: 'qr' | 'manual' | 'auto';
   notes?: string;
 }
 
@@ -65,7 +65,7 @@ const StudentItem = React.memo(function StudentItem({
   onStatusUpdate,
   onCallParent,
   tripActive,
-  style
+  style,
 }: {
   student: Student;
   status: PassengerStatus['status'];
@@ -76,16 +76,16 @@ const StudentItem = React.memo(function StudentItem({
 }) {
   const getStatusColor = (status: PassengerStatus['status']) => {
     switch (status) {
-      case 'boarded':
-        return 'bg-green-100 text-green-800 border-green-200';
-      case 'dropped':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'absent':
-        return 'bg-red-100 text-red-800 border-red-200';
-      case 'no_show':
-        return 'bg-orange-100 text-orange-800 border-orange-200';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+    case 'boarded':
+      return 'bg-green-100 text-green-800 border-green-200';
+    case 'dropped':
+      return 'bg-blue-100 text-blue-800 border-blue-200';
+    case 'absent':
+      return 'bg-red-100 text-red-800 border-red-200';
+    case 'no_show':
+      return 'bg-orange-100 text-orange-800 border-orange-200';
+    default:
+      return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
@@ -208,7 +208,7 @@ const VirtualizedPassengerList: React.FC<VirtualizedPassengerListProps> = React.
   onCallParent,
   currentLocation,
   tripActive,
-  containerHeight = 600
+  containerHeight = 600,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
@@ -224,7 +224,7 @@ const VirtualizedPassengerList: React.FC<VirtualizedPassengerListProps> = React.
     let filtered = students.filter(student => 
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.grade?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.address?.toLowerCase().includes(searchTerm.toLowerCase())
+      student.address?.toLowerCase().includes(searchTerm.toLowerCase()),
     );
 
     if (selectedTab !== 'all') {
@@ -253,8 +253,8 @@ const VirtualizedPassengerList: React.FC<VirtualizedPassengerListProps> = React.
     {
       itemHeight: ITEM_HEIGHT,
       containerHeight,
-      overscan: 5
-    }
+      overscan: 5,
+    },
   );
 
   // Calculate status counts

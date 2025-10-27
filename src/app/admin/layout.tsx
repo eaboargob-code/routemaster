@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
-import ClientShell from "../ClientShell";
-import { AdminHeader } from "./components/header";
+import type { ReactNode } from 'react';
+import ClientShell from '../ClientShell';
+import { AdminHeader } from './components/header';
 
 // ⬇️ This file stays a SERVER component. No "use client" here.
 export default function AdminLayout({ children }: { children: ReactNode }): JSX.Element {

@@ -11,7 +11,7 @@ export function useAppFeatures() {
     isOnline, 
     isPWAInstallable, 
     isPWAInstalled,
-    installPWA
+    installPWA,
   } = useAppContext();
 
   const updatePWA = useCallback(async () => {
@@ -32,7 +32,7 @@ export function useAppFeatures() {
   const subscribeToCollection = useCallback((
     collectionPath: string,
     callback: (data: any[]) => void,
-    options?: any
+    options?: any,
   ): RealtimeSubscription | null => {
     if (realtimeManager) {
       return realtimeManager.subscribeToCollection(collectionPath, callback, options);
@@ -43,7 +43,7 @@ export function useAppFeatures() {
   const subscribeToDocument = useCallback((
     documentPath: string,
     callback: (data: any) => void,
-    options?: any
+    options?: any,
   ): RealtimeSubscription | null => {
     if (realtimeManager) {
       return realtimeManager.subscribeToDocument(documentPath, callback, options);
@@ -55,7 +55,7 @@ export function useAppFeatures() {
     id: string,
     operation: 'create' | 'update' | 'delete',
     data: any,
-    rollbackData?: any
+    rollbackData?: any,
   ) => {
     if (realtimeManager) {
       return realtimeManager.addOptimisticUpdate(id, operation, data, rollbackData);
@@ -80,7 +80,7 @@ export function useAppFeatures() {
       optimisticUpdates: 0,
       totalDataReceived: 0,
       averageLatency: 0,
-    }
+    },
   });
 
   useEffect(() => {
@@ -134,6 +134,6 @@ export function useAppFeatures() {
     managers: {
       pwa: pwaManager,
       realtime: realtimeManager,
-    }
+    },
   };
 }

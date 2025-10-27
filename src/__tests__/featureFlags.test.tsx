@@ -63,7 +63,7 @@ describe('Feature Flags System', () => {
       active: true,
       pending: false,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     const mockRegularProfile: EnhancedUserProfile = {
@@ -75,7 +75,7 @@ describe('Feature Flags System', () => {
       active: true,
       pending: false,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     beforeEach(() => {
@@ -128,8 +128,8 @@ describe('Feature Flags System', () => {
         email: 'superadmin@test.com',
         customClaims: {
           role: 'superadmin',
-          superadmin: true
-        }
+          superadmin: true,
+        },
       };
 
       expect(isSuperAdmin(mockAuthUser)).toBe(true);
@@ -143,7 +143,7 @@ describe('Feature Flags System', () => {
       const mockAuthUser = {
         uid: 'test-uid',
         email: 'user@test.com',
-        customClaims: null
+        customClaims: null,
       };
 
       expect(isSuperAdmin(mockAuthUser)).toBe(false);
@@ -159,7 +159,7 @@ describe('Feature Flags System', () => {
         active: true,
         pending: false,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       };
 
       // With feature disabled
